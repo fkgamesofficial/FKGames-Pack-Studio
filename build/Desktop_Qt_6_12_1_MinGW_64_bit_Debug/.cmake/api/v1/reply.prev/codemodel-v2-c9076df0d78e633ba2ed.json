@@ -1,0 +1,141 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "FKGamesPackStudio",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "FKGamesPackStudio::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-FKGamesPackStudio-Debug-cfb96b2a74206a9d55b3.json",
+					"name" : "FKGamesPackStudio",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "FKGamesPackStudio_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-FKGamesPackStudio_autogen-Debug-2a23d77bce96bbcbb217.json",
+					"name" : "FKGamesPackStudio_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "FKGamesPackStudio_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-FKGamesPackStudio_autogen_timestamp_deps-Debug-8507793d3522feaeef6d.json",
+					"name" : "FKGamesPackStudio_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_compare_batch_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_compare_batch_tests-Debug-949041d0999d003c349c.json",
+					"name" : "fkgames_compare_batch_tests",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_core-Debug-2ac44dfa71b06e253cb3.json",
+					"name" : "fkgames_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_eixepk_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_eixepk_tests-Debug-3cede81635c4de2100ac.json",
+					"name" : "fkgames_eixepk_tests",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_stage5_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_stage5_tests-Debug-b5f9223f31d35a4d0459.json",
+					"name" : "fkgames_stage5_tests",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_tests-Debug-41569bcaee432a26e0d3.json",
+					"name" : "fkgames_tests",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_unpack_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_unpack_tests-Debug-e528c9fb90bb7bcc4b5e.json",
+					"name" : "fkgames_unpack_tests",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "fkgames_xtea_tests::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-fkgames_xtea_tests-Debug-e3bb996d542c45badbdc.json",
+					"name" : "fkgames_xtea_tests",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+		"source" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

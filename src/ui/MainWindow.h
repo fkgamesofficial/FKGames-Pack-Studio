@@ -1,0 +1,49 @@
+#pragma once
+
+#include <QMainWindow>
+
+class QListWidget;
+class QStackedWidget;
+class QLabel;
+class QWidget;
+class QHBoxLayout;
+class QPushButton;
+
+namespace fkgames::ui {
+class DashboardPage;
+class LogPage;
+class SettingsPage;
+} // namespace fkgames::ui
+
+namespace fkgames {
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+
+private slots:
+    void onNavChanged(int row);
+    void updateStatusBar();
+    void refreshPackTabs();
+    void onCloseSession(const QString& id);
+    void onCloseAllPacks();
+
+private:
+    void buildUi();
+    void buildMenu();
+    void addNavItem(const QString& text, int standardIcon);
+
+    QListWidget* nav_{nullptr};
+    QStackedWidget* stack_{nullptr};
+    QLabel* statusProfile_{nullptr};
+    QLabel* pageTitle_{nullptr};
+    QWidget* tabBar_{nullptr};
+    QHBoxLayout* tabLayout_{nullptr};
+    QPushButton* closeAllBtn_{nullptr};
+    ui::DashboardPage* dashboard_{nullptr};
+    ui::SettingsPage* settings_{nullptr};
+    ui::LogPage* logPage_{nullptr};
+};
+
+} // namespace fkgames

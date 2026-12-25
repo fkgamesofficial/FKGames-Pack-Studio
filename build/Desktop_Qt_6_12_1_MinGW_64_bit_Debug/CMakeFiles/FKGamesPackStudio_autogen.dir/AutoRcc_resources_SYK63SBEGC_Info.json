@@ -1,0 +1,36 @@
+{
+	"BUILD_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/FKGamesPackStudio_autogen",
+	"CMAKE_BINARY_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+	"CMAKE_CURRENT_BINARY_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+	"CMAKE_CURRENT_SOURCE_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2",
+	"CMAKE_SOURCE_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2",
+	"CROSS_CONFIG" : false,
+	"GENERATOR" : "MinGW Makefiles",
+	"INCLUDE_DIR" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/FKGamesPackStudio_autogen/include",
+	"INPUTS" : 
+	[
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/card-security.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/logo.svg",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/logo-128.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/logo-256.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/logo-64.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/card-compare.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/check.svg",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/card-convert.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/logo.ico",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/card-create.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/brand/card-open.png",
+		"C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/styles/dark.qss"
+	],
+	"LOCK_FILE" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/FKGamesPackStudio_autogen.dir/AutoRcc_resources_SYK63SBEGC_Lock.lock",
+	"MULTI_CONFIG" : false,
+	"OPTIONS" : [ "--no-zstd", "-name", "resources" ],
+	"OUTPUT_CHECKSUM" : "SYK63SBEGC",
+	"OUTPUT_NAME" : "qrc_resources.cpp",
+	"RCC_EXECUTABLE" : "C:/Qt/6.12.1/mingw_64/bin/rcc.exe",
+	"RCC_LIST_OPTIONS" : [ "--list" ],
+	"SETTINGS_FILE" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/FKGamesPackStudio_autogen.dir/AutoRcc_resources_SYK63SBEGC_Used.txt",
+	"SOURCE" : "C:/Users/PC/Desktop/FKGamesPackStudio-UI2/src/app/resources/resources.qrc",
+	"USE_BETTER_GRAPH" : true,
+	"VERBOSITY" : 0
+}

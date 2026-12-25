@@ -1,0 +1,13 @@
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_core.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_eixepk_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_unpack_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_xtea_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_stage5_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/fkgames_compare_batch_tests.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/FKGamesPackStudio.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/test.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/FKGamesPackStudio_autogen_timestamp_deps.dir
+C:/Users/PC/Desktop/FKGamesPackStudio-UI2/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug/CMakeFiles/FKGamesPackStudio_autogen.dir

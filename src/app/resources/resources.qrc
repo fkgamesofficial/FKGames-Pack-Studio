@@ -1,0 +1,16 @@
+<RCC>
+    <qresource prefix="/">
+        <file>styles/dark.qss</file>
+        <file>brand/logo.svg</file>
+        <file>brand/check.svg</file>
+        <file>brand/logo-256.png</file>
+        <file>brand/logo-128.png</file>
+        <file>brand/logo-64.png</file>
+        <file>brand/logo.ico</file>
+        <file>brand/card-open.png</file>
+        <file>brand/card-create.png</file>
+        <file>brand/card-convert.png</file>
+        <file>brand/card-compare.png</file>
+        <file>brand/card-security.png</file>
+    </qresource>
+</RCC>
