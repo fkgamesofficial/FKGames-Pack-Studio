@@ -1,0 +1,145 @@
+cmake_minimum_required(VERSION 3.21)
+project(FKGamesPackStudio VERSION 0.2.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC OFF)
+set(CMAKE_AUTORCC OFF)
+set(CMAKE_AUTOUIC OFF)
+
+option(FKGAMES_BUILD_TESTS "Build unit tests" ON)
+option(FKGAMES_BUILD_UI "Build Qt UI application" ON)
+
+# -----------------------------------------------------------------------------
+# Core library (no Qt)
+# -----------------------------------------------------------------------------
+add_library(fkgames_core STATIC
+    src/core/Types.cpp
+    src/core/Paths.cpp
+    src/core/Workspace.cpp
+    src/util/Logger.cpp
+    src/util/Hash.cpp
+    src/util/FileIo.cpp
+    src/format/PackFormatRegistry.cpp
+    src/format/eter/EixEpkReader.cpp
+    src/format/eter/EixEpkWriter.cpp
+    src/format/eter/Xtea.cpp
+    src/format/eter/Lzo1x.cpp
+    src/format/eter/McozObject.cpp
+    src/format/eter/EixIndexParser.cpp
+    src/format/eter/EpkDataReader.cpp
+    src/format/fkgames/FkGamesReader.cpp
+    src/format/fkgames/FkGamesWriter.cpp
+    src/engine/PackReader.cpp
+    src/engine/PackWriter.cpp
+    src/engine/CompressionManager.cpp
+    src/engine/EncryptionManager.cpp
+    src/engine/Integrity.cpp
+    src/engine/BatchProcessor.cpp
+    src/engine/PackSession.cpp
+    src/security/KeyDerivation.cpp
+    src/security/KeyStore.cpp
+    src/security/Nonce.cpp
+    src/compare/PackComparer.cpp
+    src/backup/BackupManager.cpp
+    src/profile/ProjectProfile.cpp
+    src/analysis/PackAnalysis.cpp
+    src/analysis/AnalysisHistory.cpp
+)
+
+target_include_directories(fkgames_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_compile_definitions(fkgames_core PUBLIC
+    FKGAMES_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    FKGAMES_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+    FKGAMES_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+)
+
+# -----------------------------------------------------------------------------
+# Tests (no Qt required)
+# -----------------------------------------------------------------------------
+if(FKGAMES_BUILD_TESTS)
+    add_executable(fkgames_tests
+        tests/test_analysis.cpp
+    )
+    target_link_libraries(fkgames_tests PRIVATE fkgames_core)
+    add_executable(fkgames_eixepk_tests
+        tests/test_eixepk.cpp
+    )
+    target_link_libraries(fkgames_eixepk_tests PRIVATE fkgames_core)
+    target_compile_definitions(fkgames_eixepk_tests PRIVATE
+        FKGAMES_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    enable_testing()
+    add_test(NAME fkgames_tests COMMAND fkgames_tests)
+    add_test(NAME fkgames_eixepk_tests COMMAND fkgames_eixepk_tests)
+    add_executable(fkgames_unpack_tests
+        tests/test_unpack_flow.cpp
+    )
+    target_link_libraries(fkgames_unpack_tests PRIVATE fkgames_core)
+    target_compile_definitions(fkgames_unpack_tests PRIVATE
+        FKGAMES_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    add_test(NAME fkgames_unpack_tests COMMAND fkgames_unpack_tests)
+    add_executable(fkgames_xtea_tests
+        tests/test_xtea.cpp
+    )
+    target_link_libraries(fkgames_xtea_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_xtea_tests COMMAND fkgames_xtea_tests)
+    add_executable(fkgames_stage5_tests
+        tests/test_stage5.cpp
+    )
+    target_link_libraries(fkgames_stage5_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_stage5_tests COMMAND fkgames_stage5_tests)
+    add_executable(fkgames_compare_batch_tests
+        tests/test_compare_batch.cpp
+    )
+    target_link_libraries(fkgames_compare_batch_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_compare_batch_tests COMMAND fkgames_compare_batch_tests)
+endif()
+
+# -----------------------------------------------------------------------------
+# Application (Qt Widgets UI)
+# -----------------------------------------------------------------------------
+if(FKGAMES_BUILD_UI)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui)
+    # Q_OBJECT / signals-slots and resources.qrc require moc and rcc.
+    # Enable only for the UI target so core/tests stay Qt-free.
+    set(CMAKE_AUTOMOC ON)
+    set(CMAKE_AUTORCC ON)
+    set(CMAKE_AUTOUIC OFF)
+    add_executable(FKGamesPackStudio
+        src/app/main.cpp
+        src/app/Application.cpp
+        src/ui/MainWindow.cpp
+        src/ui/pages/DashboardPage.cpp
+        src/ui/pages/PackExplorerPage.cpp
+        src/ui/pages/AnalysisPage.cpp
+        src/ui/pages/UnpackPage.cpp
+        src/ui/pages/PackCreatePage.cpp
+        src/ui/pages/ConvertPage.cpp
+        src/ui/pages/SecurityPage.cpp
+        src/ui/pages/ComparePage.cpp
+        src/ui/pages/BatchPage.cpp
+        src/ui/pages/SettingsPage.cpp
+        src/ui/pages/LogPage.cpp
+        src/ui/widgets/StatusBanner.cpp
+        src/ui/widgets/SplashScreen.cpp
+        src/app/resources/resources.qrc
+    )
+    target_link_libraries(FKGamesPackStudio PRIVATE
+        fkgames_core
+        Qt6::Widgets
+        Qt6::Core
+        Qt6::Gui
+    )
+    target_include_directories(FKGamesPackStudio PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+    if(WIN32)
+        set_target_properties(FKGamesPackStudio PROPERTIES WIN32_EXECUTABLE TRUE)
+    endif()
+endif()
+
+message(STATUS "FKGames Pack Studio ${PROJECT_VERSION} — Asama 2 analiz")
