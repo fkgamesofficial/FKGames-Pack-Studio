@@ -86,11 +86,11 @@ void MainWindow::buildUi() {
     auto* themeBox = new QComboBox(top);
     themeBox->setObjectName(QStringLiteral("ThemeBox"));
     themeBox->setMinimumWidth(180);
-    for (const auto& th : themes()) themeBox->addItem(th.nameEn, th.id);
-    const int savedThemeIndex = themeBox->findData(currentThemeId());
+    for (const auto& th : ui::themes()) themeBox->addItem(th.nameEn, th.id);
+    const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
     if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
     connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [themeBox](int) {
-        applyTheme(themeBox->currentData().toString());
+        ui::applyTheme(themeBox->currentData().toString());
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
