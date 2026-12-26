@@ -20,5 +20,11 @@
         <file>brand/banner-phantom.jpg</file>
         <file>brand/banner-velocity.jpg</file>
         <file>brand/banner-emerald.jpg</file>
+        <file>brand/concept-nova.jpg</file>
+        <file>brand/concept-phantom.jpg</file>
+        <file>brand/concept-velocity.jpg</file>
+        <file>brand/concept-emerald.jpg</file>
+        <file>brand/concept-obsidian.jpg</file>
+        <file>brand/concept-quantum.jpg</file>
     </qresource>
 </RCC>

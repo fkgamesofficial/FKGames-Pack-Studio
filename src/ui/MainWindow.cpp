@@ -1,4 +1,5 @@
 #include "ui/I18n.h"
+#include "ui/Theme.h"
 #include "ui/widgets/NavMotion.h"
 #include "util/Language.h"
 #include "ui/Messages.h"
@@ -67,9 +68,44 @@ void MainWindow::addNavItem(const QString& text, int standardIcon) {
 
 void MainWindow::buildUi() {
     auto* central = new QWidget(this);
-    auto* layout = new QHBoxLayout(central);
+    central->setObjectName(QStringLiteral("AppShell"));
+    auto* shell = new QVBoxLayout(central);
+    shell->setContentsMargins(10, 10, 10, 8);
+    shell->setSpacing(8);
+    auto* top = new QFrame(central);
+    top->setObjectName(QStringLiteral("TopBar"));
+    auto* topLay = new QHBoxLayout(top);
+    topLay->setContentsMargins(12, 8, 12, 8);
+    auto* mark = new QLabel(top);
+    mark->setPixmap(QPixmap(QStringLiteral(":/brand/logo-64.png")).scaled(36, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    auto* title = new QLabel(QStringLiteral("FKGames\nPack Studio"), top);
+    title->setObjectName(QStringLiteral("TopTitle"));
+    topLay->addWidget(mark);
+    topLay->addWidget(title);
+    topLay->addStretch();
+    auto* themeBox = new QComboBox(top);
+    themeBox->setObjectName(QStringLiteral("ThemeBox"));
+    themeBox->setMinimumWidth(180);
+    for (const auto& th : themes()) themeBox->addItem(th.nameEn, th.id);
+    const int savedThemeIndex = themeBox->findData(currentThemeId());
+    if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
+    connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [themeBox](int) {
+        applyTheme(themeBox->currentData().toString());
+    });
+    topLay->addWidget(themeBox);
+    topLay->addStretch();
+    auto* discord = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), top);
+    discord->setObjectName(QStringLiteral("DiscordButton"));
+    connect(discord, &QPushButton::clicked, this, []() {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
+    });
+    topLay->addWidget(discord);
+    shell->addWidget(top);
+    auto* body = new QWidget(central);
+    auto* layout = new QHBoxLayout(body);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
+    layout->setSpacing(8);
+    shell->addWidget(body, 1);
 
     auto* navFrame = new QFrame(central);
     navFrame->setObjectName(QStringLiteral("NavFrame"));
@@ -78,11 +114,10 @@ void MainWindow::buildUi() {
     navLay->setContentsMargins(10, 10, 10, 12);
     navLay->setSpacing(4);
 
-    auto* logo = new QLabel(navFrame);
-    logo->setPixmap(QPixmap(QStringLiteral(":/brand/logo-wide.png")).scaled(220, 147, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    logo->setAlignment(Qt::AlignCenter);
-    logo->setFixedHeight(200);
-    navLay->addWidget(logo);
+    auto* brand = new QLabel(tr2("FKGames\nPack Studio", "FKGames\nPack Studio"), navFrame);
+    brand->setObjectName(QStringLiteral("NavBrand"));
+    brand->setAlignment(Qt::AlignCenter);
+    navLay->addWidget(brand);
 
     nav_ = new QListWidget(navFrame);
     nav_->setObjectName(QStringLiteral("NavList"));
@@ -154,6 +189,7 @@ void MainWindow::buildUi() {
     applyLanguage(savedLang);
     headerLay->addWidget(pageTitle_);
     headerLay->addStretch();
+
     headerLay->addWidget(ready);
     headerLay->addWidget(lang);
     headerLay->addWidget(helpBtn);
@@ -198,6 +234,10 @@ void MainWindow::buildUi() {
     stack_->addWidget(logPage_);
     contentLay->addWidget(stack_, 1);
     layout->addWidget(content, 1);
+    auto* foot = new QLabel(tr2("FKGames Pack Studio  //  v3.0.0", "FKGames Pack Studio  //  v3.0.0"), central);
+    foot->setObjectName(QStringLiteral("EditionLabel"));
+    foot->setAlignment(Qt::AlignRight);
+    shell->addWidget(foot);
     setCentralWidget(central);
 
     statusProfile_ = new QLabel(this);

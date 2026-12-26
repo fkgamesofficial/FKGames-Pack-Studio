@@ -54,12 +54,28 @@ inline QString themeStylesheet(const ThemePalette& t) {
     return QStringLiteral(R"(
 * { font-family: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; font-size: 13px; }
 QMainWindow, QWidget { background-color: %1; color: %5; }
+QWidget#AppShell { background-color: %1; border: 1px solid %8; border-radius: 14px; }
+QFrame#TopBar { background-color: %2; border: 1px solid %8; border-radius: 10px; }
+QLabel#TopTitle, QLabel#NavBrand { color: %5; font-size: 14px; font-weight: 700; }
+QPushButton#DiscordButton { background-color: %3; color: %5; border: 1px solid %8; border-radius: 8px; padding: 6px 12px; }
+QPushButton#DiscordButton:hover { border-color: %6; }
+QLabel#EditionLabel { color: %4; font-size: 11px; }
+QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
+QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
+QLabel#HeroSub { color: #f4f4f4; font-size: 14px; background: transparent; }
+
 QFrame#NavFrame { background-color: %3; border-right: 1px solid %8; }
 QListWidget#NavList { background-color: %3; border: none; outline: none; padding: 4px 0; }
 QListWidget#NavList::item { background: transparent; border: none; color: %5; }
 QListWidget#NavList::item:selected { background: transparent; color: %7; }
 QListWidget#NavList::item:hover { background: transparent; }
 QFrame#PageHeader { background-color: %2; border-bottom: 2px solid %6; }
+QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
+QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
+QLabel#HeroSub { color: #f2f2f2; font-size: 14px; background: transparent; }
+QLabel#ThemeBanner { border-radius: 12px; }
+QPushButton#DashCard { min-height: 150px; font-size: 15px; }
+
 QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; }
 QLabel#ReadyDot { color: #3ddc84; font-weight: 600; }
 QPushButton#HeaderButton { background: transparent; color: %5; border: none; padding: 4px 10px; }
