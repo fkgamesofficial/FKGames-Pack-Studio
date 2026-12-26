@@ -50,7 +50,7 @@ using ui::msg;
 using ui::tr2;
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("FKGames Pack Studio v3.0.0"));
+    setWindowTitle(QStringLiteral("FKGames Pack Studio v%1").arg(QCoreApplication::applicationVersion()));
     setWindowIcon(QIcon(QStringLiteral(":/brand/logo-256.png")));
     resize(1520, 940);
     if (auto* screen = QGuiApplication::primaryScreen()) {
@@ -248,7 +248,7 @@ void MainWindow::buildUi() {
     stack_->addWidget(logPage_);
     contentLay->addWidget(stack_, 1);
     layout->addWidget(content, 1);
-    auto* foot = new QLabel(tr2("FKGames Pack Studio  //  v3.0.0", "FKGames Pack Studio  //  v3.0.0"), central);
+    auto* foot = new QLabel(QStringLiteral("FKGames Pack Studio  //  v%1").arg(QCoreApplication::applicationVersion()), central);
     foot->setObjectName(QStringLiteral("EditionLabel"));
     foot->setAlignment(Qt::AlignRight);
     shell->addWidget(foot);
@@ -332,6 +332,17 @@ void MainWindow::applyLanguage(const QString& code) {
             if (auto* sub = page->findChild<QLabel*>(QStringLiteral("PageSubtitle")))
                 sub->setText(subs[i]);
         }
+    }
+    if (auto* themeBox = findChild<QComboBox*>(QStringLiteral("ThemeBox"))) {
+        const QString selectedTheme = themeBox->currentData().toString();
+        themeBox->blockSignals(true);
+        for (int i = 0; i < ui::themes().size() && i < themeBox->count(); ++i) {
+            const auto& theme = ui::themes().at(i);
+            themeBox->setItemText(i, en ? theme.nameEn : theme.nameTr);
+        }
+        const int selectedIndex = themeBox->findData(selectedTheme);
+        if (selectedIndex >= 0) themeBox->setCurrentIndex(selectedIndex);
+        themeBox->blockSignals(false);
     }
     if (pageTitle_) {
         const int row = nav_->currentRow();
