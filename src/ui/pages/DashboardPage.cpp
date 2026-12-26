@@ -56,7 +56,8 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* nameBox = new QVBoxLayout();
     profileName_ = new QLabel(this);
     profileName_->setObjectName(QStringLiteral("ProfileName"));
-    profileHint_ = new QLabel(QStringLiteral("Aktif profiliniz"), this);
+    profileHint_ = new QLabel(tr2("Aktif profiliniz", "Active profile"), this);
+    profileHint_->setObjectName(QStringLiteral("ProfileHint"));
     profileHint_->setObjectName(QStringLiteral("PageSubtitle"));
     nameBox->addWidget(profileName_);
     nameBox->addWidget(profileHint_);
@@ -105,7 +106,8 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     };
     for (const auto& a : actions) {
         auto* card = actionCard(this, QString::fromUtf8(a.icon),
-                                QString::fromUtf8(a.title), QString::fromUtf8(a.hint));
+                                tr2(a.title, a.title), tr2(a.hint, a.hint));
+        card->setObjectName(QStringLiteral("DashCard_%1").arg(a.page));
         card->setEnabled(a.enabled);
         if (!a.enabled) card->setToolTip(QString::fromUtf8(a.hint) +
                                          QStringLiteral(""));
@@ -121,16 +123,26 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* status = new QFrame(this);
     status->setObjectName(QStringLiteral("Panel"));
     auto* statusLay = new QVBoxLayout(status);
-    auto* statusTitle = new QLabel(QStringLiteral("Sistem Durumu"), this);
+    auto* statusTitle = new QLabel(tr2("Sistem Durumu", "System status"), this);
+    statusTitle->setObjectName(QStringLiteral("StatusTitle"));
     statusTitle->setObjectName(QStringLiteral("SectionTitle"));
     statusLay->addWidget(statusTitle);
-    auto* ready = new QLabel(QStringLiteral("Type 2\nhazır"), this);
+    auto* ready = new QLabel(tr2("Type 2\nhazır", "Type 2\nready"), this);
+    ready->setObjectName(QStringLiteral("ReadyBadge"));
     ready->setObjectName(QStringLiteral("ReadyBadge"));
     statusLay->addWidget(ready);
-    statusLay->addWidget(new QLabel(QStringLiteral("Uygulama Sürümü    v2.2.0"), this));
-    statusLay->addWidget(new QLabel(QStringLiteral(".fkgames v1 dönüştürme hazır. AES yok"), this));
-    statusLay->addWidget(new QLabel(QStringLiteral("Qt Sürümü          6.12.1"), this));
-    statusLay->addWidget(new QLabel(QStringLiteral("Platform           Windows 11 (x64)"), this));
+    auto* ver = new QLabel(tr2("Uygulama Sürümü    v3.0.0", "Application version    v3.0.0"), this);
+    ver->setObjectName(QStringLiteral("VerLabel"));
+    statusLay->addWidget(ver);
+    auto* fk = new QLabel(tr2(".fkgames v1 dönüştürme hazır. AES yok", ".fkgames v1 ready. AES not available"), this);
+    fk->setObjectName(QStringLiteral("FkLabel"));
+    statusLay->addWidget(fk);
+    auto* qt = new QLabel(tr2("Qt Sürümü          6.12.1", "Qt version         6.12.1"), this);
+    qt->setObjectName(QStringLiteral("QtLabel"));
+    statusLay->addWidget(qt);
+    auto* plat = new QLabel(QStringLiteral("Platform           Windows 11 (x64)"), this);
+    plat->setObjectName(QStringLiteral("PlatLabel"));
+    statusLay->addWidget(plat);
     statusDir_ = new QLabel(this);
     statusCount_ = new QLabel(this);
     statusLay->addWidget(statusDir_);
@@ -190,6 +202,31 @@ void DashboardPage::retranslate() {
     if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
         sub->setText(tr2("Programın genel durumunu görüntüleyin ve sık kullanılan işlemlere hızlıca erişin.",
                          "View status and open common actions."));
+    if (auto* h = findChild<QLabel*>(QStringLiteral("ProfileHint")))
+        h->setText(tr2("Aktif profiliniz", "Active profile"));
+    if (auto* s = findChild<QLabel*>(QStringLiteral("StatusTitle")))
+        s->setText(tr2("Sistem Durumu", "System status"));
+    if (auto* r = findChild<QLabel*>(QStringLiteral("ReadyBadge")))
+        r->setText(tr2("Type 2\nhazır", "Type 2\nready"));
+    if (auto* v = findChild<QLabel*>(QStringLiteral("VerLabel")))
+        v->setText(tr2("Uygulama Sürümü    v3.0.0", "Application version    v3.0.0"));
+    if (auto* f = findChild<QLabel*>(QStringLiteral("FkLabel")))
+        f->setText(tr2(".fkgames v1 dönüştürme hazır. AES yok", ".fkgames v1 ready. AES not available"));
+    if (auto* q = findChild<QLabel*>(QStringLiteral("QtLabel")))
+        q->setText(tr2("Qt Sürümü          6.12.1", "Qt version         6.12.1"));
+    const struct { int page; const char* title; const char* titleEn; const char* hint; const char* hintEn; } cards[] = {
+        {3, "Paket Aç", "Unpack", "Bir paket dosyası açın", "Open a pack file"},
+        {4, "Paket Oluştur", "Create Pack", "Yeni paket oluşturun", "Create a new pack"},
+        {5, "Paket Dönüştür", "Convert", ".fkgames v1, istemci yok", ".fkgames v1, no client"},
+        {7, "Karşılaştır", "Compare", "Paketleri karşılaştırın", "Compare packs"},
+        {6, "Şifreleme", "Encryption", "Henüz uygulanmadı", "Not implemented"},
+    };
+    for (const auto& c : cards) {
+        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(c.page)))
+            b->setText(tr2(c.title, c.titleEn) + QStringLiteral("\n") + tr2(c.hint, c.hintEn));
+    }
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("SecondaryButton")))
+        b->setText(tr2("Profil Ayarları", "Profile settings"));
 }
 
 } // namespace fkgames::ui

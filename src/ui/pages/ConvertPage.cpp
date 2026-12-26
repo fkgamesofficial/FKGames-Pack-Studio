@@ -50,9 +50,9 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
 
 
     eix_ = new QLineEdit(this);
-    eix_->setPlaceholderText(QStringLiteral("Kaynak .eix"));
+    eix_->setPlaceholderText(tr2("Kaynak .eix", "Source .eix"));
     out_ = new QLineEdit(this);
-    out_->setPlaceholderText(QStringLiteral("Çıktı .fkgames"));
+    out_->setPlaceholderText(tr2("Çıktı .fkgames", "Output .fkgames"));
     auto* pickEix = new QPushButton(msg("EIX seç"), this);
     auto* pickOut = new QPushButton(tr2("Kaydet", "Save"), this);
     auto* go = new QPushButton(tr2("Dönüştür", "Convert"), this);

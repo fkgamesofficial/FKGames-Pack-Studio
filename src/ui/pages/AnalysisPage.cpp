@@ -349,7 +349,9 @@ AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent) {
     auto* go = new QPushButton(QStringLiteral("Hex konumu"), this);
     go->setObjectName(QStringLiteral("SecondaryButton"));
     connect(go, &QPushButton::clicked, this, &AnalysisPage::goOffset);
-    hexRow->addWidget(new QLabel(QStringLiteral("Hex Viewer (salt okunur)"), this));
+    auto* hexLabel = new QLabel(tr2("Hex görüntüleyici (salt okunur)", "Hex viewer (read-only)"), this);
+    hexLabel->setObjectName(QStringLiteral("HexLabel"));
+    hexRow->addWidget(hexLabel);
     hexRow->addWidget(offsetEdit_);
     hexRow->addWidget(go);
     root->addLayout(hexRow);
@@ -645,6 +647,8 @@ void AnalysisPage::retranslate() {
             b->setText(tr2("JSON rapor", "JSON report"));
         else if (tx.contains(QStringLiteral("Seç")) || tx == QStringLiteral("Browse..."))
             b->setText(tr2("Seç...", "Browse..."));
+        if (auto* h = findChild<QLabel*>(QStringLiteral("HexLabel")))
+        h->setText(tr2("Hex görüntüleyici (salt okunur)", "Hex viewer (read-only)"));
         else if (tx.contains(QStringLiteral("Hex")))
             b->setText(tr2("Hex konumu", "Hex offset"));
     }

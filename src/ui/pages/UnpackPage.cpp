@@ -313,7 +313,7 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(sub);
 
 
-    status_ = new QLabel(QStringLiteral("Paket seçilmedi."), this);
+    status_ = new QLabel(tr2("Paket seçilmedi.", "No pack selected."), this);
     status_->setObjectName(QStringLiteral("PageSubtitle"));
     root->addWidget(status_);
 
@@ -327,7 +327,7 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(progress_);
 
     auto* buttons = new QHBoxLayout();
-    openBtn_ = new QPushButton(QStringLiteral("Paket seç ve aç"), this);
+    openBtn_ = new QPushButton(tr2("Paket seç ve aç", "Select and open"), this);
     extractBtn_ = new QPushButton(QStringLiteral("Seçileni çıkar"), this);
     extractBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     extractBtn_->setEnabled(false);
@@ -338,7 +338,7 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
     selectAllBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     clearBtn_ = new QPushButton(tr2("Seçimi temizle", "Clear selection"), this);
     clearBtn_->setObjectName(QStringLiteral("SecondaryButton"));
-    countLabel_ = new QLabel(QStringLiteral("Seçili: 0"), this);
+    countLabel_ = new QLabel(tr2("Seçili: 0", "Selected: 0"), this);
     cancelBtn_ = new QPushButton(tr2("İptal", "Cancel"), this);
     cancelBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     cancelBtn_->setEnabled(false);
@@ -365,7 +365,7 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
         int n = 0;
         for (int i = 0; i < list_->count(); ++i)
             if (list_->item(i)->checkState() == Qt::Checked) ++n;
-        if (countLabel_) countLabel_->setText(QStringLiteral("Seçili: %1").arg(n));
+        if (countLabel_) countLabel_->setText(tr2("Seçili: %1", "Selected: %1").arg(n));
     });
 
     workerThread_ = new QThread(nullptr);
@@ -507,12 +507,12 @@ void UnpackPage::extractSelected() {
 
 void UnpackPage::selectAll() {
     for (int i = 0; i < list_->count(); ++i) list_->item(i)->setCheckState(Qt::Checked);
-    if (countLabel_) countLabel_->setText(QStringLiteral("Seçili: %1").arg(list_->count()));
+    if (countLabel_) countLabel_->setText(tr2("Seçili: %1", "Selected: %1").arg(list_->count()));
 }
 
 void UnpackPage::clearSelection() {
     for (int i = 0; i < list_->count(); ++i) list_->item(i)->setCheckState(Qt::Unchecked);
-    if (countLabel_) countLabel_->setText(QStringLiteral("Seçili: 0"));
+    if (countLabel_) countLabel_->setText(tr2("Seçili: 0", "Selected: 0"));
 }
 
 void UnpackPage::extractEverything() {
@@ -562,7 +562,7 @@ void UnpackPage::onOpened(const QString& summary, const QStringList& rows) {
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(Qt::Unchecked);
     }
-    if (countLabel_) countLabel_->setText(QStringLiteral("Seçili: 0"));
+    if (countLabel_) countLabel_->setText(tr2("Seçili: 0", "Selected: 0"));
     setBusy(false);
     status_->setText(summary);
     Logger::info("Paket Aç: " + summary.toStdString());
@@ -588,10 +588,14 @@ void UnpackPage::retranslate() {
     if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
         sub->setText(tr2("EIX/EPK veya .fkgames paketlerini açın, içeriklerini görüntüleyin ve seçtiğiniz dosyaları veya tüm paketi dışarı çıkarın.",
                          "Open EIX/EPK or .fkgames, list files and extract selected or all."));
+    if (status_) status_->setText(tr2("Paket seçilmedi.", "No pack selected."));
+    if (openBtn_) openBtn_->setText(tr2("Paket seç ve aç", "Select and open"));
     if (selectAllBtn_) selectAllBtn_->setText(tr2("Tümünü seç", "Select all"));
     if (clearBtn_) clearBtn_->setText(tr2("Seçimi temizle", "Clear selection"));
     if (extractBtn_) extractBtn_->setText(tr2("Seçileni çıkar", "Extract selected"));
     if (extractAllBtn_) extractAllBtn_->setText(tr2("Tümünü çıkar", "Extract all"));
+    if (countLabel_) countLabel_->setText(tr2("Seçili: %1", "Selected: %1").arg(list_ ? list_->count() : 0));
+    if (cancelBtn_) cancelBtn_->setText(tr2("İptal", "Cancel"));
 }
 
 } // namespace fkgames::ui

@@ -238,7 +238,8 @@ PackExplorerPage::PackExplorerPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(sub);
 
     auto* openRow = new QHBoxLayout();
-    auto* openBtn = new QPushButton(QStringLiteral("Paket aç"), this);
+    auto* openBtn = new QPushButton(tr2("Paket aç", "Open pack"), this);
+    openBtn->setObjectName(QStringLiteral("OpenPackBtn"));
     connect(openBtn, &QPushButton::clicked, this, &PackExplorerPage::openPack);
     openRow->addWidget(openBtn);
     openRow->addStretch();
@@ -250,7 +251,7 @@ PackExplorerPage::PackExplorerPage(QWidget* parent) : QWidget(parent) {
     connect(search_, &QLineEdit::textChanged, this, &PackExplorerPage::filterTree);
 
     tree_ = new QTreeWidget(this);
-    tree_->setHeaderLabels({QStringLiteral("Yol"), QStringLiteral("Boyut"),
+    tree_->setHeaderLabels({tr2("Yol", "Path"), tr2("Boyut", "Size"),
                             QStringLiteral("Hash")});
     root->addWidget(tree_, 1);
 
@@ -270,7 +271,7 @@ PackExplorerPage::PackExplorerPage(QWidget* parent) : QWidget(parent) {
     actions->addWidget(saveBtn_);
     actions->addStretch();
     root->addLayout(actions);
-    status_ = new QLabel(QStringLiteral("Paket seçilmedi."), this);
+    status_ = new QLabel(tr2("Paket seçilmedi.", "No pack selected."), this);
     root->addWidget(status_);
 
     connect(addBtn_, &QPushButton::clicked, this, &PackExplorerPage::addFile);
@@ -518,10 +519,21 @@ void PackExplorerPage::setBusy(bool busy) {
 void PackExplorerPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Dosya Yöneticisi", "File Manager"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("OpenPackBtn")))
+        b->setText(tr2("Paket aç", "Open pack"));
+    if (tree_) tree_->setHeaderLabels({tr2("Yol", "Path"), tr2("Boyut", "Size"), tr2("Hash", "Hash")});
+    if (addBtn_) addBtn_->setText(tr2("Ekle", "Add"));
+    if (removeBtn_) removeBtn_->setText(tr2("Sil", "Remove"));
+    if (replaceBtn_) replaceBtn_->setText(tr2("Değiştir", "Replace"));
+    if (renameBtn_) renameBtn_->setText(tr2("Yeniden adlandır", "Rename"));
+    if (saveBtn_) saveBtn_->setText(tr2("Yeni paket olarak kaydet", "Save as new pack"));
+    if (search_) search_->setPlaceholderText(tr2("Dosya ara", "Search files"));
+    if (status_) status_->setText(tr2("Paket seçilmedi.", "No pack selected."));
     if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
         sub->setText(tr2("Paket içindeki dosyaları görüntüleyin, ekleyin, silin, değiştirin, yeniden adlandırın ve yeni paket olarak kaydedin.",
                          "View, add, remove, replace and rename files, then save a new pack."));
     if (search_) search_->setPlaceholderText(tr2("Dosya ara", "Search files"));
+    if (status_) status_->setText(tr2("Paket seçilmedi.", "No pack selected."));
     if (addBtn_) addBtn_->setText(tr2("Ekle", "Add"));
     if (removeBtn_) removeBtn_->setText(tr2("Sil", "Remove"));
     if (replaceBtn_) replaceBtn_->setText(tr2("Değiştir", "Replace"));

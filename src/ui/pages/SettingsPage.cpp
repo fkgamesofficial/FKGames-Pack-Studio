@@ -37,14 +37,17 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(title);
     root->addWidget(sub);
     
-    auto* box = new QGroupBox(QStringLiteral("Kayıtlı projeler"), this);
+    auto* box = new QGroupBox(tr2("Kayıtlı projeler", "Saved projects"), this);
+    box->setObjectName(QStringLiteral("SavedBox"));
     auto* boxLay = new QVBoxLayout(box);
     list_ = new QListWidget(this);
     boxLay->addWidget(list_);
 
     auto* row = new QHBoxLayout();
-    auto* act = new QPushButton(QStringLiteral("Aktif yap"), this);
-    auto* del = new QPushButton(QStringLiteral("Sil"), this);
+    auto* act = new QPushButton(tr2("Aktif yap", "Set active"), this);
+    act->setObjectName(QStringLiteral("ActivateBtn"));
+    auto* del = new QPushButton(tr2("Sil", "Delete"), this);
+    del->setObjectName(QStringLiteral("DeleteBtn"));
     del->setObjectName(QStringLiteral("SecondaryButton"));
     row->addWidget(act);
     row->addWidget(del);
@@ -52,17 +55,21 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     boxLay->addLayout(row);
     root->addWidget(box);
 
-    auto* create = new QGroupBox(QStringLiteral("Yeni profil"), this);
+    auto* create = new QGroupBox(tr2("Yeni profil", "New profile"), this);
+    create->setObjectName(QStringLiteral("CreateBox"));
     auto* cLay = new QVBoxLayout(create);
     nameEdit_ = new QLineEdit(this);
     nameEdit_->setPlaceholderText(QStringLiteral("Proje Adı"));
     packDirEdit_ = new QLineEdit(this);
     packDirEdit_->setPlaceholderText(QStringLiteral("Paket klasörü yolu"));
-    auto* browse = new QPushButton(QStringLiteral("Klasör seç…"), this);
+    auto* browse = new QPushButton(tr2("Klasör seç…", "Select folder…"), this);
+    browse->setObjectName(QStringLiteral("BrowseBtn"));
     browse->setObjectName(QStringLiteral("SecondaryButton"));
-    auto* analyze = new QPushButton(QStringLiteral("Klasörü analiz et (uzantı)"), this);
+    auto* analyze = new QPushButton(tr2("Klasörü analiz et (uzantı)", "Analyze folder (extension)"), this);
+    analyze->setObjectName(QStringLiteral("AnalyzeBtn"));
     analyze->setObjectName(QStringLiteral("SecondaryButton"));
-    auto* add = new QPushButton(QStringLiteral("Profil oluştur"), this);
+    auto* add = new QPushButton(tr2("Profil oluştur", "Create profile"), this);
+    add->setObjectName(QStringLiteral("AddProfileBtn"));
     cLay->addWidget(nameEdit_);
     cLay->addWidget(packDirEdit_);
     auto* br = new QHBoxLayout();
@@ -72,9 +79,11 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     cLay->addLayout(br);
     cLay->addWidget(add, 0, Qt::AlignLeft);
     root->addWidget(create);
-    auto* prefs = new QGroupBox(QStringLiteral("Tercihler"), this);
+    auto* prefs = new QGroupBox(tr2("Tercihler", "Preferences"), this);
+    prefs->setObjectName(QStringLiteral("PrefsBox"));
     auto* pLay = new QVBoxLayout(prefs);
-    auto* themeLabel = new QLabel(QStringLiteral("Tema"), this);
+    auto* themeLabel = new QLabel(tr2("Tema", "Theme"), this);
+    themeLabel->setObjectName(QStringLiteral("ThemeLabel"));
     themeLabel->setObjectName(QStringLiteral("SectionTitle"));
     themeBox_ = new QComboBox(this);
     for (const auto& th : themes()) themeBox_->addItem(th.nameTr, th.id);
@@ -87,7 +96,8 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     extractDir_->setPlaceholderText(QStringLiteral("Varsayılan çıkarma klasörü"));
     outputDir_ = new QLineEdit(this);
     outputDir_->setPlaceholderText(QStringLiteral("Varsayılan çıktı klasörü"));
-    auto* savePrefs = new QPushButton(QStringLiteral("Tercihleri kaydet"), this);
+    auto* savePrefs = new QPushButton(tr2("Tercihleri kaydet", "Save preferences"), this);
+    savePrefs->setObjectName(QStringLiteral("SavePrefsBtn"));
     pLay->addWidget(extractDir_);
     pLay->addWidget(outputDir_);
     pLay->addWidget(savePrefs, 0, Qt::AlignLeft);
@@ -237,6 +247,26 @@ void SettingsPage::retranslate() {
     if (packDirEdit_) packDirEdit_->setPlaceholderText(tr2("Paket klasörü yolu", "Pack folder path"));
     if (extractDir_) extractDir_->setPlaceholderText(tr2("Varsayılan çıkarma klasörü", "Default extract folder"));
     if (outputDir_) outputDir_->setPlaceholderText(tr2("Varsayılan çıktı klasörü", "Default output folder"));
+    if (auto* g = findChild<QGroupBox*>(QStringLiteral("SavedBox")))
+        g->setTitle(tr2("Kayıtlı projeler", "Saved projects"));
+    if (auto* g = findChild<QGroupBox*>(QStringLiteral("CreateBox")))
+        g->setTitle(tr2("Yeni profil", "New profile"));
+    if (auto* g = findChild<QGroupBox*>(QStringLiteral("PrefsBox")))
+        g->setTitle(tr2("Tercihler", "Preferences"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("ActivateBtn")))
+        b->setText(tr2("Aktif yap", "Set active"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("DeleteBtn")))
+        b->setText(tr2("Sil", "Delete"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("BrowseBtn")))
+        b->setText(tr2("Klasör seç…", "Select folder…"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("AnalyzeBtn")))
+        b->setText(tr2("Klasörü analiz et (uzantı)", "Analyze folder (extension)"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("AddProfileBtn")))
+        b->setText(tr2("Profil oluştur", "Create profile"));
+    if (auto* b = findChild<QPushButton*>(QStringLiteral("SavePrefsBtn")))
+        b->setText(tr2("Tercihleri kaydet", "Save preferences"));
+    if (auto* l = findChild<QLabel*>(QStringLiteral("ThemeLabel")))
+        l->setText(tr2("Tema", "Theme"));
 }
 
 } // namespace fkgames::ui

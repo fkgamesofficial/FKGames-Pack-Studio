@@ -30,9 +30,11 @@ LogPage::LogPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(text_, 1);
 
     auto* row = new QHBoxLayout();
-    auto* clear = new QPushButton(QStringLiteral("Temizle"), this);
+    auto* clear = new QPushButton(tr2("Temizle", "Clear"), this);
+    clear->setObjectName(QStringLiteral("ClearBtn"));
     clear->setObjectName(QStringLiteral("SecondaryButton"));
-    auto* exp = new QPushButton(msg("Dışa aktar"), this);
+    auto* exp = new QPushButton(tr2("Dışa aktar", "Export"), this);
+    exp->setObjectName(QStringLiteral("ExportBtn"));
     exp->setObjectName(QStringLiteral("SecondaryButton"));
     row->addWidget(clear);
     row->addWidget(exp);
