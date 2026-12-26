@@ -38,7 +38,7 @@ jobs:
       - name: Configure CMake
         shell: pwsh
         run: |
-          $qtPrefix = Join-Path $env:QT_ROOT_DIR '6.12.1/mingw_64'
+          $qtPrefix = $env:QT_ROOT_DIR
           if (-not (Test-Path (Join-Path $qtPrefix 'lib/cmake/Qt6'))) {
             throw "Qt 6.12.1 MinGW installation not found at $qtPrefix"
           }
@@ -60,7 +60,7 @@ jobs:
           $dist = Join-Path $env:GITHUB_WORKSPACE 'windows-test-build'
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
           Copy-Item $exe $dist
-          $deploy = Join-Path $env:QT_ROOT_DIR '6.12.1/mingw_64/bin/windeployqt.exe'
+          $deploy = Join-Path $env:QT_ROOT_DIR 'bin/windeployqt.exe'
           if (-not (Test-Path $deploy)) {
             throw "windeployqt.exe was not found: $deploy"
           }
@@ -76,4 +76,3 @@ jobs:
           path: windows-test-build/
           if-no-files-found: error
           retention-days: 14
-
