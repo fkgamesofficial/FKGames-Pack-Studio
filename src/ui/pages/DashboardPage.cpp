@@ -20,6 +20,7 @@
 #include <QGraphicsDropShadowEffect>
 #include <QResizeEvent>
 #include <QPushButton>
+#include <QSizePolicy>
 #include <QStyle>
 #include <QVBoxLayout>
 
@@ -140,7 +141,8 @@ static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
                                QStyle::StandardPixmap fallbackIcon = QStyle::SP_FileIcon) {
     auto* btn = new QPushButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
-    btn->setMinimumHeight(112);
+    btn->setMinimumHeight(104);
+    btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     btn->setIcon(iconPath.startsWith(QStringLiteral("action:"))
         ? actionIcon(iconPath.mid(7))
         : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
@@ -219,12 +221,19 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* actions = new QFrame(this);
     actions->setObjectName(QStringLiteral("Panel"));
     auto* actionsLay = new QVBoxLayout(actions);
+    actionsLay->setContentsMargins(14, 10, 14, 12);
+    actionsLay->setSpacing(6);
     auto* quickHead = new QLabel(tr2("Hızlı İşlemler", "Quick Actions"), this);
     quickHead->setObjectName(QStringLiteral("QuickTitle"));
     actionsLay->addWidget(quickHead);
     auto* cards = new QGridLayout();
+    cards->setContentsMargins(0, 0, 0, 0);
     cards->setHorizontalSpacing(10);
     cards->setVerticalSpacing(10);
+    for (int column = 0; column < 3; ++column)
+        cards->setColumnStretch(column, 1);
+    for (int row = 0; row < 2; ++row)
+        cards->setRowStretch(row, 1);
     const struct {
         const char* icon;
         const char* title;
