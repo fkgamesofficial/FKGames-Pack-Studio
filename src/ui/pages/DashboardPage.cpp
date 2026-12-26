@@ -17,12 +17,26 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QFont>
+#include <QGraphicsDropShadowEffect>
 #include <QResizeEvent>
 #include <QPushButton>
 #include <QStyle>
 #include <QVBoxLayout>
 
 namespace fkgames::ui {
+
+static void styleHeroText(QLabel* label, bool lightBanner) {
+    if (!label) return;
+    label->setStyleSheet(lightBanner
+        ? QStringLiteral("color: #102033; background: transparent;")
+        : QStringLiteral("color: #ffffff; background: transparent;"));
+    auto* shadow = new QGraphicsDropShadowEffect(label);
+    shadow->setBlurRadius(lightBanner ? 10 : 16);
+    shadow->setOffset(0, 1);
+    shadow->setColor(lightBanner ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 220));
+    label->setGraphicsEffect(shadow);
+}
+
 
 static QIcon actionIcon(const QString& kind) {
     const auto* theme = findTheme(currentThemeId());
@@ -154,9 +168,11 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     heroLay->addWidget(banner, 0, 0);
     auto* welcomeBox = new QWidget(hero);
     welcomeBox->setObjectName(QStringLiteral("HeroCopyPanel"));
-    welcomeBox->setFixedSize(620, 230);
+    welcomeBox->setAttribute(Qt::WA_TranslucentBackground);
+    welcomeBox->setFixedSize(560, 230);
+    welcomeBox->setStyleSheet(QStringLiteral("QWidget#HeroCopyPanel { background: transparent; border: none; }"));
     auto* welcomeLay = new QVBoxLayout(welcomeBox);
-    welcomeLay->setContentsMargins(24, 18, 24, 18);
+    welcomeLay->setContentsMargins(28, 22, 24, 22);
     auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
     welcome->setObjectName(QStringLiteral("HeroTitle"));
     auto* welcomeSub = new QLabel(
@@ -165,15 +181,14 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         welcomeBox);
     welcomeSub->setObjectName(QStringLiteral("HeroSub"));
     welcomeSub->setWordWrap(true);
+    const bool lightBanner = currentThemeId() == QStringLiteral("nova");
+    styleHeroText(welcome, lightBanner);
+    styleHeroText(welcomeSub, lightBanner);
     welcomeLay->addStretch();
     welcomeLay->addWidget(welcome);
     welcomeLay->addWidget(welcomeSub);
     welcomeLay->addStretch();
     heroLay->addWidget(welcomeBox, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
-    const auto* activeTheme = findTheme(currentThemeId());
-    welcomeBox->setStyleSheet(QStringLiteral(
-        "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 0px; }")
-        .arg(activeTheme->panel, activeTheme->accent));
 
     root->addWidget(hero);
 
@@ -291,17 +306,18 @@ void DashboardPage::refresh() {
 void DashboardPage::retranslate() {
     if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
         static_cast<BannerLabel*>(banner)->setSourcePixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
-    if (auto* copy = findChild<QWidget*>(QStringLiteral("HeroCopyPanel"))) {
-        const auto* activeTheme = findTheme(currentThemeId());
-        copy->setStyleSheet(QStringLiteral(
-            "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 10px; }")
-            .arg(activeTheme->panel, activeTheme->accent));
-    }
-    if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
+    if (auto* copy = findChild<QWidget*>(QStringLiteral("HeroCopyPanel")))
+        copy->setStyleSheet(QStringLiteral("QWidget#HeroCopyPanel { background: transparent; border: none; }"));
+    const bool lightBanner = currentThemeId() == QStringLiteral("nova");
+    if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle"))) {
         h->setText(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"));
-    if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
+        styleHeroText(h, lightBanner);
+    }
+    if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub"))) {
         s->setText(tr2("Metin2 EIX/EPK paketlerinizi tek noktadan yönetin. Paketleri açın ve dosyaları çıkarın; içerikleri düzenleyin, paket yapısını inceleyin ve yeni paketler oluşturun.",
                        "Manage your Metin2 EIX/EPK packages in one place. Open packages and extract files, organize their contents, inspect package structure, and create new packages."));
+        styleHeroText(s, lightBanner);
+    }
     if (auto* q = findChild<QLabel*>(QStringLiteral("QuickTitle")))
         q->setText(tr2("Hızlı İşlemler", "Quick Actions"));
     if (auto* r = findChild<QLabel*>(QStringLiteral("RecentTitle")))
