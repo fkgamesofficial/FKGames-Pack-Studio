@@ -15,6 +15,7 @@
 #include <QListWidget>
 #include <QPixmap>
 #include <QPainter>
+#include <QPainterPath>
 #include <QFont>
 #include <QResizeEvent>
 #include <QPushButton>
