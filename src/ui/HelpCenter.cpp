@@ -3,6 +3,7 @@
 #include "ui/I18n.h"
 
 #include <QHBoxLayout>
+#include <QCoreApplication>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
@@ -74,10 +75,10 @@ QString HelpCenter::bodyFor(int index) const {
         return en
             ? QStringLiteral("<p>Welcome to FKGames Pack Studio. This application opens, inspects, edits, extracts and rebuilds Metin2 pack files.</p>"
                              "<p>Verified in this build: Type 2 EIX/EPK and .fkgames v1.</p>"
-                             "<p>Version: 3.0.0. Platform: Windows 64-bit. Technology: C++, Qt.</p>")
+                             "<p>Version: %1. Platform: Windows 64-bit. Technology: C++, Qt.</p>").arg(QCoreApplication::applicationVersion())
             : QStringLiteral("<p>FKGames Pack Studio'ya hoş geldiniz. Bu uygulama, Metin2 paket dosyalarını açmak, incelemek, düzenlemek, çıkarmak ve yeniden oluşturmak için geliştirilmiştir.</p>"
                              "<p>Bu sürümde doğrulananlar: Type 2 EIX/EPK ve .fkgames v1.</p>"
-                             "<p>Sürüm: 3.0.0. Platform: Windows 64-bit. Teknoloji: C++, Qt.</p>");
+                             "<p>Sürüm: %1. Platform: Windows 64-bit. Teknoloji: C++, Qt.</p>").arg(QCoreApplication::applicationVersion());
     case Unpack:
         return en
             ? QStringLiteral("<p>Select an EIX or .fkgames file. The matching EPK is found next to the EIX.</p>"
