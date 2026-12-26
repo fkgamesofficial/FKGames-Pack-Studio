@@ -306,11 +306,12 @@ void MainWindow::buildMenu() {
     help->addAction(QStringLiteral("Discord: FKGamesOfficial"), this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
     });
-    help->addAction(QStringLiteral("Hakkında"), this, [this]() {
+    help->addAction(en ? QStringLiteral("About") : QStringLiteral("Hakkında"), this, [this, en]() {
         QMessageBox::information(
             this, QStringLiteral("FKGames Pack Studio"),
-            QStringLiteral("FKGames Pack Studio v3.0.0\nSalt okunur analiz hazır.\n"
-                           "Type 2 EIX/EPK ve .fkgames v1 hazır. AES ve istemci okuma yok."));
+            en
+                ? QStringLiteral("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK ready.\n.fkgames v1 ready. AES and client reader are not available.\n\nDiscord: FKGamesOfficial")
+                : QStringLiteral("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK hazır.\n.fkgames v1 hazır. AES ve istemci okuma yok.\n\nDiscord: FKGamesOfficial"));
     });
 }
 
