@@ -331,7 +331,8 @@ AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent) {
     progress_->setValue(0);
     progress_->setVisible(false);
     root->addWidget(progress_);
-    statusLabel_ = new QLabel(msg("Hazır."), this);
+    statusLabel_ = new QLabel(tr2("Hazır.", "Ready."), this);
+    statusLabel_->setObjectName(QStringLiteral("AnalysisStatus"));
     root->addWidget(statusLabel_);
 
     infoView_ = new QPlainTextEdit(this);
@@ -629,6 +630,8 @@ void AnalysisPage::exportJson() {
 }
 
 void AnalysisPage::retranslate() {
+    if (auto* s = findChild<QLabel*>(QStringLiteral("AnalysisStatus")))
+        s->setText(tr2("Hazır.", "Ready."));
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Paket Analizi", "Pack Analysis"));
     if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))

@@ -114,7 +114,7 @@ void MainWindow::buildUi() {
     nav_->setCurrentRow(0);
     navLay->addWidget(nav_, 1);
 
-    auto* ver = new QLabel(QStringLiteral("FKGames Pack Studio\nProfesyonel Paket Araçları"), navFrame);
+    auto* ver = new QLabel(tr2("FKGames Pack Studio\nProfesyonel Paket Araçları", "FKGames Pack Studio\nProfessional Pack Tools"), navFrame);
     ver->setObjectName(QStringLiteral("BrandSub"));
     ver->setAlignment(Qt::AlignCenter);
     navLay->addWidget(ver);
@@ -199,7 +199,7 @@ void MainWindow::buildUi() {
 
     statusProfile_ = new QLabel(this);
     statusBar()->addWidget(statusProfile_, 1);
-    statusBar()->showMessage(QStringLiteral("Hazır"));
+    statusBar()->showMessage(tr2("Hazır", "Ready"));
 
     connect(nav_, &QListWidget::currentRowChanged, this, &MainWindow::onNavChanged);
     connect(dashboard_, &ui::DashboardPage::requestNavigate, this,
@@ -282,6 +282,10 @@ void MainWindow::applyLanguage(const QString& code) {
     menuBar()->clear();
     buildMenu();
     statusBar()->showMessage(en ? QStringLiteral("Ready") : QStringLiteral("Hazır"));
+    if (auto* brand = findChild<QLabel*>(QStringLiteral("BrandSub")))
+        brand->setText(en
+            ? QStringLiteral("FKGames Pack Studio\nProfessional Pack Tools")
+            : QStringLiteral("FKGames Pack Studio\nProfesyonel Paket Araçları"));
 }
 
 void MainWindow::buildMenu() {

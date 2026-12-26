@@ -1,4 +1,5 @@
 #include "ui/widgets/SplashScreen.h"
+#include "ui/I18n.h"
 
 #include <QApplication>
 #include <QIcon>
@@ -30,7 +31,7 @@ SplashScreen::SplashScreen(QWidget* parent) : QWidget(parent) {
     title->setStyleSheet(QStringLiteral("font-size:22px; font-weight:600; color:#f2f6fb;"));
     lay->addWidget(title);
 
-    status_ = new QLabel(QStringLiteral("FKGames Pack Studio başlatılıyor..."), this);
+    status_ = new QLabel(tr2("FKGames Pack Studio başlatılıyor...", "FKGames Pack Studio is starting..."), this);
     status_->setAlignment(Qt::AlignCenter);
     status_->setStyleSheet(QStringLiteral("color:#9eb0c6;"));
     lay->addWidget(status_);

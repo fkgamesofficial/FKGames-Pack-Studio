@@ -5,6 +5,7 @@
 #include "format/PackFormatRegistry.h"
 #include "profile/ProjectProfile.h"
 #include "util/Logger.h"
+#include "ui/I18n.h"
 
 #include <filesystem>
 
@@ -20,7 +21,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv) {
 }
 
 bool Application::initialize() {
-    Logger::info("FKGames Pack Studio başlatılıyor...");
+    Logger::info(ui::isEnglish() ? "FKGames Pack Studio is starting..." : "FKGames Pack Studio başlatılıyor...");
     std::error_code ec;
     std::filesystem::create_directories(Paths::logsDir(), ec);
     std::filesystem::create_directories(Paths::workspaceRoot(), ec);
@@ -28,7 +29,9 @@ bool Application::initialize() {
     PackFormatRegistry::instance().registerBuiltins();
     ProfileManager::instance().loadFromDisk();
 
-    Logger::info("Type 2 EIX/EPK hazır. .fkgames v1 (şifresiz) hazır. AES-256-GCM ve istemci okuma yok.");
+    Logger::info(ui::isEnglish()
+        ? "Type 2 EIX/EPK ready. .fkgames v1 (unencrypted) ready. AES-256-GCM and client reader are not available."
+        : "Type 2 EIX/EPK hazır. .fkgames v1 (şifresiz) hazır. AES-256-GCM ve istemci okuma yok.");
     return true;
 }
 

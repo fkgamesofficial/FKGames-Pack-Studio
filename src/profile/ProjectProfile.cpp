@@ -2,6 +2,7 @@
 
 #include "core/Paths.h"
 #include "util/Logger.h"
+#include "ui/I18n.h"
 
 #include <algorithm>
 #include <chrono>
@@ -217,8 +218,8 @@ Result<bool> ProfileManager::loadFromDisk() {
     if (activeId_.empty() && !profiles_.empty()) {
         activeId_ = profiles_.front().id;
     }
-    Logger::info("Profiller yüklendi (" + std::to_string(profiles_.size()) +
-                 "): " + path.string());
+    Logger::info((ui::isEnglish() ? std::string("Profiles loaded (") : std::string("Profiller yüklendi ("))
+                 + std::to_string(profiles_.size()) + "): " + path.string());
     return true;
 }
 
