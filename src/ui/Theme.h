@@ -61,8 +61,8 @@ QPushButton#DiscordButton { background-color: %3; color: %5; border: 1px solid %
 QPushButton#DiscordButton:hover { border-color: %6; }
 QLabel#EditionLabel { color: %4; font-size: 11px; }
 QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
-QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
-QLabel#HeroSub { color: #f4f4f4; font-size: 14px; background: transparent; }
+QLabel#HeroTitle { color: %5; font-size: 24px; font-weight: 700; background: transparent; }
+QLabel#HeroSub { color: %4; font-size: 13px; background: transparent; }
 
 QFrame#NavFrame { background-color: %3; border-right: 1px solid %8; }
 QListWidget#NavList { background-color: %3; border: none; outline: none; padding: 4px 0; }
@@ -72,7 +72,7 @@ QListWidget#NavList::item:hover { background: transparent; }
 QFrame#PageHeader { background-color: %2; border-bottom: 2px solid %6; }
 QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
 QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
-QLabel#HeroSub { color: #f2f2f2; font-size: 14px; background: transparent; }
+QLabel#HeroSub { color: %4; font-size: 13px; background: transparent; }
 QLabel#ThemeBanner { border-radius: 12px; }
 QLabel#QuickTitle { color: %5; font-size: 14px; font-weight: 700; padding: 2px 0; }
 QPushButton#DashCard { min-height: 104px; font-size: 12px; padding: 8px 4px; }
