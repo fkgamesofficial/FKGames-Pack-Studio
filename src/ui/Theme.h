@@ -154,6 +154,10 @@ inline const ThemePalette* findTheme(const QString& id) {
 
 inline void applyTheme(const QString& id) {
     const auto* t = findTheme(id);
+    // Persist the new theme before refreshing pages: retranslate() reloads
+    // theme-specific assets (such as the dashboard banner) from currentThemeId().
+    QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    s.setValue(QStringLiteral("theme"), t->id);
     if (qApp) {
         qApp->setStyleSheet(themeStylesheet(*t));
         const auto tops = qApp->topLevelWidgets();
@@ -163,8 +167,6 @@ inline void applyTheme(const QString& id) {
                 QMetaObject::invokeMethod(page, "retranslate", Qt::DirectConnection);
         }
     }
-    QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
-    s.setValue(QStringLiteral("theme"), t->id);
 }
 
 inline QString currentThemeId() {
