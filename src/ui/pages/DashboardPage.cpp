@@ -41,24 +41,26 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
 
     auto* hero = new QFrame(this);
     hero->setObjectName(QStringLiteral("HeroFrame"));
-    hero->setMinimumHeight(230);
+    hero->setFixedHeight(230);
     auto* heroLay = new QGridLayout(hero);
     heroLay->setContentsMargins(0, 0, 0, 0);
     auto* banner = new QLabel(hero);
     banner->setObjectName(QStringLiteral("ThemeBanner"));
     banner->setScaledContents(true);
     banner->setMinimumHeight(230);
+    banner->setMaximumHeight(230);
     banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     heroLay->addWidget(banner, 0, 0);
     auto* welcomeBox = new QWidget(hero);
-    welcomeBox->setAttribute(Qt::WA_TranslucentBackground);
+    welcomeBox->setObjectName(QStringLiteral("HeroCopyPanel"));
+    welcomeBox->setMaximumWidth(520);
     auto* welcomeLay = new QVBoxLayout(welcomeBox);
-    welcomeLay->setContentsMargins(28, 36, 420, 36);
-    auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
+    welcomeLay->setContentsMargins(24, 18, 24, 18);
+    auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
     welcome->setObjectName(QStringLiteral("HeroTitle"));
     auto* welcomeSub = new QLabel(
-        tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.",
-            "Open, extract and create EIX/EPK packages."),
+        tr2("Metin2 EIX/EPK paketlerinizi tek noktadan yönetin. Paketleri açın ve dosyaları çıkarın; içerikleri düzenleyin, paket yapısını inceleyin ve yeni paketler oluşturun.",
+            "Manage your Metin2 EIX/EPK packages in one place. Open packages and extract files, organize their contents, inspect package structure, and create new packages."),
         welcomeBox);
     welcomeSub->setObjectName(QStringLiteral("HeroSub"));
     welcomeSub->setWordWrap(true);
@@ -66,7 +68,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     welcomeLay->addWidget(welcome);
     welcomeLay->addWidget(welcomeSub);
     welcomeLay->addStretch();
-    heroLay->addWidget(welcomeBox, 0, 0);
+    heroLay->addWidget(welcomeBox, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
 
     root->addWidget(hero);
 
@@ -112,18 +114,16 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         int page;
         QStyle::StandardPixmap fallbackIcon;
     } items[] = {
-        {":/brand/icon-open-", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
-        {":/brand/icon-create-", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
-        {":/brand/icon-convert-", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
+        {":/brand/card-open.png", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
+        {":/brand/card-create.png", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
+        {":/brand/card-convert.png", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
         {"", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
         {"", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
         {"", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
     };
     for (int i = 0; i < 6; ++i) {
         const auto& item = items[i];
-        const QString themedIcon = *item.icon
-            ? QString::fromUtf8(item.icon) + currentThemeId() + QStringLiteral(".png")
-            : QString();
+        const QString themedIcon = QString::fromUtf8(item.icon);
         auto* card = actionCard(this, themedIcon, tr2(item.title, item.titleEn),
                                 tr2(item.hint, item.hintEn), item.fallbackIcon);
         card->setObjectName(QStringLiteral("DashCard_%1").arg(item.page));
@@ -189,8 +189,8 @@ void DashboardPage::retranslate() {
     if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
         h->setText(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"));
     if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
-        s->setText(tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.",
-                       "Open, extract and create EIX/EPK packages."));
+        s->setText(tr2("Metin2 EIX/EPK paketlerinizi tek noktadan yönetin. Paketleri açın ve dosyaları çıkarın; içerikleri düzenleyin, paket yapısını inceleyin ve yeni paketler oluşturun.",
+                       "Manage your Metin2 EIX/EPK packages in one place. Open packages and extract files, organize their contents, inspect package structure, and create new packages."));
     if (auto* q = findChild<QLabel*>(QStringLiteral("QuickTitle")))
         q->setText(tr2("Hızlı İşlemler", "Quick Actions"));
     if (auto* r = findChild<QLabel*>(QStringLiteral("RecentTitle")))
@@ -202,20 +202,19 @@ void DashboardPage::retranslate() {
         const char* hint; const char* hintEn; const char* icon;
         QStyle::StandardPixmap fallbackIcon;
     } cards[] = {
-        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", ":/brand/icon-open-", QStyle::SP_DialogOpenButton},
-        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", ":/brand/icon-create-", QStyle::SP_FileDialogNewFolder},
-        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", ":/brand/icon-convert-", QStyle::SP_BrowserReload},
+        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", ":/brand/card-open.png", QStyle::SP_DialogOpenButton},
+        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", ":/brand/card-create.png", QStyle::SP_FileDialogNewFolder},
+        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", ":/brand/card-convert.png", QStyle::SP_BrowserReload},
         {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "", QStyle::SP_DirIcon},
         {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "", QStyle::SP_FileDialogContentsView},
         {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "", QStyle::SP_FileDialogDetailedView},
     };
-    const QString theme = currentThemeId();
     for (const auto& item : cards) {
         if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
             b->setText(tr2(item.title, item.titleEn));
             b->setToolTip(tr2(item.hint, item.hintEn));
             b->setIcon(*item.icon
-                ? QIcon(QString::fromUtf8(item.icon) + theme + QStringLiteral(".png"))
+                ? QIcon(QString::fromUtf8(item.icon))
                 : style()->standardIcon(item.fallbackIcon));
         }
     }
