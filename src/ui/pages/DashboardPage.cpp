@@ -69,6 +69,10 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     welcomeLay->addWidget(welcomeSub);
     welcomeLay->addStretch();
     heroLay->addWidget(welcomeBox, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
+    const auto* activeTheme = findTheme(currentThemeId());
+    welcomeBox->setStyleSheet(QStringLiteral(
+        "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 10px; }")
+        .arg(activeTheme->panel, activeTheme->accent));
 
     root->addWidget(hero);
 
@@ -186,6 +190,12 @@ void DashboardPage::refresh() {
 void DashboardPage::retranslate() {
     if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
         banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    if (auto* copy = findChild<QWidget*>(QStringLiteral("HeroCopyPanel"))) {
+        const auto* activeTheme = findTheme(currentThemeId());
+        copy->setStyleSheet(QStringLiteral(
+            "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 10px; }")
+            .arg(activeTheme->panel, activeTheme->accent));
+    }
     if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
         h->setText(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"));
     if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
