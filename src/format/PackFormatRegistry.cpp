@@ -3,7 +3,7 @@
 #include "format/eter/EixEpkReader.h"
 #include "format/fkgames/FkGamesReader.h"
 #include "util/Logger.h"
-#include "ui/I18n.h"
+#include "util/Language.h"
 
 namespace fkgames {
 
@@ -16,7 +16,7 @@ void PackFormatRegistry::registerFormat(std::shared_ptr<IPackFormat> format) {
     if (!format) {
         return;
     }
-    Logger::info((ui::isEnglish() ? std::string("Format registered: ") : std::string("Format kaydı: ")) + format->name());
+    Logger::info((isEnglishCore() ? std::string("Format registered: ") : std::string("Format kaydı: ")) + format->name());
     formats_.push_back(std::move(format));
 }
 

@@ -1,4 +1,5 @@
 #include "ui/I18n.h"
+#include "util/Language.h"
 #include "ui/Messages.h"
 #include "ui/MainWindow.h"
 
@@ -213,6 +214,7 @@ void MainWindow::buildUi() {
 
 void MainWindow::applyLanguage(const QString& code) {
     const bool en = code == QStringLiteral("en");
+    setEnglishCore(en);
     if (auto* ready = findChild<QLabel*>(QStringLiteral("ReadyDot")))
         ready->setText(en ? QStringLiteral("●  Ready") : QStringLiteral("●  Hazır"));
     if (auto* helpBtn = findChild<QPushButton*>(QStringLiteral("HeaderButton"))) {

@@ -6,6 +6,8 @@
 #include "profile/ProjectProfile.h"
 #include "util/Logger.h"
 #include "ui/I18n.h"
+#include "util/Language.h"
+#include <QSettings>
 
 #include <filesystem>
 
@@ -21,6 +23,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv) {
 }
 
 bool Application::initialize() {
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    setEnglishCore(prefs.value(QStringLiteral("language")).toString() == QStringLiteral("en"));
     Logger::info(ui::isEnglish() ? "FKGames Pack Studio is starting..." : "FKGames Pack Studio başlatılıyor...");
     std::error_code ec;
     std::filesystem::create_directories(Paths::logsDir(), ec);

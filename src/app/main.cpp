@@ -2,6 +2,8 @@
 #include "ui/MainWindow.h"
 #include "ui/Theme.h"
 #include "ui/I18n.h"
+#include "util/Language.h"
+#include <QSettings>
 #include "ui/widgets/SplashScreen.h"
 #include "util/Logger.h"
 
@@ -18,6 +20,10 @@ static void loadDarkTheme(QApplication& app) {
 
 int main(int argc, char* argv[]) {
     Application app(argc, argv);
+    {
+        QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+        setEnglishCore(prefs.value(QStringLiteral("language")).toString() == QStringLiteral("en"));
+    }
     ui::SplashScreen splash;
     splash.show();
     splash.setStage(10, ui::tr2("FKGames Pack Studio başlatılıyor...", "FKGames Pack Studio is starting..."));
