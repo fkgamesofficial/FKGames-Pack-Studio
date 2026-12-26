@@ -1,4 +1,5 @@
 #include "ui/I18n.h"
+#include "ui/Theme.h"
 #include "ui/Messages.h"
 #include "ui/pages/DashboardPage.h"
 
@@ -10,6 +11,7 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QPixmap>
 #include <QListWidget>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -42,6 +44,13 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     pageSub->setWordWrap(true);
     root->addWidget(pageTitle);
     root->addWidget(pageSub);
+    auto* banner = new QLabel(this);
+    banner->setObjectName(QStringLiteral("ThemeBanner"));
+    banner->setFixedHeight(160);
+    banner->setScaledContents(true);
+    banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    root->addWidget(banner);
+
 
     auto* profileHead = new QLabel(msg("  Aktif Profil"), this);
     profileHead->setObjectName(QStringLiteral("SectionTitle"));
@@ -197,6 +206,8 @@ void DashboardPage::refresh() {
 }
 
 void DashboardPage::retranslate() {
+    if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
+        banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Genel Bakış", "Overview"));
     if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))

@@ -14,5 +14,11 @@
         <file>brand/card-convert.png</file>
         <file>brand/card-compare.png</file>
         <file>brand/card-security.png</file>
+        <file>brand/banner-obsidian.jpg</file>
+        <file>brand/banner-quantum.jpg</file>
+        <file>brand/banner-nova.jpg</file>
+        <file>brand/banner-phantom.jpg</file>
+        <file>brand/banner-velocity.jpg</file>
+        <file>brand/banner-emerald.jpg</file>
     </qresource>
 </RCC>

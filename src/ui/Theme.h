@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QApplication>
+#include <QMetaObject>
+#include <QWidget>
 #include <QSettings>
 #include <QString>
 #include <QVector>
@@ -27,23 +29,23 @@ struct ThemePalette {
 inline const QVector<ThemePalette>& themes() {
     static const QVector<ThemePalette> all = {
         {"obsidian", "FKGames Obsidian", "FKGames Obsidian",
-         "#0c0e12", "#161a20", "#0a0c10", "#e8eaed", "#8b939e",
-         "#c5a46e", "#d4b57e", "#2a3038", "#1a140c", "#12151a", "#080a0e"},
+         "#0b0b0e", "#15151b", "#08080b", "#f3ead2", "#b7a67a",
+         "#d4af37", "#e6c45a", "#5a4720", "#1a1408", "#101014", "#070709"},
         {"quantum", "FKGames Quantum", "FKGames Quantum",
-         "#10101d", "#1b1a30", "#0b0b17", "#f0edff", "#9995bd",
-         "#9b6dff", "#b18aff", "#34304e", "#ffffff", "#141326", "#090912"},
+         "#08101c", "#10182c", "#060a14", "#eaf4ff", "#8ea4cc",
+         "#4cc4ff", "#7ad4ff", "#2a4068", "#061018", "#0c1424", "#050812"},
         {"nova", "FKGames Nova", "FKGames Nova",
-         "#f1f4f8", "#ffffff", "#e8edf4", "#202b3b", "#68778b",
-         "#3478d4", "#5595ed", "#d7dfe9", "#ffffff", "#ffffff", "#e4eaf2"},
+         "#0e1c2c", "#163044", "#0a1622", "#e8f6ff", "#9ec4de",
+         "#7ec8f0", "#a8def8", "#3a6080", "#081420", "#12283c", "#081018"},
         {"phantom", "FKGames Phantom", "FKGames Phantom",
-         "#15111c", "#211a2c", "#100d16", "#eee7f8", "#a49ab5",
-         "#a879d8", "#bd91e8", "#3b3049", "#ffffff", "#191421", "#0e0a13"},
+         "#140c20", "#221438", "#0e0818", "#f4eaff", "#c0a8dc",
+         "#b070f0", "#c898ff", "#5a3880", "#140820", "#1a102c", "#0a0612"},
         {"velocity", "FKGames Velocity", "FKGames Velocity",
-         "#111214", "#1d1f23", "#090a0c", "#f2f2f2", "#a0a2a7",
-         "#e53945", "#ff5964", "#393b40", "#ffffff", "#151619", "#08090a"},
+         "#140808", "#241010", "#0c0606", "#ffe8e0", "#d0a090",
+         "#ff4a2a", "#ff6a48", "#6a2820", "#1a0808", "#1c0c0c", "#0a0404"},
         {"emerald", "FKGames Emerald", "FKGames Emerald",
-         "#0c1713", "#15251e", "#08110d", "#e2f2e9", "#91aa9b",
-         "#24a879", "#42c997", "#294438", "#ffffff", "#101d17", "#060e0a"},
+         "#0a1610", "#12241c", "#07110c", "#e4f8ee", "#96c0aa",
+         "#2ecc71", "#4ae08c", "#24583c", "#062010", "#0e1e16", "#050c08"},
     };
     return all;
 }
@@ -136,7 +138,15 @@ inline const ThemePalette* findTheme(const QString& id) {
 
 inline void applyTheme(const QString& id) {
     const auto* t = findTheme(id);
-    if (qApp) qApp->setStyleSheet(themeStylesheet(*t));
+    if (qApp) {
+        qApp->setStyleSheet(themeStylesheet(*t));
+        const auto tops = qApp->topLevelWidgets();
+        for (auto* top : tops) {
+            const auto pages = top->findChildren<QWidget*>();
+            for (auto* page : pages)
+                QMetaObject::invokeMethod(page, "retranslate", Qt::DirectConnection);
+        }
+    }
     QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
     s.setValue(QStringLiteral("theme"), t->id);
 }
