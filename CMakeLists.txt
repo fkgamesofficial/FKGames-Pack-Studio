@@ -115,7 +115,7 @@ endif()
 # Application (Qt Widgets UI)
 # -----------------------------------------------------------------------------
 if(FKGAMES_BUILD_UI)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui Svg)
     # Q_OBJECT / signals-slots and resources.qrc require moc and rcc.
     # Enable only for the UI target so core/tests stay Qt-free.
     set(CMAKE_AUTOMOC ON)
@@ -147,6 +147,7 @@ if(FKGAMES_BUILD_UI)
         Qt6::Widgets
         Qt6::Core
         Qt6::Gui
+        Qt6::Svg
     )
     target_include_directories(FKGamesPackStudio PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
