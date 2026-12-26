@@ -3,6 +3,11 @@
 #include "util/Logger.h"
 
 #include <fstream>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+#include <random>
+#include <chrono>
 
 namespace fkgames {
 
@@ -44,17 +49,39 @@ Result<bool> FileIo::writeAll(const fs::path& path,
     return true;
 }
 
+namespace {
+fs::path uniqueTemp(const fs::path& finalPath) {
+    const auto seed = static_cast<std::uint32_t>(
+        std::chrono::steady_clock::now().time_since_epoch().count());
+    std::mt19937 rng(seed);
+    const auto n = rng();
+    return finalPath.string() + "." + std::to_string(n) + ".tmp";
+}
+}
+
 Result<bool> FileIo::writeAtomic(const fs::path& finalPath,
                                  const std::vector<std::uint8_t>& data) {
-    const fs::path tmp = finalPath.string() + ".tmp";
+    const fs::path tmp = uniqueTemp(finalPath);
     auto wr = writeAll(tmp, data);
     if (!wr) return wr.error();
     std::error_code ec;
+#ifdef _WIN32
+    // MoveFileExW with REPLACE_EXISTING replaces the target without deleting it first.
+    // If the call fails, the original target is unchanged.
+    if (!MoveFileExW(tmp.c_str(), finalPath.c_str(),
+                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        std::error_code clean;
+        fs::remove(tmp, clean);
+        return Error{ErrorCode::IoError, "Atomik değiştirme başarısız: " + finalPath.string()};
+    }
+#else
     fs::rename(tmp, finalPath, ec);
     if (ec) {
-        fs::remove(tmp, ec);
+        std::error_code clean;
+        fs::remove(tmp, clean);
         return Error{ErrorCode::IoError, "Atomik rename başarısız: " + finalPath.string()};
     }
+#endif
     return true;
 }
 

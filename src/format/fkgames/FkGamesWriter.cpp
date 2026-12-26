@@ -7,6 +7,11 @@
 
 #include <cstring>
 #include <fstream>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+#include <random>
+#include <chrono>
 #include <set>
 
 namespace fkgames {
@@ -117,20 +122,37 @@ Result<bool> FkGamesWriter::writeFiles(const std::vector<FkFile>& files,
     out.insert(out.end(), index.begin(), index.end());
     out.insert(out.end(), payload.begin(), payload.end());
 
-    const fs::path tmp = outputPath.string() + ".tmp";
+    const auto seed = static_cast<std::uint32_t>(
+        std::chrono::steady_clock::now().time_since_epoch().count());
+    std::mt19937 rng(seed);
+    const fs::path tmp = outputPath.string() + "." + std::to_string(rng()) + ".tmp";
     {
         std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
         if (!f) return Error{ErrorCode::IoError, ".fkgames yazılamadı."};
         f.write(reinterpret_cast<const char*>(out.data()),
                 static_cast<std::streamsize>(out.size()));
-        if (!f) return Error{ErrorCode::IoError, ".fkgames yazma kesildi."};
+        if (!f) {
+            std::error_code clean;
+            fs::remove(tmp, clean);
+            return Error{ErrorCode::IoError, ".fkgames yazma kesildi."};
+        }
     }
     std::error_code ec;
+#ifdef _WIN32
+    if (!MoveFileExW(tmp.c_str(), outputPath.c_str(),
+                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        std::error_code clean;
+        fs::remove(tmp, clean);
+        return Error{ErrorCode::IoError, "Çıktı değiştirilemedi."};
+    }
+#else
     fs::rename(tmp, outputPath, ec);
     if (ec) {
-        fs::remove(tmp);
+        std::error_code clean;
+        fs::remove(tmp, clean);
         return Error{ErrorCode::IoError, "Çıktı taşınamadı: " + ec.message()};
     }
+#endif
     Logger::info(".fkgames yazıldı: " + std::to_string(count) + " dosya");
     return true;
 }
