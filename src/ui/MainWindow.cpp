@@ -142,8 +142,15 @@ void MainWindow::buildUi() {
                 "The application could not be restarted. The previous theme was kept."));
     });
     topLay->addWidget(themeBox);
-    auto* discordBtn = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), top);
+    auto* discordBtn = new QPushButton(top);
     discordBtn->setObjectName(QStringLiteral("DiscordButton"));
+    discordBtn->setText(QString());
+    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
+    discordBtn->setIconSize(QSize(32, 32));
+    discordBtn->setFixedSize(48, 48);
+    discordBtn->setCursor(Qt::PointingHandCursor);
+    discordBtn->setToolTip(QStringLiteral("Discord: FKGamesOfficial"));
+    discordBtn->setAccessibleName(QStringLiteral("Discord: FKGamesOfficial"));
     connect(discordBtn, &QPushButton::clicked, this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
     });
