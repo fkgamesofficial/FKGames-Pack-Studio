@@ -197,7 +197,7 @@ void DashboardPage::retranslate() {
             .arg(activeTheme->panel, activeTheme->accent));
     }
     if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
-        h->setText(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"));
+        h->setText(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"));
     if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
         s->setText(tr2("Metin2 EIX/EPK paketlerinizi tek noktadan yönetin. Paketleri açın ve dosyaları çıkarın; içerikleri düzenleyin, paket yapısını inceleyin ve yeni paketler oluşturun.",
                        "Manage your Metin2 EIX/EPK packages in one place. Open packages and extract files, organize their contents, inspect package structure, and create new packages."));
