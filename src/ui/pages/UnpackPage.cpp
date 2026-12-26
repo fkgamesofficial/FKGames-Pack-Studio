@@ -431,9 +431,17 @@ void UnpackPage::setBusy(bool busy) {
 void UnpackPage::pickAndOpen() {
     const QString selected = QFileDialog::getOpenFileName(
         this, QStringLiteral("Paket seç"), QString(),
-        QStringLiteral("Desteklenen (*.eix *.fkgames);;EIX (*.eix);;FKGames (*.fkgames)"));
+        QStringLiteral("Desteklenen (*.eix *.fkgames);;EIX (*.eix);;FKGames (*.fkgames);;Tüm Dosyalar (*.*)"));
     if (selected.isEmpty()) return;
-    if (selected.endsWith(".fkgames", Qt::CaseInsensitive)) {
+    const bool isFk = selected.endsWith(".fkgames", Qt::CaseInsensitive);
+    const bool isEix = selected.endsWith(".eix", Qt::CaseInsensitive);
+    if (!isFk && !isEix) {
+        QMessageBox::warning(this, tr2("Paket Aç", "Open pack"),
+            tr2("Bu dosya desteklenen bir paket değil.\nDesteklenenler: Type 2 EIX/EPK ve .fkgames v1.\nUzantı destek anlamına gelmez.",
+                "This file is not a supported pack.\nSupported: Type 2 EIX/EPK and .fkgames v1.\nAn extension is not support."));
+        return;
+    }
+    if (isFk) {
         if (!confirmAction(this, tr2("Paket Aç", "Open pack"),
                            QStringLiteral("Açılacak .fkgames:\n%1").arg(selected))) return;
         eixPath_ = selected;

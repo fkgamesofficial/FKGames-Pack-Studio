@@ -33,6 +33,8 @@
 #include <QListWidget>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QCoreApplication>
+#include <QProcess>
 #include <QPushButton>
 #include <QScreen>
 #include <QSettings>
@@ -50,7 +52,7 @@ using ui::tr2;
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle(QStringLiteral("FKGames Pack Studio v3.0.0"));
     setWindowIcon(QIcon(QStringLiteral(":/brand/logo-256.png")));
-    resize(1440, 900);
+    resize(1520, 940);
     if (auto* screen = QGuiApplication::primaryScreen()) {
         const auto geo = screen->availableGeometry();
         move(geo.center() - rect().center());
@@ -91,13 +93,22 @@ void MainWindow::buildUi() {
     const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
     if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
     connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, themeBox](int) {
-        ui::applyTheme(themeBox->currentData().toString());
-        QMessageBox::information(this, QStringLiteral("FKGames Pack Studio"),
-            tr2("Tema kaydedildi: %1", "Theme saved: %1").arg(themeBox->currentText()));
+        const QString id = themeBox->currentData().toString();
+        const QString name = themeBox->currentText();
+        ui::applyTheme(id);
+        const auto answer = QMessageBox::question(
+            this, QStringLiteral("FKGames Pack Studio"),
+            tr2("Tema seçildi: %1\nYeniden başlatılacaktır, onaylıyor musun?",
+                "Theme selected: %1\nThe application will restart. Do you want to continue?").arg(name),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer == QMessageBox::Yes) {
+            QProcess::startDetached(QCoreApplication::applicationFilePath(), {});
+            QCoreApplication::quit();
+        }
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
-    auto* discord = new QPushButton(QStringLiteral("  FKGamesOfficial"), top);
+    auto* discord = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), top);
     discord->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
     discord->setIconSize(QSize(18, 18));
     discord->setObjectName(QStringLiteral("DiscordButton"));
@@ -355,18 +366,11 @@ void MainWindow::buildMenu() {
     tools->addAction(en ? QStringLiteral("Batch") : msg("Toplu İşlemler"), this, [this]() { nav_->setCurrentRow(8); });
 
     auto* help = menuBar()->addMenu(en ? QStringLiteral("❓  Help") : QStringLiteral("❓  Yardım"));
-    const auto openHelp = [this](HelpCenter::Section section) {
-        auto* dlg = new HelpCenter(section, this);
+    help->addAction(tr2("Yardım Merkezi", "Help Center"), this, [this]() {
+        auto* dlg = new HelpCenter(HelpCenter::Welcome, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->open();
-    };
-    help->addAction(tr2("Kullanım Kılavuzu", "User Guide"), this, [openHelp]() { openHelp(HelpCenter::Guide); });
-    help->addAction(tr2("Desteklenen Dosya Formatları", "Supported File Formats"), this, [openHelp]() { openHelp(HelpCenter::Formats); });
-    help->addAction(tr2("Güvenlik ve Şifreleme", "Security and Encryption"), this, [openHelp]() { openHelp(HelpCenter::Security); });
-    help->addAction(tr2("Sorun Giderme", "Troubleshooting"), this, [openHelp]() { openHelp(HelpCenter::Troubleshoot); });
-    help->addAction(tr2("Hata Bildirimi", "Bug Report"), this, [openHelp]() { openHelp(HelpCenter::BugReport); });
-    help->addAction(tr2("Güncelleme Kontrolü", "Check for Updates"), this, [openHelp]() { openHelp(HelpCenter::Updates); });
-    help->addAction(tr2("Hakkında", "About"), this, [openHelp]() { openHelp(HelpCenter::About); });
+    });
 }
 
 void MainWindow::refreshPackTabs() {

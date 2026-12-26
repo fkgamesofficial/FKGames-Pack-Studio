@@ -71,7 +71,7 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
 
     connect(pickEix, &QPushButton::clicked, this, [this]() {
         const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("EIX"), {},
-                                                    QStringLiteral("EIX (*.eix)"));
+                                                    QStringLiteral("EIX (*.eix);;Tüm Dosyalar (*.*)"));
         if (!p.isEmpty()) {
             eix_->setText(p);
             const QFileInfo info(p);

@@ -316,7 +316,7 @@ void PackExplorerPage::shutdownWorker() {
 
 void PackExplorerPage::openPack() {
     const auto eix = QFileDialog::getOpenFileName(
-        this, QStringLiteral("Paket seç"), QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
+        this, QStringLiteral("Paket seç"), QString(), QStringLiteral("Paket (*.eix *.fkgames);;Tüm Dosyalar (*.*)"));
     if (eix.isEmpty()) return;
     setBusy(true);
     status_->setText(QStringLiteral("Okunuyor..."));

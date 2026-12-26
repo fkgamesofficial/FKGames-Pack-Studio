@@ -126,7 +126,7 @@ void SettingsPage::refreshList() {
         const bool active = (p.id == ProfileManager::instance().activeId());
         QString line = QString::fromStdString(p.displayName);
         if (active) {
-            line += QStringLiteral("  [aktif]");
+            line += tr2("  [aktif]", "  [Active]");
         }
         line += QStringLiteral(" — ") +
                 QString::fromStdString(p.packDirectory.string());

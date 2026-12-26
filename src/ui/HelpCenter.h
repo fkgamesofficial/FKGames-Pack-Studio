@@ -2,27 +2,41 @@
 
 #include <QDialog>
 
+class QListWidget;
+class QTextBrowser;
+
 namespace fkgames {
 
 class HelpCenter : public QDialog {
     Q_OBJECT
 public:
     enum Section {
-        Guide = 0,
-        Formats,
+        Welcome = 0,
+        Unpack,
+        Extract,
+        Create,
+        Edit,
         Security,
-        Troubleshoot,
-        BugReport,
-        Updates,
-        About
+        Settings
     };
 
-    explicit HelpCenter(Section section, QWidget* parent = nullptr);
+    // Old names kept so existing call sites compile.
+    static constexpr Section Guide = Welcome;
+    static constexpr Section Formats = Unpack;
+    static constexpr Section Troubleshoot = Settings;
+    static constexpr Section BugReport = Settings;
+    static constexpr Section Updates = Settings;
+    static constexpr Section About = Welcome;
+
+    explicit HelpCenter(Section section = Welcome, QWidget* parent = nullptr);
 
 private:
-    void build(Section section);
-    QString sectionTitle(Section section) const;
-    QString sectionBody(Section section) const;
+    void showSection(int index);
+    QString titleFor(int index) const;
+    QString bodyFor(int index) const;
+
+    QListWidget* list_ = nullptr;
+    QTextBrowser* body_ = nullptr;
 };
 
 } // namespace fkgames

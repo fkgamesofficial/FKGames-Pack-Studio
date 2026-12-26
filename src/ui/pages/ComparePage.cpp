@@ -108,12 +108,12 @@ ComparePage::~ComparePage() {
 
 void ComparePage::pickA() {
     const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("Birinci paket"),
-                                                QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
+                                                QString(), QStringLiteral("Paket (*.eix *.fkgames);;Tüm Dosyalar (*.*)"));
     if (!p.isEmpty()) aEdit_->setText(p);
 }
 void ComparePage::pickB() {
     const auto p = QFileDialog::getOpenFileName(this, msg("İkinci paket"),
-                                                QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
+                                                QString(), QStringLiteral("Paket (*.eix *.fkgames);;Tüm Dosyalar (*.*)"));
     if (!p.isEmpty()) bEdit_->setText(p);
 }
 void ComparePage::startCompare() {

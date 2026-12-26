@@ -26,7 +26,7 @@ static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
     btn->setMinimumHeight(168);
     btn->setIcon(QIcon(iconPath));
     btn->setIconSize(QSize(64, 64));
-    btn->setText(title + QStringLiteral("\n") + hint);
+    btn->setText(title);
     btn->setToolTip(hint);
     return btn;
 }
@@ -194,7 +194,7 @@ void DashboardPage::retranslate() {
     int iconIndex = 0;
     for (const auto& c : cards) {
         if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(c.page))) {
-            b->setText(tr2(c.title, c.titleEn) + QStringLiteral("\n") + tr2(c.hint, c.hintEn));
+            b->setText(tr2(c.title, c.titleEn));
             if (iconIndex < 3)
                 b->setIcon(QIcon(QString::fromUtf8(icons[iconIndex]) + theme + QStringLiteral(".png")));
             ++iconIndex;
