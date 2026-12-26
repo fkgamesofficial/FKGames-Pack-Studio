@@ -14,11 +14,25 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPixmap>
+#include <QPainter>
+#include <QFont>
 #include <QPushButton>
 #include <QStyle>
 #include <QVBoxLayout>
 
 namespace fkgames::ui {
+
+static QIcon emojiIcon(const QString& emoji) {
+    QPixmap pixmap(64, 64);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    QFont font(QStringLiteral("Segoe UI Emoji"));
+    font.setPixelSize(44);
+    painter.setFont(font);
+    painter.drawText(pixmap.rect(), Qt::AlignCenter, emoji);
+    return QIcon(pixmap);
+}
 
 static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
                                const QString& title, const QString& hint,
@@ -26,8 +40,9 @@ static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
     auto* btn = new QPushButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
     btn->setMinimumHeight(112);
-    btn->setIcon(iconPath.isEmpty()
-        ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath));
+    btn->setIcon(iconPath.startsWith(QStringLiteral("emoji:"))
+        ? emojiIcon(iconPath.mid(6))
+        : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
     btn->setIconSize(QSize(44, 44));
     btn->setText(title);
     btn->setToolTip(hint);
@@ -53,7 +68,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     heroLay->addWidget(banner, 0, 0);
     auto* welcomeBox = new QWidget(hero);
     welcomeBox->setObjectName(QStringLiteral("HeroCopyPanel"));
-    welcomeBox->setMaximumWidth(520);
+    welcomeBox->setFixedSize(520, 230);
     auto* welcomeLay = new QVBoxLayout(welcomeBox);
     welcomeLay->setContentsMargins(24, 18, 24, 18);
     auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
@@ -118,9 +133,9 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         int page;
         QStyle::StandardPixmap fallbackIcon;
     } items[] = {
-        {":/brand/card-open.png", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
-        {":/brand/card-create.png", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
-        {":/brand/card-convert.png", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
+        {"emoji:📂", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
+        {"emoji:📦", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
+        {"emoji:🔄", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
         {"", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
         {"", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
         {"", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
@@ -212,9 +227,9 @@ void DashboardPage::retranslate() {
         const char* hint; const char* hintEn; const char* icon;
         QStyle::StandardPixmap fallbackIcon;
     } cards[] = {
-        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", ":/brand/card-open.png", QStyle::SP_DialogOpenButton},
-        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", ":/brand/card-create.png", QStyle::SP_FileDialogNewFolder},
-        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", ":/brand/card-convert.png", QStyle::SP_BrowserReload},
+        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", "emoji:📂", QStyle::SP_DialogOpenButton},
+        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", "emoji:📦", QStyle::SP_FileDialogNewFolder},
+        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", "emoji:🔄", QStyle::SP_BrowserReload},
         {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "", QStyle::SP_DirIcon},
         {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "", QStyle::SP_FileDialogContentsView},
         {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "", QStyle::SP_FileDialogDetailedView},
@@ -223,9 +238,10 @@ void DashboardPage::retranslate() {
         if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
             b->setText(tr2(item.title, item.titleEn));
             b->setToolTip(tr2(item.hint, item.hintEn));
-            b->setIcon(*item.icon
-                ? QIcon(QString::fromUtf8(item.icon))
-                : style()->standardIcon(item.fallbackIcon));
+            const QString iconSpec = QString::fromUtf8(item.icon);
+            b->setIcon(iconSpec.startsWith(QStringLiteral("emoji:"))
+                ? emojiIcon(iconSpec.mid(6))
+                : (iconSpec.isEmpty() ? style()->standardIcon(item.fallbackIcon) : QIcon(iconSpec)));
         }
     }
     if (auto* b = findChild<QPushButton*>(QStringLiteral("SecondaryButton")))
