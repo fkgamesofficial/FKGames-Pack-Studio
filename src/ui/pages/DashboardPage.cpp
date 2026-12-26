@@ -23,15 +23,50 @@
 
 namespace fkgames::ui {
 
-static QIcon emojiIcon(const QString& emoji) {
-    QPixmap pixmap(64, 64);
+static QIcon actionIcon(const QString& kind) {
+    const auto* theme = findTheme(currentThemeId());
+    const QColor accent(theme ? QString::fromStdString(theme->accent) : QStringLiteral("#58A6FF"));
+    const QColor panel(theme ? QString::fromStdString(theme->panel) : QStringLiteral("#202A38"));
+    QPixmap pixmap(96, 96);
     pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    QFont font(QStringLiteral("Segoe UI Emoji"));
-    font.setPixelSize(44);
-    painter.setFont(font);
-    painter.drawText(pixmap.rect(), Qt::AlignCenter, emoji);
+    QPainter p(&pixmap);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(accent.red(), accent.green(), accent.blue(), 34));
+    p.drawRoundedRect(QRectF(5, 5, 86, 86), 22, 22);
+    p.setBrush(QColor(panel.red(), panel.green(), panel.blue(), 210));
+    p.drawRoundedRect(QRectF(9, 9, 78, 78), 19, 19);
+    QPen pen(accent, 5.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    p.setPen(pen);
+    p.setBrush(Qt::NoBrush);
+
+    if (kind == QStringLiteral("open")) {
+        QPainterPath folder;
+        folder.moveTo(23, 35); folder.lineTo(23, 29); folder.quadTo(23, 25, 28, 25);
+        folder.lineTo(42, 25); folder.lineTo(49, 32); folder.lineTo(69, 32);
+        folder.quadTo(74, 32, 74, 37); folder.lineTo(74, 64);
+        folder.quadTo(74, 69, 69, 69); folder.lineTo(27, 69);
+        folder.quadTo(22, 69, 22, 64); folder.lineTo(22, 37);
+        p.drawPath(folder);
+        p.setPen(QPen(accent, 4, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(33, 50, 63, 50);
+        p.drawLine(54, 42, 63, 50);
+        p.drawLine(54, 58, 63, 50);
+    } else if (kind == QStringLiteral("create")) {
+        QPainterPath cube;
+        cube.moveTo(48, 22); cube.lineTo(72, 35); cube.lineTo(48, 48);
+        cube.lineTo(24, 35); cube.closeSubpath();
+        cube.moveTo(24, 35); cube.lineTo(24, 62); cube.lineTo(48, 76);
+        cube.lineTo(72, 62); cube.lineTo(72, 35);
+        cube.moveTo(48, 48); cube.lineTo(48, 76);
+        p.drawPath(cube);
+        p.drawLine(36, 29, 60, 42);
+    } else {
+        p.drawArc(QRectF(23, 22, 48, 48), 35 * 16, 250 * 16);
+        p.drawArc(QRectF(25, 26, 46, 46), 215 * 16, 250 * 16);
+        p.drawLine(67, 22, 69, 37); p.drawLine(67, 22, 53, 25);
+        p.drawLine(29, 74, 27, 59); p.drawLine(29, 74, 43, 71);
+    }
     return QIcon(pixmap);
 }
 
@@ -70,8 +105,8 @@ static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
     auto* btn = new QPushButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
     btn->setMinimumHeight(112);
-    btn->setIcon(iconPath.startsWith(QStringLiteral("emoji:"))
-        ? emojiIcon(iconPath.mid(6))
+    btn->setIcon(iconPath.startsWith(QStringLiteral("action:"))
+        ? actionIcon(iconPath.mid(7))
         : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
     btn->setIconSize(QSize(44, 44));
     btn->setText(title);
@@ -162,9 +197,9 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         int page;
         QStyle::StandardPixmap fallbackIcon;
     } items[] = {
-        {"emoji:📂", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
-        {"emoji:📦", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
-        {"emoji:🔄", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
+        {"action:open", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
+        {"action:create", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
+        {"action:convert", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
         {"", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
         {"", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
         {"", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
@@ -268,8 +303,8 @@ void DashboardPage::retranslate() {
             b->setText(tr2(item.title, item.titleEn));
             b->setToolTip(tr2(item.hint, item.hintEn));
             const QString iconSpec = QString::fromUtf8(item.icon);
-            b->setIcon(iconSpec.startsWith(QStringLiteral("emoji:"))
-                ? emojiIcon(iconSpec.mid(6))
+            b->setIcon(iconSpec.startsWith(QStringLiteral("action:"))
+                ? actionIcon(iconSpec.mid(7))
                 : (iconSpec.isEmpty() ? style()->standardIcon(item.fallbackIcon) : QIcon(iconSpec)));
         }
     }
