@@ -46,9 +46,16 @@ Result<bool> FileIo::writeAll(const fs::path& path,
 
 Result<bool> FileIo::writeAtomic(const fs::path& finalPath,
                                  const std::vector<std::uint8_t>& data) {
-    // Aşama 1: basit yazım; atomik rename Aşama 4'te sıkılaştırılır.
-    Logger::debug("FileIo::writeAtomic (iskelet) -> " + finalPath.string());
-    return writeAll(finalPath, data);
+    const fs::path tmp = finalPath.string() + ".tmp";
+    auto wr = writeAll(tmp, data);
+    if (!wr) return wr.error();
+    std::error_code ec;
+    fs::rename(tmp, finalPath, ec);
+    if (ec) {
+        fs::remove(tmp, ec);
+        return Error{ErrorCode::IoError, "Atomik rename başarısız: " + finalPath.string()};
+    }
+    return true;
 }
 
 } // namespace fkgames

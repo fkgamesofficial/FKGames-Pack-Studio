@@ -1,21 +1,13 @@
-# FKGames Pack Studio
+# Client entegrasyonu (Aşama 8)
 
-Windows masaüstü aracı. Qt 6 Widgets, C++20.
+Bu klasör, Metin2 client tarafında `.fkgames` okuyucu entegrasyonu için ayrılmıştır.
 
-## Doğrulanan
-- Type 2 EIX/EPK okuma, yazma, çıkarma, karşılaştırma, toplu işlem.
-- `.fkgames` v1 okuma, yazma, çıkarma, karşılaştırma, toplu işlem.
-- Türkçe / İngilizce dil değişimi ve kalıcılık.
-- Altı tema: FKGames Gaming, Premium Dark, Midnight Purple, Graphite Pro, Professional Light, Futuristic Blue.
-- Mevcut proje logosu korunur.
+## Kurallar
 
-## Tanınan ama açılamayan
-- `root` (MCOZ+SZP3): bilinen Type 2 anahtarı açmıyor.
-- `root.pak` (PAK): boyut bölünmesi doğrulandı, indeks şifreli.
-- `data00.mdp` (MCOZ, 179 blok): bilinen anahtar açmıyor.
-- `data00.mdx` (MDX1+MCOZ): MDP eşleşmesi doğrulanmadı.
+- Client kaynak kodu veya uygun teknik erişim **olmadan** entegrasyon tamamlanmış sayılmaz.
+- Pack Studio ile client **aynı `.fkgames` spesifikasyonunu** paylaşmalıdır (`docs/FKGAMES_FORMAT.md`).
+- Şifre çözme ve anahtar türetimi Studio ile birebir aynı kurallara dayanmalıdır (gerçekçi tehdit modeli: RE ile key çıkarılabilir).
 
-Bu dört dosya için okuyucu uydurulmadı. Paket Analizi formatı ve engeli yazar.
+## Durum
 
-## Desteklenmeyen
-Type 0, 1, 3, 4, 5, 6. AES-256-GCM, Argon2id, HKDF, Zstd. Metin2 istemci `.fkgames` okuyucusu.
+Aşama 1: yalnızca yer tutucu. Uygulama kodu yok.

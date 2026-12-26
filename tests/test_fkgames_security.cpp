@@ -4,7 +4,9 @@
 
 #include <cstdint>
 #include <cstdio>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -57,7 +59,11 @@ static std::vector<std::uint8_t> craft(const std::string& name, const std::vecto
 }
 
 int main() {
+    #ifdef _WIN32
+    const fs::path root = fs::temp_directory_path() / ("fkgames_sec_" + std::to_string(std::rand()));
+#else
     const fs::path root = "/tmp/fkgames_sec_" + std::to_string(::getpid());
+#endif
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root / "out");
