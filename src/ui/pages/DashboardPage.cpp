@@ -25,8 +25,8 @@ namespace fkgames::ui {
 
 static QIcon actionIcon(const QString& kind) {
     const auto* theme = findTheme(currentThemeId());
-    const QColor accent(theme ? QString::fromStdString(theme->accent) : QStringLiteral("#58A6FF"));
-    const QColor panel(theme ? QString::fromStdString(theme->panel) : QStringLiteral("#202A38"));
+    const QColor accent(theme ? theme->accent : QStringLiteral("#58A6FF"));
+    const QColor panel(theme ? theme->panel : QStringLiteral("#202A38"));
     QPixmap pixmap(96, 96);
     pixmap.fill(Qt::transparent);
     QPainter p(&pixmap);
