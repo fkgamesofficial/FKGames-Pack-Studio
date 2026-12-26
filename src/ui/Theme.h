@@ -74,7 +74,7 @@ QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12
 QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
 QLabel#HeroSub { color: #f2f2f2; font-size: 14px; background: transparent; }
 QLabel#ThemeBanner { border-radius: 12px; }
-QLabel#QuickTitle { color: palette(text); font-size: 14px; font-weight: 700; padding: 2px 0; }
+QLabel#QuickTitle { color: %5; font-size: 14px; font-weight: 700; padding: 2px 0; }
 QPushButton#DashCard { min-height: 104px; font-size: 12px; padding: 8px 4px; }
 
 QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; }
