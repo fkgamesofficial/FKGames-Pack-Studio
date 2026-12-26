@@ -83,9 +83,7 @@ inline const QHash<QString, QString>& messageCatalog() {
         {"İşlem iptal edildi.", "Operation cancelled."},
         {"Hedef klasör seçin.", "Select a target folder."},
         {"Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin.", "Inspect pack structure, records and supported format information."},
-        {"Aynı klasörde eşleşen EPK bulunamadı:
-%1", "Matching EPK not found in the same folder:
-%1"},
+        {"Aynı klasörde eşleşen EPK bulunamadı:\n%1", "Matching EPK not found in the same folder:\n%1"},
         {"(Dosya seçilmedi)", "(No file selected)"},
         {"Klasörde .eix veya .fkgames yok.", "No .eix or .fkgames in the folder."},
         {"Birden fazla paket üzerinde aynı işlemleri toplu olarak gerçekleştirin.", "Run the same operation on multiple packs."},
@@ -108,14 +106,8 @@ inline const QHash<QString, QString>& messageCatalog() {
         {"Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin.", "View operations, warnings and error logs."},
         {"Dışa aktar", "Export"},
         {"Kayıtları kaydet", "Save logs"},
-        {"Type 2 paket yazıldı:
-%1
-%2", "Type 2 pack written:
-%1
-%2"},
-        {".fkgames yazıldı:
-%1", ".fkgames written:
-%1"},
+        {"Type 2 paket yazıldı:\n%1\n%2", "Type 2 pack written:\n%1\n%2"},
+        {".fkgames yazıldı:\n%1", ".fkgames written:\n%1"},
         {"Bir klasördeki dosyalardan yeni Metin2 EIX/EPK paketi oluşturun.", "Create a new Metin2 EIX/EPK pack from a folder."},
         {"Çıktı .fkgames yolu", "Output .fkgames path"},
         {"Çıktı .eix yolu", "Output .eix path"},
