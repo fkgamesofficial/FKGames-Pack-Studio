@@ -39,6 +39,7 @@
 #include <QScreen>
 #include <QSettings>
 #include <QSize>
+#include <QSignalBlocker>
 #include <QStatusBar>
 #include <QStackedWidget>
 #include <QStyle>
@@ -93,18 +94,45 @@ void MainWindow::buildUi() {
     const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
     if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
     connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, themeBox](int) {
-        const QString id = themeBox->currentData().toString();
-        const QString name = themeBox->currentText();
-        ui::applyTheme(id);
+        const QString requestedThemeId = themeBox->currentData().toString();
+        const QString requestedThemeName = themeBox->currentText();
+        const QString activeThemeId = ui::currentThemeId();
+
+        // Choosing an item is only a preview of the request: restore the
+        // committed selection immediately and do not apply or persist anything.
+        const QSignalBlocker blocker(themeBox);
+        const int activeIndex = themeBox->findData(activeThemeId);
+        if (activeIndex >= 0)
+            themeBox->setCurrentIndex(activeIndex);
+
+        if (requestedThemeId.isEmpty() || requestedThemeId == activeThemeId)
+            return;
+
         const auto answer = QMessageBox::question(
             this, QStringLiteral("FKGames Pack Studio"),
             tr2("Tema seçildi: %1\nYeniden başlatılacaktır, onaylıyor musun?",
-                "Theme selected: %1\nThe application will restart. Do you want to continue?").arg(name),
+                "Theme selected: %1\nThe application will restart. Do you want to continue?")
+                .arg(requestedThemeName),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-        if (answer == QMessageBox::Yes) {
-            QProcess::startDetached(QCoreApplication::applicationFilePath(), {});
+
+        // No (or closing the dialog) leaves the current theme and saved
+        // preference completely untouched.
+        if (answer != QMessageBox::Yes)
+            return;
+
+        QSettings settings(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+        settings.setValue(QStringLiteral("theme"), requestedThemeId);
+        if (QProcess::startDetached(QCoreApplication::applicationFilePath(), {})) {
             QCoreApplication::quit();
+            return;
         }
+
+        // If restarting fails, roll back the preference as well.
+        settings.setValue(QStringLiteral("theme"), activeThemeId);
+        QMessageBox::warning(
+            this, QStringLiteral("FKGames Pack Studio"),
+            tr2("Uygulama yeniden başlatılamadı. Önceki tema korundu.",
+                "The application could not be restarted. The previous theme was kept."));
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
