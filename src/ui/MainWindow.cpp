@@ -249,7 +249,7 @@ void MainWindow::buildUi() {
             tr2("Uygulama yeniden başlatılamadı. Önceki tema korundu.",
                 "The application could not be restarted. The previous theme was kept."));
     });
-    topLay->addWidget(themeBox);
+    headerLay->addWidget(themeBox);
     headerLay->addWidget(helpBtn);
     headerLay->addWidget(discordBtn);
     contentLay->addWidget(header);
