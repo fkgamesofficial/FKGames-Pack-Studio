@@ -83,66 +83,12 @@ void MainWindow::buildUi() {
     topLay->setContentsMargins(12, 8, 12, 8);
     auto* mark = new QLabel(top);
     mark->setObjectName(QStringLiteral("TopLogo"));
-    mark->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    mark->setAlignment(Qt::AlignCenter);
     mark->setScaledContents(false);
-    topLay->addWidget(mark);
+    topLay->addWidget(mark, 0, Qt::AlignCenter);
     updateThemeLogo();
-    topLay->addStretch();
-    auto* themeBox = new QComboBox(top);
-    themeBox->setObjectName(QStringLiteral("ThemeBox"));
-    themeBox->setMinimumWidth(180);
-    for (const auto& th : ui::themes()) themeBox->addItem(th.nameEn, th.id);
-    const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
-    if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
-    connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, themeBox](int) {
-        const QString requestedThemeId = themeBox->currentData().toString();
-        const QString requestedThemeName = themeBox->currentText();
-        const QString activeThemeId = ui::currentThemeId();
-
-        // Choosing an item is only a preview of the request: restore the
-        // committed selection immediately and do not apply or persist anything.
-        const QSignalBlocker blocker(themeBox);
-        const int activeIndex = themeBox->findData(activeThemeId);
-        if (activeIndex >= 0)
-            themeBox->setCurrentIndex(activeIndex);
-
-        if (requestedThemeId.isEmpty() || requestedThemeId == activeThemeId)
-            return;
-
-        QMessageBox confirmation(
-            QMessageBox::Question,
-            QStringLiteral("FKGames Pack Studio"),
-            tr2("Tema seçildi: %1\nYeniden başlatılacaktır, onaylıyor musun?",
-                "Theme selected: %1\nThe application will restart. Do you want to continue?")
-                .arg(requestedThemeName),
-            QMessageBox::Yes | QMessageBox::No,
-            this);
-        confirmation.setButtonText(QMessageBox::Yes, tr2("Evet", "Yes"));
-        confirmation.setButtonText(QMessageBox::No, tr2("Hayır", "No"));
-        confirmation.setDefaultButton(QMessageBox::No);
-        const auto answer = confirmation.exec();
-
-        // No (or closing the dialog) leaves the current theme and saved
-        // preference completely untouched.
-        if (answer != QMessageBox::Yes)
-            return;
-
-        QSettings settings(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
-        settings.setValue(QStringLiteral("theme"), requestedThemeId);
-        if (QProcess::startDetached(QCoreApplication::applicationFilePath(), {})) {
-            QCoreApplication::quit();
-            return;
-        }
-
-        // If restarting fails, roll back the preference as well.
-        settings.setValue(QStringLiteral("theme"), activeThemeId);
-        QMessageBox::warning(
-            this, QStringLiteral("FKGames Pack Studio"),
-            tr2("Uygulama yeniden başlatılamadı. Önceki tema korundu.",
-                "The application could not be restarted. The previous theme was kept."));
-    });
-    topLay->addWidget(themeBox);
-    topLay->addStretch();
+    topLay->setAlignment(mark, Qt::AlignHCenter | Qt::AlignVCenter);
+    top->setFixedHeight(104);
     shell->addWidget(top);
     auto* body = new QWidget(central);
     auto* layout = new QHBoxLayout(body);
@@ -219,9 +165,9 @@ void MainWindow::buildUi() {
     auto* discordBtn = new QPushButton(header);
     discordBtn->setObjectName(QStringLiteral("DiscordButton"));
     discordBtn->setText(QString());
-    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
-    discordBtn->setIconSize(QSize(24, 24));
-    discordBtn->setFixedSize(40, 40);
+    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.svg")));
+    discordBtn->setIconSize(QSize(28, 28));
+    discordBtn->setFixedSize(42, 42);
     discordBtn->setCursor(Qt::PointingHandCursor);
     discordBtn->setToolTip(QStringLiteral("Discord: FKGamesOfficial"));
     discordBtn->setAccessibleName(QStringLiteral("Discord: FKGamesOfficial"));
@@ -250,6 +196,60 @@ void MainWindow::buildUi() {
 
     headerLay->addWidget(ready);
     headerLay->addWidget(lang);
+    auto* themeBox = new QComboBox(header);
+    themeBox->setObjectName(QStringLiteral("ThemeBox"));
+    themeBox->setMinimumWidth(180);
+    for (const auto& th : ui::themes()) themeBox->addItem(th.nameEn, th.id);
+    const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
+    if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
+    connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, themeBox](int) {
+        const QString requestedThemeId = themeBox->currentData().toString();
+        const QString requestedThemeName = themeBox->currentText();
+        const QString activeThemeId = ui::currentThemeId();
+
+        // Choosing an item is only a preview of the request: restore the
+        // committed selection immediately and do not apply or persist anything.
+        const QSignalBlocker blocker(themeBox);
+        const int activeIndex = themeBox->findData(activeThemeId);
+        if (activeIndex >= 0)
+            themeBox->setCurrentIndex(activeIndex);
+
+        if (requestedThemeId.isEmpty() || requestedThemeId == activeThemeId)
+            return;
+
+        QMessageBox confirmation(
+            QMessageBox::Question,
+            QStringLiteral("FKGames Pack Studio"),
+            tr2("Tema seçildi: %1\nYeniden başlatılacaktır, onaylıyor musun?",
+                "Theme selected: %1\nThe application will restart. Do you want to continue?")
+                .arg(requestedThemeName),
+            QMessageBox::Yes | QMessageBox::No,
+            this);
+        confirmation.setButtonText(QMessageBox::Yes, tr2("Evet", "Yes"));
+        confirmation.setButtonText(QMessageBox::No, tr2("Hayır", "No"));
+        confirmation.setDefaultButton(QMessageBox::No);
+        const auto answer = confirmation.exec();
+
+        // No (or closing the dialog) leaves the current theme and saved
+        // preference completely untouched.
+        if (answer != QMessageBox::Yes)
+            return;
+
+        QSettings settings(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+        settings.setValue(QStringLiteral("theme"), requestedThemeId);
+        if (QProcess::startDetached(QCoreApplication::applicationFilePath(), {})) {
+            QCoreApplication::quit();
+            return;
+        }
+
+        // If restarting fails, roll back the preference as well.
+        settings.setValue(QStringLiteral("theme"), activeThemeId);
+        QMessageBox::warning(
+            this, QStringLiteral("FKGames Pack Studio"),
+            tr2("Uygulama yeniden başlatılamadı. Önceki tema korundu.",
+                "The application could not be restarted. The previous theme was kept."));
+    });
+    topLay->addWidget(themeBox);
     headerLay->addWidget(helpBtn);
     headerLay->addWidget(discordBtn);
     contentLay->addWidget(header);
@@ -408,18 +408,19 @@ void MainWindow::updateThemeLogo() {
     if (src.isNull()) src.load(QStringLiteral(":/brand/logo-obsidian.png"));
     if (src.isNull() || src.height() <= 0) return;
 
+    // Use the dedicated high-resolution horizontal brand artwork without
+    // stretching or cropping it. Qt keeps the original aspect ratio.
+    src.load(QStringLiteral(":/brand/logo-wide.png"));
     const qreal dpr = mark->devicePixelRatioF();
-    // Give the brand mark a wider horizontal footprint in the top bar.
-    const int logicalW = 280;
-    const int logicalH = 84;
+    const QSize logicalSize(560, 92);
     QPixmap scaled = src.scaled(
-        qMax(1, qRound(logicalW * dpr)),
-        qMax(1, qRound(logicalH * dpr)),
-        Qt::IgnoreAspectRatio,
+        qMax(1, qRound(logicalSize.width() * dpr)),
+        qMax(1, qRound(logicalSize.height() * dpr)),
+        Qt::KeepAspectRatio,
         Qt::SmoothTransformation);
     scaled.setDevicePixelRatio(dpr);
     mark->setPixmap(scaled);
-    mark->setFixedSize(logicalW, logicalH);
+    mark->setFixedSize(logicalSize);
 }
 
 void MainWindow::buildMenu() {
