@@ -239,8 +239,15 @@ Result<bool> writeEntries(const std::vector<std::uint8_t>& buf,
         if (!out) return Error{ErrorCode::IoError, "Yazılamadı: " + e.name};
         out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(e.size));
 #else
-        // O_NOFOLLOW closes the TOCTOU window: a symlink created after the check fails the open.
-        int fd = ::open(dest.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0644);
+        // Open the output directory itself with O_DIRECTORY|O_NOFOLLOW, then create the
+        // file through that directory fd with openat + O_NOFOLLOW. This closes the
+        // TOCTOU window for both the directory and the final component.
+        int dirfd = ::open(root.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+        if (dirfd < 0) {
+            return Error{ErrorCode::InvalidArgument, "Çıktı klasörü güvenli açılamadı: " + e.name};
+        }
+        int fd = ::openat(dirfd, e.name.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0644);
+        ::close(dirfd);
         if (fd < 0) return Error{ErrorCode::InvalidArgument, "Güvenli yazma reddedildi: " + e.name};
         const auto* p = reinterpret_cast<const char*>(data);
         std::size_t left = static_cast<std::size_t>(e.size);

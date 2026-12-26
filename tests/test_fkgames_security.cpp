@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <unistd.h>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -56,7 +57,7 @@ static std::vector<std::uint8_t> craft(const std::string& name, const std::vecto
 }
 
 int main() {
-    const fs::path root = "/tmp/fkgames_sec";
+    const fs::path root = "/tmp/fkgames_sec_" + std::to_string(::getpid());
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root / "out");

@@ -4,25 +4,24 @@
 SHA-256: dabe9e9f66043ed2d5a7d6ddc513747774a0c23d54d8b29b9e30b4e23a540436
 
 Yeni: FKGamesPackStudio-v3.0.0-Final-Verified.zip
-SHA-256: e6cac2115ad6f38d62a46d6fb7a9fb1366c2816fed08fd392d7d76248826e73c
+SHA-256: harici .sha256 dosyasında
 
-## Eklenen
-Yok.
+## Eklenen (1)
+- docs/WINDOWS_SECURITY_QA.md
 
 ## Silinen
 Yok.
 
-## Değiştirilen (7)
-- src/format/fkgames/FkGamesReader.cpp — tüm bileşen symlink taraması + O_NOFOLLOW
-- src/util/FileIo.cpp — 2 GiB sınır
-- tests/test_fkgames_security.cpp — doğrudan ve iç içe symlink testleri
+## Değiştirilen (9)
+- src/format/fkgames/FkGamesReader.cpp
+- src/util/FileIo.cpp
+- tests/test_fkgames_security.cpp
 - docs/CHANGELOG_FIXES.md
+- docs/DELIVERY_MANIFEST.txt
 - docs/FINAL_REPORT.md
 - docs/SECURITY_FIX_EVIDENCE.md
 - docs/TEST_EVIDENCE.md
-
-## Değişmeyen
-172 dosya.
+- docs/ZIP_DIFF_REPORT.md
 
 ## Sonuç
-ZIP'ler farklı. Aynı dosya yeniden adlandırılmadı.
+Otomatik karşılaştırma. Sabit sayı kullanılmadı.
