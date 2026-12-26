@@ -24,6 +24,7 @@
 #include <QUrl>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QPixmap>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenuBar>
@@ -76,7 +77,7 @@ void MainWindow::buildUi() {
     navLay->setSpacing(4);
 
     auto* logo = new QLabel(navFrame);
-    logo->setPixmap(QIcon(QStringLiteral(":/brand/logo-256.png")).pixmap(196, 196));
+    logo->setPixmap(QPixmap(QStringLiteral(":/brand/logo-wide.png")).scaled(220, 147, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     logo->setAlignment(Qt::AlignCenter);
     logo->setFixedHeight(200);
     navLay->addWidget(logo);
