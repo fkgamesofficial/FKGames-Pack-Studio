@@ -16,6 +16,7 @@
 #include <QPixmap>
 #include <QPainter>
 #include <QFont>
+#include <QResizeEvent>
 #include <QPushButton>
 #include <QStyle>
 #include <QVBoxLayout>
@@ -33,6 +34,35 @@ static QIcon emojiIcon(const QString& emoji) {
     painter.drawText(pixmap.rect(), Qt::AlignCenter, emoji);
     return QIcon(pixmap);
 }
+
+class BannerLabel final : public QLabel {
+public:
+    explicit BannerLabel(QWidget* parent = nullptr) : QLabel(parent) {}
+
+    void setSourcePixmap(const QPixmap& pixmap) {
+        source_ = pixmap;
+        updateScaledPixmap();
+    }
+
+protected:
+    void resizeEvent(QResizeEvent* event) override {
+        QLabel::resizeEvent(event);
+        updateScaledPixmap();
+    }
+
+private:
+    void updateScaledPixmap() {
+        if (source_.isNull() || width() <= 0 || height() <= 0)
+            return;
+        const QPixmap scaled = source_.scaled(size(), Qt::KeepAspectRatioByExpanding,
+                                              Qt::SmoothTransformation);
+        const int x = (scaled.width() - width()) / 2;
+        const int y = (scaled.height() - height()) / 2;
+        QLabel::setPixmap(scaled.copy(x, y, width(), height()));
+    }
+
+    QPixmap source_;
+};
 
 static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
                                const QString& title, const QString& hint,
@@ -59,16 +89,15 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     hero->setFixedHeight(230);
     auto* heroLay = new QGridLayout(hero);
     heroLay->setContentsMargins(0, 0, 0, 0);
-    auto* banner = new QLabel(hero);
+    auto* banner = new BannerLabel(hero);
     banner->setObjectName(QStringLiteral("ThemeBanner"));
-    banner->setScaledContents(true);
     banner->setMinimumHeight(230);
     banner->setMaximumHeight(230);
-    banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    banner->setSourcePixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     heroLay->addWidget(banner, 0, 0);
     auto* welcomeBox = new QWidget(hero);
     welcomeBox->setObjectName(QStringLiteral("HeroCopyPanel"));
-    welcomeBox->setFixedSize(520, 230);
+    welcomeBox->setFixedSize(620, 230);
     auto* welcomeLay = new QVBoxLayout(welcomeBox);
     welcomeLay->setContentsMargins(24, 18, 24, 18);
     auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya Hoş Geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
@@ -86,7 +115,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     heroLay->addWidget(welcomeBox, 0, 0, Qt::AlignLeft | Qt::AlignVCenter);
     const auto* activeTheme = findTheme(currentThemeId());
     welcomeBox->setStyleSheet(QStringLiteral(
-        "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 10px; }")
+        "QWidget#HeroCopyPanel { background-color: %1; border-left: 4px solid %2; border-radius: 0px; }")
         .arg(activeTheme->panel, activeTheme->accent));
 
     root->addWidget(hero);
@@ -203,8 +232,8 @@ void DashboardPage::refresh() {
 }
 
 void DashboardPage::retranslate() {
-    if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
-        banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    if (auto* banner = findChild<BannerLabel*>(QStringLiteral("ThemeBanner")))
+        banner->setSourcePixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     if (auto* copy = findChild<QWidget*>(QStringLiteral("HeroCopyPanel"))) {
         const auto* activeTheme = findTheme(currentThemeId());
         copy->setStyleSheet(QStringLiteral(
