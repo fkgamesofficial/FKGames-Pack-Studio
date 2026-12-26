@@ -29,6 +29,7 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QPixmap>
+#include <QtGlobal>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenuBar>
@@ -81,11 +82,11 @@ void MainWindow::buildUi() {
     auto* topLay = new QHBoxLayout(top);
     topLay->setContentsMargins(12, 8, 12, 8);
     auto* mark = new QLabel(top);
-    mark->setPixmap(QPixmap(QStringLiteral(":/brand/logo-128.png")).scaled(72, 72, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    auto* title = new QLabel(QStringLiteral("FKGames\nPack Studio"), top);
-    title->setObjectName(QStringLiteral("TopTitle"));
+    mark->setObjectName(QStringLiteral("TopLogo"));
+    mark->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    mark->setScaledContents(false);
     topLay->addWidget(mark);
-    topLay->addWidget(title);
+    updateThemeLogo();
     topLay->addStretch();
     auto* themeBox = new QComboBox(top);
     themeBox->setObjectName(QStringLiteral("ThemeBox"));
@@ -383,10 +384,34 @@ void MainWindow::applyLanguage(const QString& code) {
     menuBar()->clear();
     buildMenu();
     statusBar()->showMessage(en ? QStringLiteral("Ready") : QStringLiteral("Hazır"));
+    updateThemeLogo();
     if (auto* brand = findChild<QLabel*>(QStringLiteral("BrandSub")))
         brand->setText(en
             ? QStringLiteral("FKGames Pack Studio\nProfessional Pack Tools")
             : QStringLiteral("FKGames Pack Studio\nProfesyonel Paket Araçları"));
+}
+
+
+void MainWindow::updateThemeLogo() {
+    auto* mark = findChild<QLabel*>(QStringLiteral("TopLogo"));
+    if (!mark) return;
+    QString id = ui::currentThemeId();
+    if (id.isEmpty()) id = QStringLiteral("obsidian");
+    QPixmap src(QStringLiteral(":/brand/logo-%1.png").arg(id));
+    if (src.isNull()) src.load(QStringLiteral(":/brand/logo-obsidian.png"));
+    if (src.isNull() || src.height() <= 0) return;
+
+    const qreal dpr = mark->devicePixelRatioF();
+    const int logicalH = 84;
+    const int logicalW = qRound(logicalH * (double(src.width()) / double(src.height())));
+    QPixmap scaled = src.scaled(
+        qMax(1, qRound(logicalW * dpr)),
+        qMax(1, qRound(logicalH * dpr)),
+        Qt::KeepAspectRatio,
+        Qt::SmoothTransformation);
+    scaled.setDevicePixelRatio(dpr);
+    mark->setPixmap(scaled);
+    mark->setFixedSize(logicalW, logicalH);
 }
 
 void MainWindow::buildMenu() {

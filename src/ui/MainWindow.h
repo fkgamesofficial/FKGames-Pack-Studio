@@ -34,6 +34,7 @@ private:
     void buildUi();
     void buildMenu();
     void addNavItem(const QString& text, int standardIcon);
+    void updateThemeLogo();
 
     QListWidget* nav_{nullptr};
     QStackedWidget* stack_{nullptr};
