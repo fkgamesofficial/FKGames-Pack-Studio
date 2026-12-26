@@ -89,8 +89,10 @@ void MainWindow::buildUi() {
     for (const auto& th : ui::themes()) themeBox->addItem(th.nameEn, th.id);
     const int savedThemeIndex = themeBox->findData(ui::currentThemeId());
     if (savedThemeIndex >= 0) themeBox->setCurrentIndex(savedThemeIndex);
-    connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [themeBox](int) {
+    connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this, themeBox](int) {
         ui::applyTheme(themeBox->currentData().toString());
+        QMessageBox::information(this, QStringLiteral("FKGames Pack Studio"),
+            tr2("Tema kaydedildi: %1", "Theme saved: %1").arg(themeBox->currentText()));
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
@@ -176,8 +178,9 @@ void MainWindow::buildUi() {
     auto* helpBtn = new QPushButton(QStringLiteral("❓  Yardım"), header);
     helpBtn->setObjectName(QStringLiteral("HeaderButton"));
     auto* lang = new QComboBox(header);
-    lang->addItem(QStringLiteral("🇹🇷  Türkçe"), QStringLiteral("tr"));
-    lang->addItem(QStringLiteral("🇬🇧  English"), QStringLiteral("en"));
+    lang->addItem(QIcon(QStringLiteral(":/brand/flag-tr.png")), QStringLiteral("Türkçe"), QStringLiteral("tr"));
+    lang->addItem(QIcon(QStringLiteral(":/brand/flag-en-combo.png")), QStringLiteral("English"), QStringLiteral("en"));
+    lang->setIconSize(QSize(22, 15));
     lang->setObjectName(QStringLiteral("HeaderButton"));
     QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
     const QString savedLang = prefs.value(QStringLiteral("language"), QStringLiteral("tr")).toString();
@@ -187,6 +190,8 @@ void MainWindow::buildUi() {
         QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
         s.setValue(QStringLiteral("language"), lang->currentData().toString());
         applyLanguage(lang->currentData().toString());
+        QMessageBox::information(this, QStringLiteral("FKGames Pack Studio"),
+            tr2("Dil kaydedildi: %1", "Language saved: %1").arg(lang->currentText()));
     });
     applyLanguage(savedLang);
     headerLay->addWidget(pageTitle_);
