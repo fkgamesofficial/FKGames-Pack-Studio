@@ -292,9 +292,9 @@ void DashboardPage::retranslate() {
         const char* hint; const char* hintEn; const char* icon;
         QStyle::StandardPixmap fallbackIcon;
     } cards[] = {
-        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", "emoji:📂", QStyle::SP_DialogOpenButton},
-        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", "emoji:📦", QStyle::SP_FileDialogNewFolder},
-        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", "emoji:🔄", QStyle::SP_BrowserReload},
+        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", "action:open", QStyle::SP_DialogOpenButton},
+        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", "action:create", QStyle::SP_FileDialogNewFolder},
+        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", "action:convert", QStyle::SP_BrowserReload},
         {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "", QStyle::SP_DirIcon},
         {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "", QStyle::SP_FileDialogContentsView},
         {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "", QStyle::SP_FileDialogDetailedView},
