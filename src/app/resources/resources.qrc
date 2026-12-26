@@ -44,5 +44,6 @@
         <file>brand/icon-open-emerald.png</file>
         <file>brand/icon-create-emerald.png</file>
         <file>brand/icon-convert-emerald.png</file>
+        <file>brand/discord.png</file>
     </qresource>
 </RCC>

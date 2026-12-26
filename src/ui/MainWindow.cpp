@@ -94,7 +94,9 @@ void MainWindow::buildUi() {
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
-    auto* discord = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), top);
+    auto* discord = new QPushButton(QStringLiteral("  FKGamesOfficial"), top);
+    discord->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
+    discord->setIconSize(QSize(18, 18));
     discord->setObjectName(QStringLiteral("DiscordButton"));
     connect(discord, &QPushButton::clicked, this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
@@ -171,11 +173,11 @@ void MainWindow::buildUi() {
     pageTitle_->setObjectName(QStringLiteral("HeaderTitle"));
     auto* ready = new QLabel(QStringLiteral("●  Hazır"), header);
     ready->setObjectName(QStringLiteral("ReadyDot"));
-    auto* helpBtn = new QPushButton(QStringLiteral("Yardım"), header);
+    auto* helpBtn = new QPushButton(QStringLiteral("❓  Yardım"), header);
     helpBtn->setObjectName(QStringLiteral("HeaderButton"));
     auto* lang = new QComboBox(header);
-    lang->addItem(QStringLiteral("Türkçe"), QStringLiteral("tr"));
-    lang->addItem(QStringLiteral("English"), QStringLiteral("en"));
+    lang->addItem(QStringLiteral("🇹🇷  Türkçe"), QStringLiteral("tr"));
+    lang->addItem(QStringLiteral("🇬🇧  English"), QStringLiteral("en"));
     lang->setObjectName(QStringLiteral("HeaderButton"));
     QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
     const QString savedLang = prefs.value(QStringLiteral("language"), QStringLiteral("tr")).toString();
@@ -263,7 +265,7 @@ void MainWindow::applyLanguage(const QString& code) {
         // first HeaderButton is help
     }
     const auto helps = findChildren<QPushButton*>(QStringLiteral("HeaderButton"));
-    if (!helps.isEmpty()) helps.first()->setText(en ? QStringLiteral("Help") : QStringLiteral("Yardım"));
+    if (!helps.isEmpty()) helps.first()->setText(en ? QStringLiteral("❓  Help") : QStringLiteral("❓  Yardım"));
     const QStringList nav = en
         ? QStringList{QStringLiteral("Overview"), QStringLiteral("File Manager"),
                       QStringLiteral("Pack Analysis"), QStringLiteral("Unpack"),
@@ -351,8 +353,8 @@ void MainWindow::buildMenu() {
     tools->addAction(en ? QStringLiteral("Encryption") : msg("Şifreleme"), this, [this]() { nav_->setCurrentRow(6); });
     tools->addAction(en ? QStringLiteral("Batch") : msg("Toplu İşlemler"), this, [this]() { nav_->setCurrentRow(8); });
 
-    auto* help = menuBar()->addMenu(en ? QStringLiteral("Help") : QStringLiteral("Yardım"));
-    help->addAction(QStringLiteral("Discord: FKGamesOfficial"), this, []() {
+    auto* help = menuBar()->addMenu(en ? QStringLiteral("❓  Help") : QStringLiteral("❓  Yardım"));
+    help->addAction(QStringLiteral("Discord  FKGamesOfficial"), this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
     });
     help->addAction(en ? QStringLiteral("About") : QStringLiteral("Hakkında"), this, [this, en]() {
