@@ -19,6 +19,9 @@
 
 namespace fkgames {
 
+using ui::isEnglish;
+using ui::tr2;
+
 namespace {
 
 constexpr const char* kVersion = "3.0.0";
