@@ -137,6 +137,7 @@ if(FKGAMES_BUILD_UI)
         src/ui/pages/SettingsPage.cpp
         src/ui/pages/LogPage.cpp
         src/ui/widgets/StatusBanner.cpp
+        src/ui/widgets/NavMotion.cpp
         src/ui/widgets/SplashScreen.cpp
         src/app/resources/resources.qrc
     )
