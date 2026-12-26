@@ -77,7 +77,7 @@ void MainWindow::buildUi() {
     auto* topLay = new QHBoxLayout(top);
     topLay->setContentsMargins(12, 8, 12, 8);
     auto* mark = new QLabel(top);
-    mark->setPixmap(QPixmap(QStringLiteral(":/brand/logo-64.png")).scaled(36, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    mark->setPixmap(QPixmap(QStringLiteral(":/brand/logo-128.png")).scaled(72, 72, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     auto* title = new QLabel(QStringLiteral("FKGames\nPack Studio"), top);
     title->setObjectName(QStringLiteral("TopTitle"));
     topLay->addWidget(mark);

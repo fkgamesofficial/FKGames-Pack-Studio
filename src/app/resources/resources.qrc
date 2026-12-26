@@ -26,5 +26,23 @@
         <file>brand/concept-emerald.jpg</file>
         <file>brand/concept-obsidian.jpg</file>
         <file>brand/concept-quantum.jpg</file>
+        <file>brand/icon-open-obsidian.png</file>
+        <file>brand/icon-create-obsidian.png</file>
+        <file>brand/icon-convert-obsidian.png</file>
+        <file>brand/icon-open-quantum.png</file>
+        <file>brand/icon-create-quantum.png</file>
+        <file>brand/icon-convert-quantum.png</file>
+        <file>brand/icon-open-nova.png</file>
+        <file>brand/icon-create-nova.png</file>
+        <file>brand/icon-convert-nova.png</file>
+        <file>brand/icon-open-phantom.png</file>
+        <file>brand/icon-create-phantom.png</file>
+        <file>brand/icon-convert-phantom.png</file>
+        <file>brand/icon-open-velocity.png</file>
+        <file>brand/icon-create-velocity.png</file>
+        <file>brand/icon-convert-velocity.png</file>
+        <file>brand/icon-open-emerald.png</file>
+        <file>brand/icon-create-emerald.png</file>
+        <file>brand/icon-convert-emerald.png</file>
     </qresource>
 </RCC>

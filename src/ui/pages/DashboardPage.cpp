@@ -48,24 +48,6 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     heroLay->addWidget(banner, 0, 0);
 
-    auto* welcomeBox = new QWidget(hero);
-    welcomeBox->setObjectName(QStringLiteral("HeroText"));
-    welcomeBox->setAttribute(Qt::WA_TranslucentBackground);
-    auto* welcomeLay = new QVBoxLayout(welcomeBox);
-    welcomeLay->setContentsMargins(28, 28, 300, 28);
-    auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
-    welcome->setObjectName(QStringLiteral("HeroTitle"));
-    auto* welcomeSub = new QLabel(
-        tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.",
-            "Open, extract and create EIX/EPK packages."),
-        welcomeBox);
-    welcomeSub->setObjectName(QStringLiteral("HeroSub"));
-    welcomeSub->setWordWrap(true);
-    welcomeLay->addStretch();
-    welcomeLay->addWidget(welcome);
-    welcomeLay->addWidget(welcomeSub);
-    welcomeLay->addStretch();
-    heroLay->addWidget(welcomeBox, 0, 0);
     root->addWidget(hero);
 
     auto* bar = new QFrame(this);
@@ -108,32 +90,18 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         const char* hintEn;
         int page;
     } items[] = {
-        {":/brand/card-open.png", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3},
-        {":/brand/card-create.png", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4},
-        {":/brand/card-convert.png", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5},
+        {":/brand/icon-open-", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3},
+        {":/brand/icon-create-", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4},
+        {":/brand/icon-convert-", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5},
     };
     for (const auto& a : items) {
-        auto* card = actionCard(this, QString::fromUtf8(a.icon), tr2(a.title, a.titleEn), tr2(a.hint, a.hintEn));
+        auto* card = actionCard(this, QString::fromUtf8(a.icon) + currentThemeId() + QStringLiteral(".png"), tr2(a.title, a.titleEn), tr2(a.hint, a.hintEn));
         card->setObjectName(QStringLiteral("DashCard_%1").arg(a.page));
         const int page = a.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
         cards->addWidget(card, 1);
     }
     actionsLay->addLayout(cards);
-    auto* more = new QHBoxLayout();
-    const struct { const char* title; const char* titleEn; int page; } extras[] = {
-        {"Karşılaştır", "Compare", 7},
-        {"Toplu İşlem", "Batch", 8},
-        {"Analiz", "Analysis", 2},
-    };
-    for (const auto& e : extras) {
-        auto* b = new QPushButton(tr2(e.title, e.titleEn), this);
-        b->setObjectName(QStringLiteral("DashExtra_%1").arg(e.page));
-        const int page = e.page;
-        connect(b, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
-        more->addWidget(b);
-    }
-    actionsLay->addLayout(more);
     body->addWidget(actions, 3);
 
     auto* recent = new QFrame(this);
@@ -188,10 +156,6 @@ void DashboardPage::refresh() {
 void DashboardPage::retranslate() {
     if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
         banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
-    if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
-        h->setText(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"));
-    if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
-        s->setText(tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.", "Open, extract and create EIX/EPK packages."));
     if (auto* q = findChild<QLabel*>(QStringLiteral("QuickTitle")))
         q->setText(tr2("Hızlı İşlemler", "Quick Actions"));
     if (auto* r = findChild<QLabel*>(QStringLiteral("RecentTitle")))
@@ -203,18 +167,16 @@ void DashboardPage::retranslate() {
         {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package"},
         {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1"},
     };
+    const QString theme = currentThemeId();
+    const char* icons[] = {":/brand/icon-open-", ":/brand/icon-create-", ":/brand/icon-convert-"};
+    int iconIndex = 0;
     for (const auto& c : cards) {
-        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(c.page)))
+        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(c.page))) {
             b->setText(tr2(c.title, c.titleEn) + QStringLiteral("\n") + tr2(c.hint, c.hintEn));
-    }
-    const struct { int page; const char* title; const char* titleEn; } extras[] = {
-        {7, "Karşılaştır", "Compare"},
-        {8, "Toplu İşlem", "Batch"},
-        {2, "Analiz", "Analysis"},
-    };
-    for (const auto& e : extras) {
-        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashExtra_%1").arg(e.page)))
-            b->setText(tr2(e.title, e.titleEn));
+            if (iconIndex < 3)
+                b->setIcon(QIcon(QString::fromUtf8(icons[iconIndex]) + theme + QStringLiteral(".png")));
+            ++iconIndex;
+        }
     }
     if (auto* b = findChild<QPushButton*>(QStringLiteral("SecondaryButton")))
         b->setText(tr2("Profil Ayarları", "Profile settings"));
