@@ -62,11 +62,32 @@ static QIcon actionIcon(const QString& kind) {
         cube.moveTo(48, 48); cube.lineTo(48, 76);
         p.drawPath(cube);
         p.drawLine(36, 29, 60, 42);
-    } else {
+    } else if (kind == QStringLiteral("convert")) {
         p.drawArc(QRectF(23, 22, 48, 48), 35 * 16, 250 * 16);
         p.drawArc(QRectF(25, 26, 46, 46), 215 * 16, 250 * 16);
         p.drawLine(67, 22, 69, 37); p.drawLine(67, 22, 53, 25);
         p.drawLine(29, 74, 27, 59); p.drawLine(29, 74, 43, 71);
+    } else if (kind == QStringLiteral("files")) {
+        p.drawRoundedRect(QRectF(23, 25, 43, 48), 5, 5);
+        p.drawLine(32, 38, 56, 38);
+        p.drawLine(32, 49, 56, 49);
+        p.drawLine(32, 60, 48, 60);
+        p.drawLine(66, 36, 73, 36);
+        p.drawLine(66, 47, 73, 47);
+    } else if (kind == QStringLiteral("analysis")) {
+        p.drawEllipse(QRectF(22, 21, 38, 38));
+        p.drawLine(51, 51, 72, 72);
+        p.drawLine(31, 48, 31, 42);
+        p.drawLine(41, 48, 41, 34);
+        p.drawLine(51, 48, 51, 28);
+    } else if (kind == QStringLiteral("compare")) {
+        p.drawRoundedRect(QRectF(21, 24, 25, 43), 4, 4);
+        p.drawRoundedRect(QRectF(50, 29, 25, 43), 4, 4);
+        p.drawLine(27, 36, 39, 36);
+        p.drawLine(27, 46, 39, 46);
+        p.drawLine(56, 41, 68, 41);
+        p.drawLine(56, 51, 68, 51);
+        p.drawLine(45, 45, 51, 45);
     }
     return QIcon(pixmap);
 }
@@ -201,9 +222,9 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         {"action:open", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
         {"action:create", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
         {"action:convert", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
-        {"", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
-        {"", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
-        {"", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
+        {"action:files", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
+        {"action:analysis", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
+        {"action:compare", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
     };
     for (int i = 0; i < 6; ++i) {
         const auto& item = items[i];
@@ -295,9 +316,9 @@ void DashboardPage::retranslate() {
         {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", "action:open", QStyle::SP_DialogOpenButton},
         {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", "action:create", QStyle::SP_FileDialogNewFolder},
         {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", "action:convert", QStyle::SP_BrowserReload},
-        {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "", QStyle::SP_DirIcon},
-        {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "", QStyle::SP_FileDialogContentsView},
-        {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "", QStyle::SP_FileDialogDetailedView},
+        {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "action:files", QStyle::SP_DirIcon},
+        {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "action:analysis", QStyle::SP_FileDialogContentsView},
+        {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "action:compare", QStyle::SP_FileDialogDetailedView},
     };
     for (const auto& item : cards) {
         if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
