@@ -114,7 +114,7 @@ void MainWindow::buildUi() {
     for (int i = 0; i < navTips.size() && i < nav_->count(); ++i)
         nav_->item(i)->setToolTip(navTips[i]);
     nav_->setCurrentRow(0);
-    new NavMotion(nav_, nav_);
+    new ui::NavMotion(nav_, nav_);
     navLay->addWidget(nav_, 1);
 
     auto* ver = new QLabel(tr2("FKGames Pack Studio\nProfesyonel Paket Araçları", "FKGames Pack Studio\nProfessional Pack Tools"), navFrame);
