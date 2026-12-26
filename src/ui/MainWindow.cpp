@@ -108,12 +108,18 @@ void MainWindow::buildUi() {
         if (requestedThemeId.isEmpty() || requestedThemeId == activeThemeId)
             return;
 
-        const auto answer = QMessageBox::question(
-            this, QStringLiteral("FKGames Pack Studio"),
+        QMessageBox confirmation(
+            QMessageBox::Question,
+            QStringLiteral("FKGames Pack Studio"),
             tr2("Tema seçildi: %1\nYeniden başlatılacaktır, onaylıyor musun?",
                 "Theme selected: %1\nThe application will restart. Do you want to continue?")
                 .arg(requestedThemeName),
-            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            QMessageBox::Yes | QMessageBox::No,
+            this);
+        confirmation.setButtonText(QMessageBox::Yes, tr2("Evet", "Yes"));
+        confirmation.setButtonText(QMessageBox::No, tr2("Hayır", "No"));
+        confirmation.setDefaultButton(QMessageBox::No);
+        const auto answer = confirmation.exec();
 
         // No (or closing the dialog) leaves the current theme and saved
         // preference completely untouched.
