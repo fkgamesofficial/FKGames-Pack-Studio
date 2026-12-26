@@ -125,6 +125,7 @@ if(FKGAMES_BUILD_UI)
         src/app/main.cpp
         src/app/Application.cpp
         src/ui/MainWindow.cpp
+        src/ui/HelpCenter.cpp
         src/ui/pages/DashboardPage.cpp
         src/ui/pages/PackExplorerPage.cpp
         src/ui/pages/AnalysisPage.cpp

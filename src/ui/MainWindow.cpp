@@ -1,3 +1,4 @@
+#include "ui/HelpCenter.h"
 #include "ui/I18n.h"
 #include "ui/Theme.h"
 #include "ui/widgets/NavMotion.h"
@@ -202,14 +203,9 @@ void MainWindow::buildUi() {
     headerLay->addWidget(helpBtn);
     contentLay->addWidget(header);
     connect(helpBtn, &QPushButton::clicked, this, [this]() {
-        const auto answer = QMessageBox::information(
-            this, QStringLiteral("FKGames Pack Studio"),
-            tr2("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK hazır.\n.fkgames v1 hazır. AES ve istemci okuma yok.\n\nDiscord: FKGamesOfficial",
-                "FKGames Pack Studio v3.0.0\nType 2 EIX/EPK ready.\n.fkgames v1 ready. AES and client reader are not available.\n\nDiscord: FKGamesOfficial"),
-            QMessageBox::Ok | QMessageBox::Open);
-        if (answer == QMessageBox::Open) {
-            QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
-        }
+        auto* dlg = new HelpCenter(HelpCenter::Guide, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->open();
     });
 
     tabBar_ = new QWidget(content);
@@ -359,16 +355,18 @@ void MainWindow::buildMenu() {
     tools->addAction(en ? QStringLiteral("Batch") : msg("Toplu İşlemler"), this, [this]() { nav_->setCurrentRow(8); });
 
     auto* help = menuBar()->addMenu(en ? QStringLiteral("❓  Help") : QStringLiteral("❓  Yardım"));
-    help->addAction(QStringLiteral("Discord  FKGamesOfficial"), this, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
-    });
-    help->addAction(en ? QStringLiteral("About") : QStringLiteral("Hakkında"), this, [this, en]() {
-        QMessageBox::information(
-            this, QStringLiteral("FKGames Pack Studio"),
-            en
-                ? QStringLiteral("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK ready.\n.fkgames v1 ready. AES and client reader are not available.\n\nDiscord: FKGamesOfficial")
-                : QStringLiteral("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK hazır.\n.fkgames v1 hazır. AES ve istemci okuma yok.\n\nDiscord: FKGamesOfficial"));
-    });
+    const auto openHelp = [this](HelpCenter::Section section) {
+        auto* dlg = new HelpCenter(section, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->open();
+    };
+    help->addAction(tr2("Kullanım Kılavuzu", "User Guide"), this, [openHelp]() { openHelp(HelpCenter::Guide); });
+    help->addAction(tr2("Desteklenen Dosya Formatları", "Supported File Formats"), this, [openHelp]() { openHelp(HelpCenter::Formats); });
+    help->addAction(tr2("Güvenlik ve Şifreleme", "Security and Encryption"), this, [openHelp]() { openHelp(HelpCenter::Security); });
+    help->addAction(tr2("Sorun Giderme", "Troubleshooting"), this, [openHelp]() { openHelp(HelpCenter::Troubleshoot); });
+    help->addAction(tr2("Hata Bildirimi", "Bug Report"), this, [openHelp]() { openHelp(HelpCenter::BugReport); });
+    help->addAction(tr2("Güncelleme Kontrolü", "Check for Updates"), this, [openHelp]() { openHelp(HelpCenter::Updates); });
+    help->addAction(tr2("Hakkında", "About"), this, [openHelp]() { openHelp(HelpCenter::About); });
 }
 
 void MainWindow::refreshPackTabs() {
