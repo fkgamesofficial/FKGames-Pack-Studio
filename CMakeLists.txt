@@ -152,6 +152,7 @@ if(FKGAMES_BUILD_UI)
         ${CMAKE_CURRENT_SOURCE_DIR}/src
     )
     if(WIN32)
+        target_sources(FKGamesPackStudio PRIVATE src/app/FKGamesPackStudio.rc)
         set_target_properties(FKGamesPackStudio PROPERTIES WIN32_EXECUTABLE TRUE)
     endif()
 endif()
