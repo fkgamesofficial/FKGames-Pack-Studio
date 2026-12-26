@@ -142,19 +142,6 @@ void MainWindow::buildUi() {
                 "The application could not be restarted. The previous theme was kept."));
     });
     topLay->addWidget(themeBox);
-    auto* discordBtn = new QPushButton(top);
-    discordBtn->setObjectName(QStringLiteral("DiscordButton"));
-    discordBtn->setText(QString());
-    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
-    discordBtn->setIconSize(QSize(32, 32));
-    discordBtn->setFixedSize(48, 48);
-    discordBtn->setCursor(Qt::PointingHandCursor);
-    discordBtn->setToolTip(QStringLiteral("Discord: FKGamesOfficial"));
-    discordBtn->setAccessibleName(QStringLiteral("Discord: FKGamesOfficial"));
-    connect(discordBtn, &QPushButton::clicked, this, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
-    });
-    topLay->addWidget(discordBtn);
     topLay->addStretch();
     shell->addWidget(top);
     auto* body = new QWidget(central);
@@ -229,6 +216,18 @@ void MainWindow::buildUi() {
     ready->setObjectName(QStringLiteral("ReadyDot"));
     auto* helpBtn = new QPushButton(QStringLiteral("❓  Yardım"), header);
     helpBtn->setObjectName(QStringLiteral("HeaderButton"));
+    auto* discordBtn = new QPushButton(header);
+    discordBtn->setObjectName(QStringLiteral("DiscordButton"));
+    discordBtn->setText(QString());
+    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
+    discordBtn->setIconSize(QSize(24, 24));
+    discordBtn->setFixedSize(40, 40);
+    discordBtn->setCursor(Qt::PointingHandCursor);
+    discordBtn->setToolTip(QStringLiteral("Discord: FKGamesOfficial"));
+    discordBtn->setAccessibleName(QStringLiteral("Discord: FKGamesOfficial"));
+    connect(discordBtn, &QPushButton::clicked, this, []() {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
+    });
     auto* lang = new QComboBox(header);
     lang->addItem(QIcon(QStringLiteral(":/brand/flag-tr.png")), QStringLiteral("Türkçe"), QStringLiteral("tr"));
     lang->addItem(QIcon(QStringLiteral(":/brand/flag-en-combo.png")), QStringLiteral("English"), QStringLiteral("en"));
@@ -252,6 +251,7 @@ void MainWindow::buildUi() {
     headerLay->addWidget(ready);
     headerLay->addWidget(lang);
     headerLay->addWidget(helpBtn);
+    headerLay->addWidget(discordBtn);
     contentLay->addWidget(header);
     connect(helpBtn, &QPushButton::clicked, this, [this]() {
         auto* dlg = new HelpCenter(HelpCenter::Guide, this);
@@ -409,12 +409,13 @@ void MainWindow::updateThemeLogo() {
     if (src.isNull() || src.height() <= 0) return;
 
     const qreal dpr = mark->devicePixelRatioF();
+    // Give the brand mark a wider horizontal footprint in the top bar.
+    const int logicalW = 280;
     const int logicalH = 84;
-    const int logicalW = qRound(logicalH * (double(src.width()) / double(src.height())));
     QPixmap scaled = src.scaled(
         qMax(1, qRound(logicalW * dpr)),
         qMax(1, qRound(logicalH * dpr)),
-        Qt::KeepAspectRatio,
+        Qt::IgnoreAspectRatio,
         Qt::SmoothTransformation);
     scaled.setDevicePixelRatio(dpr);
     mark->setPixmap(scaled);
