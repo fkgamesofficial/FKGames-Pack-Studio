@@ -36,9 +36,6 @@ SecurityPage::SecurityPage(QWidget* parent) : QWidget(parent) {
     root->addStretch();
 }
 
-} // namespace fkgames::ui
-
-
 void SecurityPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Şifreleme", "Encryption"));
@@ -51,3 +48,4 @@ void SecurityPage::retranslate() {
     if (!edits.isEmpty()) edits.first()->setPlaceholderText(tr2("Ana parola (uygulanmadı)", "Master password (not implemented)"));
 }
 
+} // namespace fkgames::ui

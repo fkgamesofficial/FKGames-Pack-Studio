@@ -89,9 +89,6 @@ void LogPage::reloadFromLogger() {
     }
 }
 
-} // namespace fkgames::ui
-
-
 void LogPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("İşlem Kayıtları", "Logs"));
@@ -103,3 +100,4 @@ void LogPage::retranslate() {
     if (buttons.size() >= 2) buttons[1]->setText(tr2("Dışa aktar", "Export"));
 }
 
+} // namespace fkgames::ui

@@ -217,9 +217,6 @@ void SettingsPage::onAnalyzeFolder() {
             .arg(QString::fromStdString(draft.indexMethodHint)));
 }
 
-} // namespace fkgames::ui
-
-
 void SettingsPage::retranslate() {
     if (themeBox_) {
         const int i = themeBox_->currentIndex();
@@ -242,3 +239,4 @@ void SettingsPage::retranslate() {
     if (outputDir_) outputDir_->setPlaceholderText(tr2("Varsayılan çıktı klasörü", "Default output folder"));
 }
 
+} // namespace fkgames::ui

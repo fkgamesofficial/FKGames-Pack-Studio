@@ -582,9 +582,6 @@ void UnpackPage::onFailed(const QString& message) {
     QMessageBox::warning(this, tr2("Paket Aç", "Open pack"), message);
 }
 
-} // namespace fkgames::ui
-
-
 void UnpackPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Paket Aç", "Unpack"));
@@ -597,3 +594,4 @@ void UnpackPage::retranslate() {
     if (extractAllBtn_) extractAllBtn_->setText(tr2("Tümünü çıkar", "Extract all"));
 }
 
+} // namespace fkgames::ui

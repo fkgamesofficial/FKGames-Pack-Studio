@@ -141,9 +141,6 @@ void ComparePage::onFailed(const QString& message) {
     QMessageBox::warning(this, tr2("Karşılaştır", "Compare"), message);
 }
 
-} // namespace fkgames::ui
-
-
 void ComparePage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Karşılaştır", "Compare"));
@@ -155,3 +152,4 @@ void ComparePage::retranslate() {
     if (btn_) btn_->setText(tr2("Karşılaştır", "Compare"));
 }
 
+} // namespace fkgames::ui

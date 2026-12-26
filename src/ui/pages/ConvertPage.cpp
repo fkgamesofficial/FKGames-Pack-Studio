@@ -172,9 +172,6 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
     });
 }
 
-} // namespace fkgames::ui
-
-
 void ConvertPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Paket Dönüştür", "Convert"));
@@ -193,3 +190,4 @@ void ConvertPage::retranslate() {
     }
 }
 
+} // namespace fkgames::ui

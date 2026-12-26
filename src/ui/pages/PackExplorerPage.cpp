@@ -515,9 +515,6 @@ void PackExplorerPage::setBusy(bool busy) {
     tree_->setEnabled(!busy);
 }
 
-} // namespace fkgames::ui
-
-
 void PackExplorerPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Dosya Yöneticisi", "File Manager"));
@@ -532,3 +529,4 @@ void PackExplorerPage::retranslate() {
     if (saveBtn_) saveBtn_->setText(tr2("Yeni paket olarak kaydet", "Save as new pack"));
 }
 
+} // namespace fkgames::ui

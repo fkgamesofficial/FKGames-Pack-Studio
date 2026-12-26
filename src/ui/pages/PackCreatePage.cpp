@@ -259,9 +259,6 @@ void PackCreatePage::setBusy(bool busy) {
     epkEdit_->setEnabled(!busy);
 }
 
-} // namespace fkgames::ui
-
-
 void PackCreatePage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Paket Oluştur", "Create Pack"));
@@ -280,3 +277,4 @@ void PackCreatePage::retranslate() {
     }
 }
 
+} // namespace fkgames::ui

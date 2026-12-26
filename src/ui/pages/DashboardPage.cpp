@@ -184,9 +184,6 @@ void DashboardPage::refresh() {
     }
 }
 
-} // namespace fkgames::ui
-
-
 void DashboardPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Genel Bakış", "Overview"));
@@ -195,3 +192,4 @@ void DashboardPage::retranslate() {
                          "View status and open common actions."));
 }
 
+} // namespace fkgames::ui

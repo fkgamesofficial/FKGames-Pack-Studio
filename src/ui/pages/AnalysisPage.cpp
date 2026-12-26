@@ -626,9 +626,6 @@ void AnalysisPage::exportJson() {
                                  QStringLiteral("JSON kaydedildi."));
 }
 
-} // namespace fkgames::ui
-
-
 void AnalysisPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Paket Analizi", "Pack Analysis"));
@@ -653,3 +650,4 @@ void AnalysisPage::retranslate() {
     }
 }
 
+} // namespace fkgames::ui

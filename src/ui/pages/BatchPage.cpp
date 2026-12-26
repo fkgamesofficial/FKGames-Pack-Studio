@@ -155,9 +155,6 @@ void BatchPage::onFailed(const QString& message) {
     QMessageBox::warning(this, msg("Toplu İşlemler"), message);
 }
 
-} // namespace fkgames::ui
-
-
 void BatchPage::retranslate() {
     if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
         title->setText(tr2("Toplu İşlemler", "Batch"));
@@ -169,3 +166,4 @@ void BatchPage::retranslate() {
     if (btn_) btn_->setText(tr2("Toplu işlem başlat", "Start batch"));
 }
 
+} // namespace fkgames::ui
