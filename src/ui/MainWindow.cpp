@@ -39,6 +39,9 @@
 
 namespace fkgames {
 
+using ui::msg;
+using ui::tr2;
+
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle(QStringLiteral("FKGames Pack Studio v3.0.0"));
     setWindowIcon(QIcon(QStringLiteral(":/brand/logo-256.png")));
