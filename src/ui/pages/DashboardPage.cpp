@@ -221,10 +221,12 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* actions = new QFrame(this);
     actions->setObjectName(QStringLiteral("Panel"));
     auto* actionsLay = new QVBoxLayout(actions);
-    actionsLay->setContentsMargins(14, 10, 14, 12);
-    actionsLay->setSpacing(6);
+    actionsLay->setContentsMargins(12, 6, 12, 8);
+    actionsLay->setSpacing(4);
     auto* quickHead = new QLabel(tr2("Hızlı İşlemler", "Quick Actions"), this);
     quickHead->setObjectName(QStringLiteral("QuickTitle"));
+    quickHead->setFixedHeight(22);
+    quickHead->setStyleSheet(QStringLiteral("font-size: 12px; font-weight: 600; padding: 0; margin: 0;"));
     actionsLay->addWidget(quickHead);
     auto* cards = new QGridLayout();
     cards->setContentsMargins(0, 0, 0, 0);
@@ -232,7 +234,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     cards->setVerticalSpacing(10);
     for (int column = 0; column < 3; ++column)
         cards->setColumnStretch(column, 1);
-    for (int row = 0; row < 2; ++row)
+    for (int row = 0; row < 3; ++row)
         cards->setRowStretch(row, 1);
     const struct {
         const char* icon;
@@ -249,13 +251,19 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         {"action:files", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
         {"action:analysis", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
         {"action:compare", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
+        {"action:analysis", "Şifreleme", "Security", "Güvenlik araçlarını aç", "Open security tools", 6, QStyle::SP_MessageBoxInformation},
+        {"action:files", "Toplu İşlemler", "Batch Operations", "Birden fazla paketi işle", "Process multiple packages", 8, QStyle::SP_FileDialogListView},
+        {"action:compare", "İşlem Kayıtları", "Operation Logs", "İşlem geçmişini görüntüle", "View operation history", 10, QStyle::SP_FileIcon},
     };
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 9; ++i) {
         const auto& item = items[i];
         const QString themedIcon = QString::fromUtf8(item.icon);
         auto* card = actionCard(this, themedIcon, tr2(item.title, item.titleEn),
                                 tr2(item.hint, item.hintEn), item.fallbackIcon);
         card->setObjectName(QStringLiteral("DashCard_%1").arg(item.page));
+        card->setMinimumHeight(92);
+        card->setMaximumHeight(112);
+        card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         const int page = item.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
         cards->addWidget(card, i / 3, i % 3);
@@ -344,6 +352,9 @@ void DashboardPage::retranslate() {
         {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "action:files", QStyle::SP_DirIcon},
         {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "action:analysis", QStyle::SP_FileDialogContentsView},
         {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "action:compare", QStyle::SP_FileDialogDetailedView},
+        {6, "Şifreleme", "Security", "Güvenlik araçlarını aç", "Open security tools", "action:analysis", QStyle::SP_MessageBoxInformation},
+        {8, "Toplu İşlemler", "Batch Operations", "Birden fazla paketi işle", "Process multiple packages", "action:files", QStyle::SP_FileDialogListView},
+        {10, "İşlem Kayıtları", "Operation Logs", "İşlem geçmişini görüntüle", "View operation history", "action:compare", QStyle::SP_FileIcon},
     };
     for (const auto& item : cards) {
         if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
