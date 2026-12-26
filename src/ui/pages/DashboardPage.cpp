@@ -15,17 +15,20 @@
 #include <QListWidget>
 #include <QPixmap>
 #include <QPushButton>
+#include <QStyle>
 #include <QVBoxLayout>
 
 namespace fkgames::ui {
 
 static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
-                               const QString& title, const QString& hint) {
+                               const QString& title, const QString& hint,
+                               QStyle::StandardPixmap fallbackIcon = QStyle::SP_FileIcon) {
     auto* btn = new QPushButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
-    btn->setMinimumHeight(168);
-    btn->setIcon(QIcon(iconPath));
-    btn->setIconSize(QSize(64, 64));
+    btn->setMinimumHeight(112);
+    btn->setIcon(iconPath.isEmpty()
+        ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath));
+    btn->setIconSize(QSize(44, 44));
     btn->setText(title);
     btn->setToolTip(hint);
     return btn;
@@ -97,8 +100,9 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* quickHead = new QLabel(tr2("Hızlı İşlemler", "Quick Actions"), this);
     quickHead->setObjectName(QStringLiteral("QuickTitle"));
     actionsLay->addWidget(quickHead);
-    auto* cards = new QHBoxLayout();
-    cards->setSpacing(12);
+    auto* cards = new QGridLayout();
+    cards->setHorizontalSpacing(10);
+    cards->setVerticalSpacing(10);
     const struct {
         const char* icon;
         const char* title;
@@ -106,17 +110,26 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         const char* hint;
         const char* hintEn;
         int page;
+        QStyle::StandardPixmap fallbackIcon;
     } items[] = {
-        {":/brand/icon-open-", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3},
-        {":/brand/icon-create-", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4},
-        {":/brand/icon-convert-", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5},
+        {":/brand/icon-open-", "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", 3, QStyle::SP_DialogOpenButton},
+        {":/brand/icon-create-", "Paket Oluştur", "Create Package", "Yeni paket", "New package", 4, QStyle::SP_FileDialogNewFolder},
+        {":/brand/icon-convert-", "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", 5, QStyle::SP_BrowserReload},
+        {"", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
+        {"", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
+        {"", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
     };
-    for (const auto& a : items) {
-        auto* card = actionCard(this, QString::fromUtf8(a.icon) + currentThemeId() + QStringLiteral(".png"), tr2(a.title, a.titleEn), tr2(a.hint, a.hintEn));
-        card->setObjectName(QStringLiteral("DashCard_%1").arg(a.page));
-        const int page = a.page;
+    for (int i = 0; i < 6; ++i) {
+        const auto& item = items[i];
+        const QString themedIcon = *item.icon
+            ? QString::fromUtf8(item.icon) + currentThemeId() + QStringLiteral(".png")
+            : QString();
+        auto* card = actionCard(this, themedIcon, tr2(item.title, item.titleEn),
+                                tr2(item.hint, item.hintEn), item.fallbackIcon);
+        card->setObjectName(QStringLiteral("DashCard_%1").arg(item.page));
+        const int page = item.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
-        cards->addWidget(card, 1);
+        cards->addWidget(card, i / 3, i % 3);
     }
     actionsLay->addLayout(cards);
     body->addWidget(actions, 3);
@@ -184,20 +197,26 @@ void DashboardPage::retranslate() {
         r->setText(tr2("Son İşlemler", "Recent Operations"));
     if (auto* h2 = findChild<QLabel*>(QStringLiteral("ProfileHint")))
         h2->setText(tr2("Aktif profil", "Active profile"));
-    const struct { int page; const char* title; const char* titleEn; const char* hint; const char* hintEn; } cards[] = {
-        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK"},
-        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package"},
-        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1"},
+    const struct {
+        int page; const char* title; const char* titleEn;
+        const char* hint; const char* hintEn; const char* icon;
+        QStyle::StandardPixmap fallbackIcon;
+    } cards[] = {
+        {3, "Paket Aç", "Open Package", "EIX/EPK aç", "Open EIX/EPK", ":/brand/icon-open-", QStyle::SP_DialogOpenButton},
+        {4, "Paket Oluştur", "Create Package", "Yeni paket", "New package", ":/brand/icon-create-", QStyle::SP_FileDialogNewFolder},
+        {5, "Paket Dönüştür", "Convert", ".fkgames v1", ".fkgames v1", ":/brand/icon-convert-", QStyle::SP_BrowserReload},
+        {1, "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", "", QStyle::SP_DirIcon},
+        {2, "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", "", QStyle::SP_FileDialogContentsView},
+        {7, "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", "", QStyle::SP_FileDialogDetailedView},
     };
     const QString theme = currentThemeId();
-    const char* icons[] = {":/brand/icon-open-", ":/brand/icon-create-", ":/brand/icon-convert-"};
-    int iconIndex = 0;
-    for (const auto& c : cards) {
-        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(c.page))) {
-            b->setText(tr2(c.title, c.titleEn));
-            if (iconIndex < 3)
-                b->setIcon(QIcon(QString::fromUtf8(icons[iconIndex]) + theme + QStringLiteral(".png")));
-            ++iconIndex;
+    for (const auto& item : cards) {
+        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
+            b->setText(tr2(item.title, item.titleEn));
+            b->setToolTip(tr2(item.hint, item.hintEn));
+            b->setIcon(*item.icon
+                ? QIcon(QString::fromUtf8(item.icon) + theme + QStringLiteral(".png"))
+                : style()->standardIcon(item.fallbackIcon));
         }
     }
     if (auto* b = findChild<QPushButton*>(QStringLiteral("SecondaryButton")))
