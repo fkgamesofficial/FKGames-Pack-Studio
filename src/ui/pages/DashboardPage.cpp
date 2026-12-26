@@ -47,6 +47,23 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     banner->setMinimumHeight(230);
     banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     heroLay->addWidget(banner, 0, 0);
+    auto* welcomeBox = new QWidget(hero);
+    welcomeBox->setAttribute(Qt::WA_TranslucentBackground);
+    auto* welcomeLay = new QVBoxLayout(welcomeBox);
+    welcomeLay->setContentsMargins(28, 36, 420, 36);
+    auto* welcome = new QLabel(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"), welcomeBox);
+    welcome->setObjectName(QStringLiteral("HeroTitle"));
+    auto* welcomeSub = new QLabel(
+        tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.",
+            "Open, extract and create EIX/EPK packages."),
+        welcomeBox);
+    welcomeSub->setObjectName(QStringLiteral("HeroSub"));
+    welcomeSub->setWordWrap(true);
+    welcomeLay->addStretch();
+    welcomeLay->addWidget(welcome);
+    welcomeLay->addWidget(welcomeSub);
+    welcomeLay->addStretch();
+    heroLay->addWidget(welcomeBox, 0, 0);
 
     root->addWidget(hero);
 
