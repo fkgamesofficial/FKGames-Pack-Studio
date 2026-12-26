@@ -156,6 +156,11 @@ void DashboardPage::refresh() {
 void DashboardPage::retranslate() {
     if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
         banner->setPixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    if (auto* h = findChild<QLabel*>(QStringLiteral("HeroTitle")))
+        h->setText(tr2("FKGames Pack Studio'ya hoş geldiniz", "Welcome to FKGames Pack Studio"));
+    if (auto* s = findChild<QLabel*>(QStringLiteral("HeroSub")))
+        s->setText(tr2("EIX/EPK paketlerini açın, çıkarın ve oluşturun.",
+                       "Open, extract and create EIX/EPK packages."));
     if (auto* q = findChild<QLabel*>(QStringLiteral("QuickTitle")))
         q->setText(tr2("Hızlı İşlemler", "Quick Actions"));
     if (auto* r = findChild<QLabel*>(QStringLiteral("RecentTitle")))
