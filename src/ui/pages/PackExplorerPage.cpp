@@ -1,7 +1,11 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/PackExplorerPage.h"
 #include "ui/widgets/Confirm.h"
 
 #include "format/eter/EixEpkReader.h"
+#include "format/fkgames/FkGamesReader.h"
+#include "format/fkgames/FkGamesWriter.h"
 #include "format/eter/EixEpkWriter.h"
 #include "ui/widgets/StatusBanner.h"
 #include "util/Hash.h"
@@ -14,6 +18,7 @@
 #include <QFile>
 #include <QDir>
 #include <QFileDialog>
+#include <filesystem>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -85,6 +90,28 @@ ExplorerWorker::ExplorerWorker(QObject* parent) : QObject(parent) {}
 
 void ExplorerWorker::openPack(const QString& eixPath) {
     try {
+        if (eixPath.endsWith(".fkgames", Qt::CaseInsensitive)) {
+            fkgames::FkGamesFormat fmt;
+            auto list = fmt.listEntries(std::filesystem::path(eixPath.toStdWString()));
+            if (!list) { emit failed(QString::fromStdString(list.error().message)); return; }
+            std::vector<ExplorerFile> files;
+            std::uint32_t id = 0;
+            for (const auto& e : list.value()) {
+                auto data = fmt.readEntry(std::filesystem::path(eixPath.toStdWString()), e.virtualPath);
+                if (!data) { emit failed(QString::fromStdString(data.error().message)); return; }
+                ExplorerFile f;
+                f.id = id++;
+                f.name = QString::fromUtf8(e.virtualPath.data(), static_cast<int>(e.virtualPath.size()));
+                f.rawName = e.virtualPath;
+                f.rawBytes = QByteArray(e.virtualPath.data(), static_cast<qsizetype>(e.virtualPath.size()));
+                f.data = QByteArray(reinterpret_cast<const char*>(data.value().data()),
+                                    static_cast<qsizetype>(data.value().size()));
+                f.renamed = false;
+                files.push_back(std::move(f));
+            }
+            emit opened(eixPath, QString(), files);
+            return;
+        }
         const auto epk = siblingEpk(eixPath);
         if (!QFileInfo::exists(epk)) {
             emit failed(QStringLiteral(
@@ -93,7 +120,7 @@ void ExplorerWorker::openPack(const QString& eixPath) {
             return;
         }
         fkgames::EixEpkReader reader;
-        auto openResult = reader.open(eixPath.toStdString(), epk.toStdString());
+        auto openResult = reader.open(std::filesystem::path(eixPath.toStdWString()), std::filesystem::path(epk.toStdWString()));
         if (!openResult) {
             emit failed(QString::fromStdString(openResult.error().message));
             return;
@@ -142,6 +169,20 @@ void ExplorerWorker::savePack(const QString& eixOut, const QString& sourceEix,
             emit failed(QStringLiteral("Kaynak paketin üzerine yazılmaz."));
             return;
         }
+        if (eixOut.endsWith(".fkgames", Qt::CaseInsensitive)) {
+            std::vector<fkgames::FkFile> out;
+            for (const auto& f : files) {
+                fkgames::FkFile item;
+                item.name = f.name.toUtf8().toStdString();
+                item.data.assign(f.data.begin(), f.data.end());
+                out.push_back(std::move(item));
+            }
+            fkgames::FkGamesWriter writer;
+            auto result = writer.writeFiles(out, std::filesystem::path(eixOut.toStdWString()));
+            if (!result) { emit failed(QString::fromStdString(result.error().message)); return; }
+            emit saved(QStringLiteral(".fkgames yazıldı: %1").arg(eixOut));
+            return;
+        }
         std::vector<fkgames::EterPackFile> out;
         for (const auto& f : files) {
             fkgames::EterPackFile item;
@@ -186,7 +227,7 @@ PackExplorerPage::PackExplorerPage(QWidget* parent) : QWidget(parent) {
     qRegisterMetaType<ExplorerFileList>("std::vector<fkgames::ui::ExplorerFile>");
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("Dosya Yöneticisi"), this);
+    auto* title = new QLabel(msg("Dosya Yöneticisi"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
         QStringLiteral("Paket içindeki dosyaları görüntüleyin, ekleyin, silin, değiştirin, yeniden adlandırın ve yeni paket olarak kaydedin."),
@@ -274,7 +315,7 @@ void PackExplorerPage::shutdownWorker() {
 
 void PackExplorerPage::openPack() {
     const auto eix = QFileDialog::getOpenFileName(
-        this, QStringLiteral("EIX seç"), QString(), QStringLiteral("EIX (*.eix)"));
+        this, QStringLiteral("Paket seç"), QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
     if (eix.isEmpty()) return;
     setBusy(true);
     status_->setText(QStringLiteral("Okunuyor..."));
@@ -343,7 +384,7 @@ int PackExplorerPage::selectedRow() const {
 
 void PackExplorerPage::addFile() {
     if (sourceEix_.isEmpty()) {
-        QMessageBox::information(this, QStringLiteral("Dosya Yöneticisi"),
+        QMessageBox::information(this, msg("Dosya Yöneticisi"),
                                  QStringLiteral("Önce paket açın."));
         return;
     }
@@ -358,7 +399,7 @@ void PackExplorerPage::addFile() {
     }
     QFile in(path);
     if (!in.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(this, QStringLiteral("Dosya Yöneticisi"),
+        QMessageBox::warning(this, msg("Dosya Yöneticisi"),
                              QStringLiteral("Dosya okunamadı: %1").arg(path));
         return;
     }
@@ -370,7 +411,7 @@ void PackExplorerPage::addFile() {
     f.renamed = true;
     f.data = in.readAll();
     if (f.data.isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Dosya Yöneticisi"),
+        QMessageBox::warning(this, msg("Dosya Yöneticisi"),
             QStringLiteral("Boş dosya Type 2 MCOZ ile yazılamaz: %1\n"
                            "Dosya eklendi ama paket kaydı bu kaydı reddeder. "
                            "İçerik ekleyin veya dosyayı çıkarın.").arg(f.name));
@@ -420,18 +461,24 @@ void PackExplorerPage::renameFile() {
 
 void PackExplorerPage::savePack() {
     if (files_.empty()) {
-        QMessageBox::warning(this, QStringLiteral("Dosya Yöneticisi"),
+        QMessageBox::warning(this, msg("Dosya Yöneticisi"),
                              QStringLiteral("Kaydedilecek dosya yok."));
         return;
     }
     const QFileInfo src(sourceEix_);
-    const auto suggested = src.dir().filePath(src.completeBaseName() + QStringLiteral("_duzenlenmis.eix"));
+    const bool fk = sourceEix_.endsWith(".fkgames", Qt::CaseInsensitive);
+    const auto suggested = src.dir().filePath(
+        src.completeBaseName() + (fk ? QStringLiteral("_duzenlenmis.fkgames")
+                                     : QStringLiteral("_duzenlenmis.eix")));
     auto out = QFileDialog::getSaveFileName(
-        this, QStringLiteral("Yeni EIX"), suggested, QStringLiteral("EIX (*.eix)"));
+        this, fk ? QStringLiteral("Yeni .fkgames") : QStringLiteral("Yeni EIX"), suggested,
+        fk ? QStringLiteral("FKGames (*.fkgames)") : QStringLiteral("EIX (*.eix)"));
     if (out.isEmpty()) return;
-    if (!out.endsWith(".eix", Qt::CaseInsensitive)) out += ".eix";
+    if (fk) {
+        if (!out.endsWith(".fkgames", Qt::CaseInsensitive)) out += ".fkgames";
+    } else if (!out.endsWith(".eix", Qt::CaseInsensitive)) out += ".eix";
     if (QFileInfo::exists(out)) {
-        if (!confirmAction(this, QStringLiteral("Üzerine yaz"),
+        if (!confirmAction(this, msg("Üzerine yaz"),
                            QStringLiteral("Hedef dosya var:\n%1").arg(out))) return;
     }
     if (!confirmAction(this, QStringLiteral("Yeni paket"),
@@ -452,7 +499,7 @@ void PackExplorerPage::onFailed(const QString& message) {
     setBusy(false);
     status_->setText(message);
     fkgames::Logger::error(message.toStdString());
-    QMessageBox::warning(this, QStringLiteral("Dosya Yöneticisi"), message);
+    QMessageBox::warning(this, msg("Dosya Yöneticisi"), message);
 }
 
 void PackExplorerPage::setBusy(bool busy) {
@@ -469,3 +516,19 @@ void PackExplorerPage::setBusy(bool busy) {
 }
 
 } // namespace fkgames::ui
+
+
+void PackExplorerPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Dosya Yöneticisi", "File Manager"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Paket içindeki dosyaları görüntüleyin, ekleyin, silin, değiştirin, yeniden adlandırın ve yeni paket olarak kaydedin.",
+                         "View, add, remove, replace and rename files, then save a new pack."));
+    if (search_) search_->setPlaceholderText(tr2("Dosya ara", "Search files"));
+    if (addBtn_) addBtn_->setText(tr2("Ekle", "Add"));
+    if (removeBtn_) removeBtn_->setText(tr2("Sil", "Remove"));
+    if (replaceBtn_) replaceBtn_->setText(tr2("Değiştir", "Replace"));
+    if (renameBtn_) renameBtn_->setText(tr2("Yeniden adlandır", "Rename"));
+    if (saveBtn_) saveBtn_->setText(tr2("Yeni paket olarak kaydet", "Save as new pack"));
+}
+

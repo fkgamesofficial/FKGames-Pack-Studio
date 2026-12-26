@@ -25,6 +25,7 @@ public:
 private slots:
     void onNavChanged(int row);
     void updateStatusBar();
+    void applyLanguage(const QString& code);
     void refreshPackTabs();
     void onCloseSession(const QString& id);
     void onCloseAllPacks();

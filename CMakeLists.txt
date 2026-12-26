@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(FKGamesPackStudio VERSION 0.2.0 LANGUAGES CXX)
+project(FKGamesPackStudio VERSION 3.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,6 +29,7 @@ add_library(fkgames_core STATIC
     src/format/eter/McozObject.cpp
     src/format/eter/EixIndexParser.cpp
     src/format/eter/EpkDataReader.cpp
+    src/format/probe/UnknownPackProbe.cpp
     src/format/fkgames/FkGamesReader.cpp
     src/format/fkgames/FkGamesWriter.cpp
     src/engine/PackReader.cpp
@@ -46,6 +47,7 @@ add_library(fkgames_core STATIC
     src/profile/ProjectProfile.cpp
     src/analysis/PackAnalysis.cpp
     src/analysis/AnalysisHistory.cpp
+    src/format/profile/FormatProfile.cpp
 )
 
 target_include_directories(fkgames_core PUBLIC
@@ -97,6 +99,16 @@ if(FKGAMES_BUILD_TESTS)
     )
     target_link_libraries(fkgames_compare_batch_tests PRIVATE fkgames_core)
     add_test(NAME fkgames_compare_batch_tests COMMAND fkgames_compare_batch_tests)
+    add_executable(fkgames_security_tests
+        tests/test_fkgames_security.cpp
+    )
+    target_link_libraries(fkgames_security_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_security_tests COMMAND fkgames_security_tests)
+    add_executable(fkgames_profile_tests
+        tests/test_profile_skeleton.cpp
+    )
+    target_link_libraries(fkgames_profile_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_profile_tests COMMAND fkgames_profile_tests)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -142,4 +154,4 @@ if(FKGAMES_BUILD_UI)
     endif()
 endif()
 
-message(STATUS "FKGames Pack Studio ${PROJECT_VERSION} — Asama 2 analiz")
+message(STATUS "FKGames Pack Studio ${PROJECT_VERSION} — v3.0.0")

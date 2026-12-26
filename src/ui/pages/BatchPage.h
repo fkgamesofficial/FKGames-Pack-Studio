@@ -24,6 +24,7 @@ signals:
 class BatchPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit BatchPage(QWidget* parent = nullptr);
     ~BatchPage() override;
 

@@ -1,6 +1,7 @@
 #include "compare/PackComparer.h"
 
 #include "format/eter/EixEpkReader.h"
+#include "format/fkgames/FkGamesReader.h"
 #include "util/Hash.h"
 
 #include <map>
@@ -68,8 +69,53 @@ struct Item {
 
 } // namespace
 
+namespace {
+bool isFk(const fs::path& p) {
+    const auto ext = p.extension().string();
+    return ext == ".fkgames" || ext == ".FKGAMES";
+}
+Result<std::map<std::string, Item>> loadFk(const fs::path& path) {
+    FkGamesFormat fmt;
+    auto list = fmt.listEntries(path);
+    if (!list) return list.error();
+    std::map<std::string, Item> out;
+    for (const auto& e : list.value()) {
+        out[e.virtualPath] = {e.rawSize, e.contentHashHex, e.virtualPath};
+    }
+    return out;
+}
+} // namespace
+
 Result<std::vector<PackDiffEntry>> PackComparer::compare(const fs::path& a,
                                                          const fs::path& b) const {
+    if (isFk(a) || isFk(b)) {
+        if (!isFk(a) || !isFk(b)) {
+            return Error{ErrorCode::InvalidArgument,
+                         "Karşılaştırma aynı formatta olmalı: ikisi de .fkgames veya ikisi de EIX."};
+        }
+        auto la = loadFk(a);
+        if (!la) return la.error();
+        auto lb = loadFk(b);
+        if (!lb) return lb.error();
+        std::vector<PackDiffEntry> out;
+        for (const auto& [name, item] : la.value()) {
+            auto it = lb.value().find(name);
+            if (it == lb.value().end()) {
+                out.push_back({DiffKind::Removed, name, item.size, 0, item.hash, {}});
+                continue;
+            }
+            if (item.hash != it->second.hash) {
+                out.push_back({DiffKind::Modified, name, item.size, it->second.size,
+                               item.hash, it->second.hash});
+            }
+        }
+        for (const auto& [name, item] : lb.value()) {
+            if (!la.value().count(name)) {
+                out.push_back({DiffKind::Added, name, 0, item.size, {}, item.hash});
+            }
+        }
+        return out;
+    }
     auto epkOf = [](fs::path p) {
         p.replace_extension(".epk");
         return p;

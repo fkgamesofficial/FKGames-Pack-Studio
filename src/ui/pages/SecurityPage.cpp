@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/SecurityPage.h"
 
 #include "ui/widgets/StatusBanner.h"
@@ -35,3 +37,17 @@ SecurityPage::SecurityPage(QWidget* parent) : QWidget(parent) {
 }
 
 } // namespace fkgames::ui
+
+
+void SecurityPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Şifreleme", "Encryption"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Şifreleme uygulanmadı. AES kullanılamaz.",
+                         "Encryption is not implemented. AES is not available."));
+    const auto buttons = findChildren<QPushButton*>();
+    if (!buttons.isEmpty()) buttons.first()->setText(tr2("Deposu aç", "Unlock vault"));
+    const auto edits = findChildren<QLineEdit*>();
+    if (!edits.isEmpty()) edits.first()->setPlaceholderText(tr2("Ana parola (uygulanmadı)", "Master password (not implemented)"));
+}
+

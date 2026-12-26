@@ -1,3 +1,9 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
+#include "format/probe/UnknownPackProbe.h"
+#include <QFile>
+#include "format/probe/UnknownPackProbe.h"
+#include <QFile>
 #include "ui/pages/AnalysisPage.h"
 
 #include "analysis/AnalysisHistory.h"
@@ -198,6 +204,18 @@ void AnalysisWorker::run(const QString& eix, const QString& epk, const QString& 
             out += formatFileInfo(r.value());
             for (const auto& w : r.value().warnings)
                 warnings += QString::fromStdString(w) + QLatin1Char('\n');
+            QFile pf(single);
+            if (pf.open(QIODevice::ReadOnly)) {
+                const auto bytes = pf.read(64 * 1024);
+                const auto pr = fkgames::probe::probeUnknown(
+                    reinterpret_cast<const std::uint8_t*>(bytes.constData()),
+                    static_cast<std::size_t>(pf.size()));
+                out += QStringLiteral("\n=== Format tespiti ===\n");
+                out += QStringLiteral("Format: %1\nDurum: %2\n%3\n")
+                           .arg(QString::fromStdString(pr.format),
+                                QString::fromStdString(pr.status),
+                                QString::fromStdString(pr.reason));
+            }
             hexPath = single;
         }
         if (!eix.isEmpty() && !epk.isEmpty()) {
@@ -239,7 +257,7 @@ void AnalysisWorker::run(const QString& eix, const QString& epk, const QString& 
         }
 
         if (cancel_.isCancelled()) {
-            emit finishedError(QStringLiteral("Analiz iptal edildi."));
+            emit finishedError(msg("Analiz iptal edildi."));
             return;
         }
 
@@ -253,17 +271,17 @@ void AnalysisWorker::run(const QString& eix, const QString& epk, const QString& 
 
         emit finishedOk(out, warnings, hexPath);
     } catch (const std::exception& ex) {
-        emit finishedError(QStringLiteral("Hata: %1").arg(ex.what()));
+        emit finishedError(msg("Hata: %1").arg(ex.what()));
     }
 }
 
 AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("Paket Analizi"), this);
+    auto* title = new QLabel(msg("Paket Analizi"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
-        QStringLiteral("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin."),
+        msg("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin."),
         this);
     sub->setObjectName(QStringLiteral("PageSubtitle"));
     sub->setWordWrap(true);
@@ -274,23 +292,23 @@ AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent) {
         auto* row = new QHBoxLayout();
         edit = new QLineEdit(this);
         edit->setPlaceholderText(ph);
-        auto* btn = new QPushButton(QStringLiteral("Seç..."), this);
+        auto* btn = new QPushButton(msg("Seç..."), this);
         btn->setObjectName(QStringLiteral("SecondaryButton"));
         connect(btn, &QPushButton::clicked, this, slot);
         row->addWidget(edit, 1);
         row->addWidget(btn);
         root->addLayout(row);
     };
-    addPick(QStringLiteral("EIX dosyası"), eixEdit_, &AnalysisPage::pickEix);
+    addPick(msg("EIX dosyası"), eixEdit_, &AnalysisPage::pickEix);
     epkEdit_ = new QLineEdit(this);
     epkEdit_->setReadOnly(true);
-    epkEdit_->setPlaceholderText(QStringLiteral("Eş EPK otomatik bulunur"));
+    epkEdit_->setPlaceholderText(msg("Eş EPK otomatik bulunur"));
     root->addWidget(epkEdit_);
-    addPick(QStringLiteral("Tek dosya (isteğe bağlı)"), singleEdit_, &AnalysisPage::pickSingle);
+    addPick(msg("Tek dosya (isteğe bağlı)"), singleEdit_, &AnalysisPage::pickSingle);
 
     auto* actions = new QHBoxLayout();
-    runBtn_ = new QPushButton(QStringLiteral("Analiz et"), this);
-    cancelBtn_ = new QPushButton(QStringLiteral("İptal"), this);
+    runBtn_ = new QPushButton(msg("Analiz et"), this);
+    cancelBtn_ = new QPushButton(tr2("İptal", "Cancel"), this);
     cancelBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     cancelBtn_->setEnabled(false);
     auto* expT = new QPushButton(QStringLiteral("TXT rapor"), this);
@@ -313,7 +331,7 @@ AnalysisPage::AnalysisPage(QWidget* parent) : QWidget(parent) {
     progress_->setValue(0);
     progress_->setVisible(false);
     root->addWidget(progress_);
-    statusLabel_ = new QLabel(QStringLiteral("Hazır."), this);
+    statusLabel_ = new QLabel(msg("Hazır."), this);
     root->addWidget(statusLabel_);
 
     infoView_ = new QPlainTextEdit(this);
@@ -403,23 +421,23 @@ AnalysisPage::~AnalysisPage() {
 
 void AnalysisPage::pickEix() {
     const auto p = QFileDialog::getOpenFileName(
-        this, QStringLiteral("EIX seç"), QString(), QStringLiteral("EIX (*.eix)"));
+        this, msg("EIX seç"), QString(), QStringLiteral("EIX (*.eix)"));
     if (p.isEmpty()) return;
     eixEdit_->setText(p);
     const QFileInfo info(p);
     const auto epk = info.dir().filePath(info.completeBaseName() + QStringLiteral(".epk"));
     epkEdit_->setText(epk);
     if (!QFileInfo::exists(epk)) {
-        QMessageBox::warning(this, QStringLiteral("Analiz"),
+        QMessageBox::warning(this, msg("Analiz"),
             QStringLiteral("Aynı klasörde eşleşen EPK bulunamadı:\n%1").arg(epk));
     }
 }
 void AnalysisPage::pickEpk() {
-    const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("EPK seç"));
+    const auto p = QFileDialog::getOpenFileName(this, msg("EPK seç"));
     if (!p.isEmpty()) epkEdit_->setText(p);
 }
 void AnalysisPage::pickSingle() {
-    const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("Dosya seç"));
+    const auto p = QFileDialog::getOpenFileName(this, tr2("Dosya seç", "Select file"));
     if (!p.isEmpty()) singleEdit_->setText(p);
 }
 
@@ -439,8 +457,8 @@ void AnalysisPage::runAnalysis() {
     const QString epk = epkEdit_->text().trimmed();
     const QString single = singleEdit_->text().trimmed();
     if (eix.isEmpty() && epk.isEmpty() && single.isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Analiz"),
-                             QStringLiteral("En az bir dosya seçin."));
+        QMessageBox::warning(this, msg("Analiz"),
+                             msg("En az bir dosya seçin."));
         return;
     }
     // Reset the cancel token on the UI thread before the worker starts.
@@ -451,7 +469,7 @@ void AnalysisPage::runAnalysis() {
     }
     setBusy(true);
     progress_->setValue(0);
-    statusLabel_->setText(QStringLiteral("Analiz başlıyor (arka plan)..."));
+    statusLabel_->setText(msg("Analiz başlıyor (arka plan)..."));
     // Queued invoke into worker thread — no UI touch from worker
     QMetaObject::invokeMethod(worker_, "run", Qt::QueuedConnection,
                               Q_ARG(QString, eix), Q_ARG(QString, epk),
@@ -460,13 +478,13 @@ void AnalysisPage::runAnalysis() {
 
 void AnalysisPage::cancelAnalysis() {
     if (worker_) worker_->requestCancel();
-    statusLabel_->setText(QStringLiteral("İptal isteniyor..."));
+    statusLabel_->setText(msg("İptal isteniyor..."));
 }
 
 void AnalysisPage::onProgress(const QString& stage, int percent) {
     if (closing_) return;
     progress_->setValue(std::max(0, std::min(100, percent)));
-    statusLabel_->setText(QStringLiteral("Analiz: %1 (%2%)").arg(stage).arg(percent));
+    statusLabel_->setText(msg("Analiz: %1 (%2%)").arg(stage).arg(percent));
 }
 
 void AnalysisPage::onFinishedOk(const QString& info, const QString& warnings,
@@ -477,7 +495,7 @@ void AnalysisPage::onFinishedOk(const QString& info, const QString& warnings,
                                                : warnings);
     lastHexPath_ = hexPath;
     setBusy(false);
-    statusLabel_->setText(QStringLiteral("Analiz tamamlandı (salt okunur)."));
+    statusLabel_->setText(msg("Analiz tamamlandı (salt okunur)."));
     refreshHex();
     Logger::info("Pack Analysis UI: tamamlandi (worker)");
 }
@@ -485,8 +503,8 @@ void AnalysisPage::onFinishedOk(const QString& info, const QString& warnings,
 void AnalysisPage::onFinishedError(const QString& message) {
     if (closing_) return;
     setBusy(false);
-    statusLabel_->setText(QStringLiteral("Hata / iptal."));
-    QMessageBox::warning(this, QStringLiteral("Analiz"), message);
+    statusLabel_->setText(msg("Hata / iptal."));
+    QMessageBox::warning(this, msg("Analiz"), message);
 }
 
 void AnalysisPage::goOffset() { refreshHex(); }
@@ -498,7 +516,7 @@ void AnalysisPage::refreshHex() {
         else if (!epkEdit_->text().isEmpty()) lastHexPath_ = epkEdit_->text();
     }
     if (lastHexPath_.isEmpty()) {
-        hexView_->setPlainText(QStringLiteral("(Dosya seçilmedi)"));
+        hexView_->setPlainText(msg("(Dosya seçilmedi)"));
         return;
     }
     bool ok = false;
@@ -609,3 +627,29 @@ void AnalysisPage::exportJson() {
 }
 
 } // namespace fkgames::ui
+
+
+void AnalysisPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Paket Analizi", "Pack Analysis"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin.",
+                         "Inspect pack structure, records and supported format information."));
+    const auto buttons = findChildren<QPushButton*>();
+    for (auto* b : buttons) {
+        const auto tx = b->text();
+        if (tx.contains(msg("Analiz")) || tx == QStringLiteral("Analyze"))
+            b->setText(tr2("Analiz et", "Analyze"));
+        else if (tx.contains(tr2("İptal", "Cancel")) || tx == QStringLiteral("Cancel"))
+            b->setText(tr2("İptal", "Cancel"));
+        else if (tx.contains(QStringLiteral("TXT")))
+            b->setText(tr2("TXT rapor", "TXT report"));
+        else if (tx.contains(QStringLiteral("JSON")))
+            b->setText(tr2("JSON rapor", "JSON report"));
+        else if (tx.contains(QStringLiteral("Seç")) || tx == QStringLiteral("Browse..."))
+            b->setText(tr2("Seç...", "Browse..."));
+        else if (tx.contains(QStringLiteral("Hex")))
+            b->setText(tr2("Hex konumu", "Hex offset"));
+    }
+}
+

@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <fcntl.h>
+#include <unistd.h>
 
 namespace fkgames {
 
@@ -76,12 +78,22 @@ Result<std::vector<Entry>> parse(const std::vector<std::uint8_t>& buf) {
         p += 8;
         std::memcpy(e.sha, buf.data() + p, 32);
         p += 32;
-        if (e.name.find("..") != std::string::npos || e.name.find('/') != std::string::npos ||
-            e.name.find('\\') != std::string::npos) {
+        if (e.name.empty() || e.name.find("..") != std::string::npos ||
+            e.name.find('/') != std::string::npos || e.name.find('\\') != std::string::npos ||
+            e.name.find(':') != std::string::npos || e.name[0] == '/' || e.name[0] == '\\') {
             return Error{ErrorCode::InvalidArgument, "Güvensiz kayıt adı."};
         }
-        if (e.offset + e.size > buf.size()) {
+        if (e.size > buf.size() || e.offset > static_cast<std::uint64_t>(buf.size()) - e.size) {
             return Error{ErrorCode::FormatCorrupt, "Veri ofseti taşmış."};
+        }
+        for (const auto& prev : entries) {
+            const auto a1 = e.offset;
+            const auto a2 = e.offset + e.size;
+            const auto b1 = prev.offset;
+            const auto b2 = prev.offset + prev.size;
+            if (a1 < b2 && b1 < a2 && e.size > 0 && prev.size > 0) {
+                return Error{ErrorCode::FormatCorrupt, "Çakışan veri aralığı."};
+            }
         }
         entries.push_back(std::move(e));
     }
@@ -125,8 +137,21 @@ FormatProbeResult FkGamesFormat::probe(
     return r;
 }
 
+namespace {
+constexpr std::uint64_t kMaxFkGamesBytes = 2ull * 1024ull * 1024ull * 1024ull;
+Result<std::vector<std::uint8_t>> readLimited(const fs::path& path) {
+    std::error_code ec;
+    const auto sz = fs::file_size(path, ec);
+    if (ec) return Error{ErrorCode::IoError, "Boyut alınamadı: " + path.string()};
+    if (sz > kMaxFkGamesBytes) {
+        return Error{ErrorCode::FormatCorrupt, "Dosya 2 GiB sınırını aşıyor."};
+    }
+    return FileIo::readAll(path);
+}
+}
+
 Result<std::vector<PackEntryInfo>> FkGamesFormat::listEntries(const fs::path& path) const {
-    auto buf = FileIo::readAll(path);
+    auto buf = readLimited(path);
     if (!buf) return buf.error();
     auto entries = parse(buf.value());
     if (!entries) return entries.error();
@@ -136,38 +161,147 @@ Result<std::vector<PackEntryInfo>> FkGamesFormat::listEntries(const fs::path& pa
         info.virtualPath = e.name;
         info.rawSize = e.size;
         info.storedSize = e.size;
+        std::string hex;
+        for (int b = 0; b < 32; ++b) {
+            char h[3];
+            std::snprintf(h, sizeof(h), "%02x", e.sha[b]);
+            hex += h;
+        }
+        info.contentHashHex = hex;
         out.push_back(std::move(info));
     }
     return out;
 }
 
-Result<bool> FkGamesFormat::extractAll(const fs::path& path, const fs::path& outputDir) const {
-    auto buf = FileIo::readAll(path);
-    if (!buf) return buf.error();
-    auto entries = parse(buf.value());
-    if (!entries) return entries.error();
+namespace {
+Result<bool> writeEntries(const std::vector<std::uint8_t>& buf,
+                          const std::vector<Entry>& entries,
+                          const fs::path& outputDir,
+                          const std::vector<std::size_t>* only) {
     std::error_code ec;
     fs::create_directories(outputDir, ec);
     if (ec) return Error{ErrorCode::IoError, "Çıktı klasörü yok."};
-    for (const auto& e : entries.value()) {
-        const auto* data = buf.value().data() + e.offset;
+    std::size_t written = 0;
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        if (only != nullptr) {
+            bool want = false;
+            for (auto idx : *only) if (idx == i) want = true;
+            if (!want) continue;
+        }
+        const auto& e = entries[i];
+        if (e.size > buf.size() || e.offset > static_cast<std::uint64_t>(buf.size()) - e.size) {
+            return Error{ErrorCode::FormatCorrupt, "Veri ofseti taşmış."};
+        }
+        const auto* data = buf.data() + e.offset;
         const auto got = Hash::sha256Hex(data, static_cast<std::size_t>(e.size));
         std::string expect;
-        for (int i = 0; i < 32; ++i) {
+        for (int b = 0; b < 32; ++b) {
             char hex[3];
-            std::snprintf(hex, sizeof(hex), "%02x", e.sha[i]);
+            std::snprintf(hex, sizeof(hex), "%02x", e.sha[b]);
             expect += hex;
         }
         if (got != expect) {
             return Error{ErrorCode::CryptoError, "SHA-256 uyuşmuyor: " + e.name};
         }
-        const fs::path dest = outputDir / e.name;
+        if (e.name.empty() || e.name.size() > 240 ||
+            e.name.find("..") != std::string::npos ||
+            e.name.find(':') != std::string::npos ||
+            e.name.find('/') != std::string::npos ||
+            e.name.find('\\') != std::string::npos ||
+            e.name[0] == '/' || e.name[0] == '\\') {
+            return Error{ErrorCode::InvalidArgument, "Güvensiz çıktı yolu: " + e.name};
+        }
+        const fs::path root = outputDir.lexically_normal();
+        const fs::path dest = (root / e.name).lexically_normal();
+        auto destStr = dest.generic_string();
+        auto rootStr = root.generic_string();
+        if (!rootStr.empty() && rootStr.back() != '/') rootStr.push_back('/');
+        if (destStr.rfind(rootStr, 0) != 0) {
+            return Error{ErrorCode::InvalidArgument, "Güvensiz çıktı yolu: " + e.name};
+        }
+        std::error_code sec;
+        // Walk every component from the output root up to the file and reject any symlink.
+        fs::path walk = root;
+        for (const auto& part : dest.lexically_relative(root)) {
+            walk /= part;
+            if (fs::is_symlink(walk, sec)) {
+                return Error{ErrorCode::InvalidArgument, "Sembolik bağlantı reddedildi: " + e.name};
+            }
+        }
+        // Also reject if the output directory itself or any of its parents is a symlink.
+        for (fs::path up = root; !up.empty() && up != up.root_path(); up = up.parent_path()) {
+            if (fs::is_symlink(up, sec)) {
+                return Error{ErrorCode::InvalidArgument, "Sembolik bağlantı reddedildi: " + e.name};
+            }
+        }
+#ifdef _WIN32
         std::ofstream out(dest, std::ios::binary | std::ios::trunc);
         if (!out) return Error{ErrorCode::IoError, "Yazılamadı: " + e.name};
         out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(e.size));
+#else
+        // O_NOFOLLOW closes the TOCTOU window: a symlink created after the check fails the open.
+        int fd = ::open(dest.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0644);
+        if (fd < 0) return Error{ErrorCode::InvalidArgument, "Güvenli yazma reddedildi: " + e.name};
+        const auto* p = reinterpret_cast<const char*>(data);
+        std::size_t left = static_cast<std::size_t>(e.size);
+        while (left > 0) {
+            const auto n = ::write(fd, p, left);
+            if (n < 0) { ::close(fd); return Error{ErrorCode::IoError, "Yazılamadı: " + e.name}; }
+            p += n; left -= static_cast<std::size_t>(n);
+        }
+        ::close(fd);
+#endif
+        ++written;
     }
-    Logger::info(".fkgames çıkarıldı: " + std::to_string(entries.value().size()));
+    if (only != nullptr && written != only->size()) {
+        return Error{ErrorCode::InvalidArgument, "Seçilen kayıt bulunamadı."};
+    }
+    Logger::info(".fkgames çıkarıldı: " + std::to_string(written));
     return true;
+}
+} // namespace
+
+Result<std::vector<std::uint8_t>> FkGamesFormat::readEntry(const fs::path& path,
+                                                             const std::string& name) const {
+    auto buf = readLimited(path);
+    if (!buf) return buf.error();
+    auto entries = parse(buf.value());
+    if (!entries) return entries.error();
+    for (const auto& e : entries.value()) {
+        if (e.name != name) continue;
+        if (e.offset + e.size > buf.value().size()) {
+            return Error{ErrorCode::FormatCorrupt, "Veri ofseti taşmış."};
+        }
+        const auto* data = buf.value().data() + e.offset;
+        const auto got = Hash::sha256Hex(data, static_cast<std::size_t>(e.size));
+        std::string expect;
+        for (int b = 0; b < 32; ++b) {
+            char hex[3];
+            std::snprintf(hex, sizeof(hex), "%02x", e.sha[b]);
+            expect += hex;
+        }
+        if (got != expect) return Error{ErrorCode::CryptoError, "SHA-256 uyuşmuyor: " + e.name};
+        return std::vector<std::uint8_t>(data, data + e.size);
+    }
+    return Error{ErrorCode::InvalidArgument, "Kayıt yok: " + name};
+}
+
+Result<bool> FkGamesFormat::extractAll(const fs::path& path, const fs::path& outputDir) const {
+    auto buf = readLimited(path);
+    if (!buf) return buf.error();
+    auto entries = parse(buf.value());
+    if (!entries) return entries.error();
+    return writeEntries(buf.value(), entries.value(), outputDir, nullptr);
+}
+
+Result<bool> FkGamesFormat::extractIndices(const fs::path& path, const fs::path& outputDir,
+                                           const std::vector<std::size_t>& indices) const {
+    if (indices.empty()) return Error{ErrorCode::InvalidArgument, "Seçim boş."};
+    auto buf = readLimited(path);
+    if (!buf) return buf.error();
+    auto entries = parse(buf.value());
+    if (!entries) return entries.error();
+    return writeEntries(buf.value(), entries.value(), outputDir, &indices);
 }
 
 Result<bool> FkGamesFormat::createFromDirectory(const fs::path& sourceDir,
@@ -177,7 +311,7 @@ Result<bool> FkGamesFormat::createFromDirectory(const fs::path& sourceDir,
 }
 
 Result<bool> FkGamesReader::open(const fs::path& path) {
-    auto buf = FileIo::readAll(path);
+    auto buf = readLimited(path);
     if (!buf) return buf.error();
     auto entries = parse(buf.value());
     if (!entries) return entries.error();

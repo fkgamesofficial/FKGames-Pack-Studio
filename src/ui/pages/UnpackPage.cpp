@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/UnpackPage.h"
 #include "ui/widgets/Confirm.h"
 
@@ -13,6 +15,7 @@
 #include <iomanip>
 #include <QFile>
 #include <QFileDialog>
+#include <QSettings>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -43,9 +46,9 @@ void UnpackWorker::requestCancel() { cancel_.requestCancel(); }
 
 void UnpackWorker::openPair(const QString& eixPath, const QString& epkPath) {
     cancel_.reset();
-    emit progress(QStringLiteral("Paket okunuyor"), 5);
+    emit progress(msg("Paket okunuyor"), 5);
     if (cancel_.isCancelled()) {
-        emit workFailed(QStringLiteral("İşlem iptal edildi."));
+        emit workFailed(msg("İşlem iptal edildi."));
         return;
     }
     fkgames::EixEpkReader reader;
@@ -56,10 +59,10 @@ void UnpackWorker::openPair(const QString& eixPath, const QString& epkPath) {
         return;
     }
     if (cancel_.isCancelled()) {
-        emit workFailed(QStringLiteral("İşlem iptal edildi."));
+        emit workFailed(msg("İşlem iptal edildi."));
         return;
     }
-    emit progress(QStringLiteral("Kayıtlar listeleniyor"), 40);
+    emit progress(msg("Kayıtlar listeleniyor"), 40);
     auto list = reader.listEntries(&cancel_);
     if (!list) {
         emit workFailed(QString::fromStdString(list.error().message));
@@ -69,7 +72,7 @@ void UnpackWorker::openPair(const QString& eixPath, const QString& epkPath) {
     rows.reserve(static_cast<int>(reader.index().records.size()));
     for (const auto& rec : reader.index().records) {
         if (cancel_.isCancelled()) {
-            emit workFailed(QStringLiteral("İşlem iptal edildi."));
+            emit workFailed(msg("İşlem iptal edildi."));
             return;
         }
         rows << QStringLiteral("%1\t%2\t%3\t%4")
@@ -92,16 +95,16 @@ void UnpackWorker::openPair(const QString& eixPath, const QString& epkPath) {
                     .arg(rec.type);
     }
     const QString summary =
-        QStringLiteral("%1 kayıt listelendi. Type 2. Kaynaklar salt okunur.")
+        msg("%1 kayıt listelendi. Type 2. Kaynaklar salt okunur.")
             .arg(rows.size());
-    emit progress(QStringLiteral("Tamam"), 100);
+    emit progress(tr2("Tamam", "OK"), 100);
     emit openCompleted(summary, rows);
 }
 
 
 void UnpackWorker::openFk(const QString& path) {
     cancel_.reset();
-    emit progress(QStringLiteral("FKGames okunuyor"), 10);
+    emit progress(msg("FKGames okunuyor"), 10);
     fkgames::FkGamesFormat fmt;
     auto list = fmt.listEntries(std::filesystem::path(path.toStdWString()));
     if (!list) {
@@ -117,7 +120,7 @@ void UnpackWorker::openFk(const QString& path) {
                     .arg(e.rawSize);
         ++i;
     }
-    emit openCompleted(QStringLiteral("%1 kayıt").arg(rows.size()), rows);
+    emit openCompleted(msg("%1 kayıt").arg(rows.size()), rows);
 }
 
 void UnpackWorker::extractFk(const QString& path, const QString& outputDir) {
@@ -129,13 +132,38 @@ void UnpackWorker::extractFk(const QString& path, const QString& outputDir) {
         emit workFailed(QString::fromStdString(ok.error().message));
         return;
     }
-    emit extractCompleted(QStringLiteral(".fkgames çıkarıldı: %1").arg(outputDir));
+    emit extractCompleted(msg(".fkgames çıkarıldı: %1").arg(outputDir));
+}
+
+
+void UnpackWorker::extractFkIds(const QString& path, const QStringList& ids, const QString& outputDir) {
+    cancel_.reset();
+    std::vector<std::size_t> indices;
+    indices.reserve(static_cast<std::size_t>(ids.size()));
+    for (const auto& id : ids) {
+        bool ok = false;
+        const auto n = id.toULongLong(&ok);
+        if (!ok) {
+            emit workFailed(msg("Geçersiz kayıt seçimi."));
+            return;
+        }
+        indices.push_back(static_cast<std::size_t>(n));
+    }
+    fkgames::FkGamesFormat fmt;
+    auto ok = fmt.extractIndices(std::filesystem::path(path.toStdWString()),
+                                 std::filesystem::path(outputDir.toStdWString()),
+                                 indices);
+    if (!ok) {
+        emit workFailed(QString::fromStdString(ok.error().message));
+        return;
+    }
+    emit extractCompleted(msg("%1 .fkgames dosyası çıkarıldı: %2").arg(ids.size()).arg(outputDir));
 }
 
 void UnpackWorker::extractOne(const QString& eixPath, const QString& epkPath,
                               quint32 id, const QString& outputDir) {
     cancel_.reset();
-    emit progress(QStringLiteral("Kayıt çıkarılıyor"), 10);
+    emit progress(msg("Kayıt çıkarılıyor"), 10);
     fkgames::EixEpkReader reader;
     auto openResult = reader.open(std::filesystem::path(eixPath.toStdWString()),
                               std::filesystem::path(epkPath.toStdWString()));
@@ -144,7 +172,7 @@ void UnpackWorker::extractOne(const QString& eixPath, const QString& epkPath,
         return;
     }
     if (cancel_.isCancelled()) {
-        emit workFailed(QStringLiteral("İşlem iptal edildi."));
+        emit workFailed(msg("İşlem iptal edildi."));
         return;
     }
     auto data = reader.extractEntry(id, &cancel_);
@@ -171,13 +199,13 @@ void UnpackWorker::extractOne(const QString& eixPath, const QString& epkPath,
     }
     if (name.contains(QStringLiteral("..")) || name.startsWith(QLatin1Char('/')) ||
         name.startsWith(QLatin1Char('\\'))) {
-        emit workFailed(QStringLiteral("Güvensiz dosya adı: %1").arg(name));
+        emit workFailed(msg("Güvensiz dosya adı: %1").arg(name));
         return;
     }
     QDir().mkpath(outputDir);
     QFile out(QDir(outputDir).filePath(name));
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        emit workFailed(QStringLiteral("Yazılamadı: %1").arg(out.fileName()));
+        emit workFailed(msg("Yazılamadı: %1").arg(out.fileName()));
         return;
     }
     if (!data.value().empty()) {
@@ -185,8 +213,8 @@ void UnpackWorker::extractOne(const QString& eixPath, const QString& epkPath,
                   static_cast<qint64>(data.value().size()));
     }
     out.close();
-    emit progress(QStringLiteral("Tamam"), 100);
-    emit extractCompleted(QStringLiteral("%1 çıkarıldı (%2 bayt).")
+    emit progress(tr2("Tamam", "OK"), 100);
+    emit extractCompleted(msg("%1 çıkarıldı (%2 bayt).")
                        .arg(name)
                        .arg(data.value().size()));
 }
@@ -205,7 +233,7 @@ void UnpackWorker::extractIds(const QString& eixPath, const QString& epkPath,
     int done = 0;
     for (const auto& idText : ids) {
         if (cancel_.isCancelled()) {
-            emit workFailed(QStringLiteral("İşlem iptal edildi."));
+            emit workFailed(msg("İşlem iptal edildi."));
             return;
         }
         const quint32 id = idText.toUInt();
@@ -224,27 +252,27 @@ void UnpackWorker::extractIds(const QString& eixPath, const QString& epkPath,
         }
         if (name.contains(QStringLiteral("..")) || name.startsWith(QLatin1Char('/')) ||
             name.startsWith(QLatin1Char('\\'))) {
-            emit workFailed(QStringLiteral("Güvensiz dosya adı: %1").arg(name));
+            emit workFailed(msg("Güvensiz dosya adı: %1").arg(name));
             return;
         }
         QFile out(QDir(outputDir).filePath(name));
         if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            emit workFailed(QStringLiteral("Yazılamadı: %1").arg(out.fileName()));
+            emit workFailed(msg("Yazılamadı: %1").arg(out.fileName()));
             return;
         }
         out.write(reinterpret_cast<const char*>(data.value().data()),
                   static_cast<qint64>(data.value().size()));
         ++done;
-        emit progress(QStringLiteral("Seçilenler çıkarılıyor"),
+        emit progress(msg("Seçilenler çıkarılıyor"),
                       ids.isEmpty() ? 100 : (done * 100) / ids.size());
     }
-    emit extractCompleted(QStringLiteral("%1 seçili dosya çıkarıldı: %2").arg(done).arg(outputDir));
+    emit extractCompleted(msg("%1 seçili dosya çıkarıldı: %2").arg(done).arg(outputDir));
 }
 
 void UnpackWorker::extractAll(const QString& eixPath, const QString& epkPath,
                               const QString& outputDir) {
     cancel_.reset();
-    emit progress(QStringLiteral("Tümü çıkarılıyor"), 1);
+    emit progress(msg("Tümü çıkarılıyor"), 1);
     try {
         fkgames::EixEpkReader reader;
         auto openResult = reader.open(std::filesystem::path(eixPath.toStdWString()),
@@ -263,10 +291,10 @@ void UnpackWorker::extractAll(const QString& eixPath, const QString& epkPath,
             emit workFailed(QString::fromStdString(all.error().message));
             return;
         }
-        emit progress(QStringLiteral("Tamam"), 100);
-        emit extractCompleted(QStringLiteral("Tüm kayıtlar çıkarıldı: %1").arg(outputDir));
+        emit progress(tr2("Tamam", "OK"), 100);
+        emit extractCompleted(msg("Tüm kayıtlar çıkarıldı: %1").arg(outputDir));
     } catch (const std::exception& ex) {
-        emit workFailed(QStringLiteral("Toplu çıkarma beklenmeyen hata: %1")
+        emit workFailed(msg("Toplu çıkarma beklenmeyen hata: %1")
                             .arg(QString::fromUtf8(ex.what())));
     }
 }
@@ -275,7 +303,7 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
 
-    auto* title = new QLabel(QStringLiteral("Paket Aç"), this);
+    auto* title = new QLabel(tr2("Paket Aç", "Open pack"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
         QStringLiteral("EIX/EPK paketlerini açın, içeriklerini görüntüleyin ve seçtiğiniz dosyaları veya tüm paketi dışarı çıkarın."), this);
@@ -306,12 +334,12 @@ UnpackPage::UnpackPage(QWidget* parent) : QWidget(parent) {
     extractAllBtn_ = new QPushButton(QStringLiteral("Tümünü çıkar"), this);
     extractAllBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     extractAllBtn_->setEnabled(false);
-    selectAllBtn_ = new QPushButton(QStringLiteral("Tümünü seç"), this);
+    selectAllBtn_ = new QPushButton(tr2("Tümünü seç", "Select all"), this);
     selectAllBtn_->setObjectName(QStringLiteral("SecondaryButton"));
-    clearBtn_ = new QPushButton(QStringLiteral("Seçimi temizle"), this);
+    clearBtn_ = new QPushButton(tr2("Seçimi temizle", "Clear selection"), this);
     clearBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     countLabel_ = new QLabel(QStringLiteral("Seçili: 0"), this);
-    cancelBtn_ = new QPushButton(QStringLiteral("İptal"), this);
+    cancelBtn_ = new QPushButton(tr2("İptal", "Cancel"), this);
     cancelBtn_->setObjectName(QStringLiteral("SecondaryButton"));
     cancelBtn_->setEnabled(false);
     buttons->addWidget(openBtn_);
@@ -406,7 +434,7 @@ void UnpackPage::pickAndOpen() {
         QStringLiteral("Desteklenen (*.eix *.fkgames);;EIX (*.eix);;FKGames (*.fkgames)"));
     if (selected.isEmpty()) return;
     if (selected.endsWith(".fkgames", Qt::CaseInsensitive)) {
-        if (!confirmAction(this, QStringLiteral("Paket Aç"),
+        if (!confirmAction(this, tr2("Paket Aç", "Open pack"),
                            QStringLiteral("Açılacak .fkgames:\n%1").arg(selected))) return;
         eixPath_ = selected;
         epkPath_.clear();
@@ -424,10 +452,10 @@ void UnpackPage::pickAndOpen() {
             "Aynı klasörde eşleşen EPK bulunamadı:\n%1\n"
             "root.eix için aynı dizinde root.epk olmalıdır.").arg(epk);
         status_->setText(msg);
-        QMessageBox::warning(this, QStringLiteral("Paket Aç"), msg);
+        QMessageBox::warning(this, tr2("Paket Aç", "Open pack"), msg);
         return;
     }
-    if (!confirmAction(this, QStringLiteral("Paket Aç"),
+    if (!confirmAction(this, tr2("Paket Aç", "Open pack"),
                        QStringLiteral("Açılacak paket:\n%1\nEş EPK:\n%2").arg(eix, epk))) {
         return;
     }
@@ -455,8 +483,10 @@ void UnpackPage::extractSelected() {
         status_->setText(QStringLiteral("Önce bir kayıt seçin."));
         return;
     }
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    const QString start = prefs.value(QStringLiteral("extractDir")).toString();
     const QString dir = QFileDialog::getExistingDirectory(
-        this, QStringLiteral("Çıkarma klasörü"));
+        this, tr2("Çıkarma klasörü", "Extract folder"), start);
     if (dir.isEmpty()) return;
     if (!confirmAction(this, QStringLiteral("Çıkar"),
                        QStringLiteral("%1 dosya çıkarılacak.\nHedef: %2").arg(ids.size()).arg(dir))) {
@@ -464,6 +494,12 @@ void UnpackPage::extractSelected() {
     }
     setBusy(true);
     status_->setText(QStringLiteral("Seçilen kayıtlar çıkarılıyor..."));
+    if (eixPath_.endsWith(".fkgames", Qt::CaseInsensitive)) {
+        QMetaObject::invokeMethod(worker_, "extractFkIds", Qt::QueuedConnection,
+                                  Q_ARG(QString, eixPath_), Q_ARG(QStringList, ids),
+                                  Q_ARG(QString, dir));
+        return;
+    }
     QMetaObject::invokeMethod(worker_, "extractIds", Qt::QueuedConnection,
                               Q_ARG(QString, eixPath_), Q_ARG(QString, epkPath_),
                               Q_ARG(QStringList, ids), Q_ARG(QString, dir));
@@ -480,8 +516,10 @@ void UnpackPage::clearSelection() {
 }
 
 void UnpackPage::extractEverything() {
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    const QString start = prefs.value(QStringLiteral("extractDir")).toString();
     const QString dir = QFileDialog::getExistingDirectory(
-        this, QStringLiteral("Çıkarma klasörü"));
+        this, tr2("Çıkarma klasörü", "Extract folder"), start);
     if (dir.isEmpty()) return;
     if (!confirmAction(this, QStringLiteral("Tümünü çıkar"),
                        QStringLiteral("Paketteki tüm dosyalar çıkarılacak.\nHedef: %1").arg(dir))) {
@@ -501,7 +539,7 @@ void UnpackPage::extractEverything() {
 
 void UnpackPage::cancelWork() {
     if (worker_) worker_->requestCancel();
-    status_->setText(QStringLiteral("İptal isteniyor..."));
+    status_->setText(msg("İptal isteniyor..."));
 }
 
 void UnpackPage::onProgress(const QString& stage, int percent) {
@@ -534,14 +572,28 @@ void UnpackPage::onExtracted(const QString& summary) {
     if (closing_) return;
     setBusy(false);
     status_->setText(summary);
-    QMessageBox::information(this, QStringLiteral("Paket Aç"), summary);
+    QMessageBox::information(this, tr2("Paket Aç", "Open pack"), summary);
 }
 
 void UnpackPage::onFailed(const QString& message) {
     if (closing_) return;
     setBusy(false);
     status_->setText(message);
-    QMessageBox::warning(this, QStringLiteral("Paket Aç"), message);
+    QMessageBox::warning(this, tr2("Paket Aç", "Open pack"), message);
 }
 
 } // namespace fkgames::ui
+
+
+void UnpackPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Paket Aç", "Unpack"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("EIX/EPK veya .fkgames paketlerini açın, içeriklerini görüntüleyin ve seçtiğiniz dosyaları veya tüm paketi dışarı çıkarın.",
+                         "Open EIX/EPK or .fkgames, list files and extract selected or all."));
+    if (selectAllBtn_) selectAllBtn_->setText(tr2("Tümünü seç", "Select all"));
+    if (clearBtn_) clearBtn_->setText(tr2("Seçimi temizle", "Clear selection"));
+    if (extractBtn_) extractBtn_->setText(tr2("Seçileni çıkar", "Extract selected"));
+    if (extractAllBtn_) extractAllBtn_->setText(tr2("Tümünü çıkar", "Extract all"));
+}
+

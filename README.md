@@ -1,34 +1,21 @@
 # FKGames Pack Studio
 
-**Sürüm:** 0.2.0 — **Aşama 2: Salt okunur Pack Analysis**
+Windows masaüstü aracı. Qt 6 Widgets, C++20.
 
-Profesyonel Metin2 pack yönetim, şifreleme ve dönüştürme yazılımı (Windows 10/11 x64).
+## Doğrulanan
+- Type 2 EIX/EPK okuma, yazma, çıkarma, karşılaştırma, toplu işlem.
+- `.fkgames` v1 okuma, yazma, çıkarma, karşılaştırma, toplu işlem.
+- Türkçe / İngilizce dil değişimi ve kalıcılık.
+- Altı tema: FKGames Gaming, Premium Dark, Midnight Purple, Graphite Pro, Professional Light, Futuristic Blue.
+- Mevcut proje logosu korunur.
 
-## Aşama 2'de ne var?
+## Tanınan ama açılamayan
+- `root` (MCOZ+SZP3): bilinen Type 2 anahtarı açmıyor.
+- `root.pak` (PAK): boyut bölünmesi doğrulandı, indeks şifreli.
+- `data00.mdp` (MCOZ, 179 blok): bilinen anahtar açmıyor.
+- `data00.mdx` (MDX1+MCOZ): MDP eşleşmesi doğrulanmadı.
 
-- Pack Analysis modülü (boyut, SHA-256, magic/imza, hex, çift dosya)
-- Pack Analysis UI sayfası (TXT/JSON rapor)
-- `IPackFormat` probe API (Unverified; uydurma parser yok)
-- Multi-Files Profile + analiz geçmişi ayrımı
-- 37 otomatik test (kaynak dosya hash değişmez)
+Bu dört dosya için okuyucu uydurulmadı. Paket Analizi formatı ve engeli yazar.
 
-## Hâlâ yok (bilinçli)
-
-- EIX/EPK extract / listeleme / decrypt
-- `.fkgames` üretimi
-- AES / Argon2 / zstd
-
-## Derleme
-
-```bash
-# Çekirdek + testler (Qt gerekmez)
-cmake -S . -B build -DFKGAMES_BUILD_UI=OFF -DFKGAMES_BUILD_TESTS=ON
-cmake --build build
-./build/fkgames_tests
-
-# Tam UI (Qt 6 gerekir)
-cmake -S . -B build -DFKGAMES_BUILD_UI=ON -DCMAKE_PREFIX_PATH="C:/Qt/6.x/msvc2022_64"
-cmake --build build --config Release
-```
-
-Ayrıntı: `docs/STAGE2.md`
+## Desteklenmeyen
+Type 0, 1, 3, 4, 5, 6. AES-256-GCM, Argon2id, HKDF, Zstd. Metin2 istemci `.fkgames` okuyucusu.

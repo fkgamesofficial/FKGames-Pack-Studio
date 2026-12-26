@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/DashboardPage.h"
 
 #include "engine/PackSession.h"
@@ -31,7 +33,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     root->setContentsMargins(18, 14, 18, 14);
     root->setSpacing(12);
 
-    auto* pageTitle = new QLabel(QStringLiteral("Genel Bakış"), this);
+    auto* pageTitle = new QLabel(msg("Genel Bakış"), this);
     pageTitle->setObjectName(QStringLiteral("PageTitle"));
     auto* pageSub = new QLabel(
         QStringLiteral("Programın genel durumunu görüntüleyin ve sık kullanılan işlemlere hızlıca erişin."),
@@ -41,7 +43,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(pageTitle);
     root->addWidget(pageSub);
 
-    auto* profileHead = new QLabel(QStringLiteral("  Aktif Profil"), this);
+    auto* profileHead = new QLabel(msg("  Aktif Profil"), this);
     profileHead->setObjectName(QStringLiteral("SectionTitle"));
     root->addWidget(profileHead);
 
@@ -61,7 +63,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     barLay->addLayout(nameBox, 1);
 
     auto* dirBox = new QVBoxLayout();
-    auto* dirTitle = new QLabel(QStringLiteral("Paket Klasörü"), this);
+    auto* dirTitle = new QLabel(msg("Paket Klasörü"), this);
     dirTitle->setObjectName(QStringLiteral("PageSubtitle"));
     packDir_ = new QLabel(this);
     dirBox->addWidget(dirTitle);
@@ -69,20 +71,20 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     barLay->addLayout(dirBox, 2);
 
     auto* countBox = new QVBoxLayout();
-    auto* countTitle = new QLabel(QStringLiteral("Kayıtlı Profil"), this);
+    auto* countTitle = new QLabel(msg("Kayıtlı Profil"), this);
     countTitle->setObjectName(QStringLiteral("PageSubtitle"));
     profileCount_ = new QLabel(this);
     countBox->addWidget(countTitle);
     countBox->addWidget(profileCount_);
     barLay->addLayout(countBox, 1);
 
-    auto* settingsBtn = new QPushButton(QStringLiteral("Profil Ayarları"), this);
+    auto* settingsBtn = new QPushButton(msg("Profil Ayarları"), this);
     settingsBtn->setObjectName(QStringLiteral("SecondaryButton"));
     connect(settingsBtn, &QPushButton::clicked, this, [this]() { emit requestNavigate(9); });
     barLay->addWidget(settingsBtn);
     root->addWidget(bar);
 
-    auto* quickHead = new QLabel(QStringLiteral("  Hızlı İşlemler"), this);
+    auto* quickHead = new QLabel(msg("  Hızlı İşlemler"), this);
     quickHead->setObjectName(QStringLiteral("SectionTitle"));
     root->addWidget(quickHead);
 
@@ -139,7 +141,7 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* recent = new QFrame(this);
     recent->setObjectName(QStringLiteral("Panel"));
     auto* recentLay = new QVBoxLayout(recent);
-    auto* recentTitle = new QLabel(QStringLiteral("Son İşlemler"), this);
+    auto* recentTitle = new QLabel(msg("Son İşlemler"), this);
     recentTitle->setObjectName(QStringLiteral("SectionTitle"));
     recentLay->addWidget(recentTitle);
     recentList_ = new QListWidget(this);
@@ -156,21 +158,21 @@ void DashboardPage::refresh() {
         profileName_->setText(QString::fromStdString(prof->displayName));
         packDir_->setText(QString::fromStdString(prof->packDirectory.string()));
         statusDir_->setText(
-            QStringLiteral("Paket Klasörü      %1")
+            msg("Paket Klasörü      %1")
                 .arg(QString::fromStdString(prof->packDirectory.string())));
     } else {
         profileName_->setText(QStringLiteral("(yok)"));
-        packDir_->setText(QStringLiteral("tanımlanmadı"));
-        statusDir_->setText(QStringLiteral("Paket Klasörü      tanımlanmadı"));
+        packDir_->setText(msg("tanımlanmadı"));
+        statusDir_->setText(msg("Paket Klasörü      tanımlanmadı"));
     }
     const auto count = ProfileManager::instance().profiles().size();
     profileCount_->setText(QStringLiteral("%1 profil").arg(count));
-    statusCount_->setText(QStringLiteral("Profil Sayısı      %1").arg(count));
+    statusCount_->setText(msg("Profil Sayısı      %1").arg(count));
 
     recentList_->clear();
     const auto logs = Logger::snapshot();
     if (logs.empty()) {
-        recentList_->addItem(QStringLiteral("Henüz işlem kaydı yok."));
+        recentList_->addItem(msg("Henüz işlem kaydı yok."));
     } else {
         const int start = logs.size() > 6 ? static_cast<int>(logs.size()) - 6 : 0;
         for (int i = static_cast<int>(logs.size()) - 1; i >= start; --i) {
@@ -183,3 +185,13 @@ void DashboardPage::refresh() {
 }
 
 } // namespace fkgames::ui
+
+
+void DashboardPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Genel Bakış", "Overview"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Programın genel durumunu görüntüleyin ve sık kullanılan işlemlere hızlıca erişin.",
+                         "View status and open common actions."));
+}
+

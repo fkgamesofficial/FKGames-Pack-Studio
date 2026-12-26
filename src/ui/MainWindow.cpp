@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/MainWindow.h"
 
 #include "engine/PackSession.h"
@@ -28,6 +30,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScreen>
+#include <QSettings>
 #include <QSize>
 #include <QStatusBar>
 #include <QStackedWidget>
@@ -37,7 +40,7 @@
 namespace fkgames {
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("FKGames Pack Studio v2.2.0"));
+    setWindowTitle(QStringLiteral("FKGames Pack Studio v3.0.0"));
     setWindowIcon(QIcon(QStringLiteral(":/brand/logo-256.png")));
     resize(1440, 900);
     if (auto* screen = QGuiApplication::primaryScreen()) {
@@ -78,29 +81,29 @@ void MainWindow::buildUi() {
     nav_ = new QListWidget(navFrame);
     nav_->setObjectName(QStringLiteral("NavList"));
     nav_->setIconSize(QSize(16, 16));
-    addNavItem(QStringLiteral("Genel Bakış"), QStyle::SP_DirHomeIcon);
-    addNavItem(QStringLiteral("Dosya Yöneticisi"), QStyle::SP_DirIcon);
-    addNavItem(QStringLiteral("Paket Analizi"), QStyle::SP_FileDialogContentsView);
-    addNavItem(QStringLiteral("Paket Aç"), QStyle::SP_DialogOpenButton);
-    addNavItem(QStringLiteral("Paket Oluştur"), QStyle::SP_FileDialogNewFolder);
-    addNavItem(QStringLiteral("Paket Dönüştür"), QStyle::SP_BrowserReload);
-    addNavItem(QStringLiteral("Şifreleme"), QStyle::SP_MessageBoxInformation);
-    addNavItem(QStringLiteral("Karşılaştır"), QStyle::SP_FileDialogDetailedView);
-    addNavItem(QStringLiteral("Toplu İşlemler"), QStyle::SP_FileDialogListView);
-    addNavItem(QStringLiteral("Ayarlar"), QStyle::SP_FileDialogInfoView);
-    addNavItem(QStringLiteral("İşlem Kayıtları"), QStyle::SP_FileIcon);
+    addNavItem(msg("Genel Bakış"), QStyle::SP_DirHomeIcon);
+    addNavItem(msg("Dosya Yöneticisi"), QStyle::SP_DirIcon);
+    addNavItem(msg("Paket Analizi"), QStyle::SP_FileDialogContentsView);
+    addNavItem(msg("Paket Aç"), QStyle::SP_DialogOpenButton);
+    addNavItem(msg("Paket Oluştur"), QStyle::SP_FileDialogNewFolder);
+    addNavItem(msg("Paket Dönüştür"), QStyle::SP_BrowserReload);
+    addNavItem(msg("Şifreleme"), QStyle::SP_MessageBoxInformation);
+    addNavItem(msg("Karşılaştır"), QStyle::SP_FileDialogDetailedView);
+    addNavItem(msg("Toplu İşlemler"), QStyle::SP_FileDialogListView);
+    addNavItem(msg("Ayarlar"), QStyle::SP_FileDialogInfoView);
+    addNavItem(msg("İşlem Kayıtları"), QStyle::SP_FileIcon);
     const QStringList navTips = {
         QStringLiteral("Programın genel durumunu görüntüleyin ve sık kullanılan işlemlere hızlıca erişin."),
         QStringLiteral("Paket içindeki dosyaları görüntüleyin, ekleyin, silin, değiştirin, yeniden adlandırın ve yeni paket olarak kaydedin."),
-        QStringLiteral("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin."),
+        msg("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin."),
         QStringLiteral("EIX/EPK paketlerini açın, içeriklerini görüntüleyin ve seçtiğiniz dosyaları veya tüm paketi dışarı çıkarın."),
-        QStringLiteral("Bir klasördeki dosyalardan yeni Metin2 EIX/EPK paketi oluşturun."),
+        msg("Bir klasördeki dosyalardan yeni Metin2 EIX/EPK paketi oluşturun."),
         QStringLiteral("Desteklenen paket formatlarını FKGames özel paket formatına dönüştürün."),
         QStringLiteral("Paketlerin şifreleme ve koruma işlemlerini gerçekleştirin."),
-        QStringLiteral("İki paketi karşılaştırarak eklenen, silinen ve değiştirilen dosyaları bulun."),
-        QStringLiteral("Birden fazla paket üzerinde aynı işlemleri toplu olarak gerçekleştirin."),
+        msg("İki paketi karşılaştırarak eklenen, silinen ve değiştirilen dosyaları bulun."),
+        msg("Birden fazla paket üzerinde aynı işlemleri toplu olarak gerçekleştirin."),
         QStringLiteral("Program, profil ve işlem tercihlerini yönetin."),
-        QStringLiteral("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin."),
+        msg("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin."),
     };
     for (int i = 0; i < navTips.size() && i < nav_->count(); ++i)
         nav_->item(i)->setToolTip(navTips[i]);
@@ -122,7 +125,7 @@ void MainWindow::buildUi() {
     header->setObjectName(QStringLiteral("PageHeader"));
     auto* headerLay = new QHBoxLayout(header);
     headerLay->setContentsMargins(18, 10, 18, 10);
-    pageTitle_ = new QLabel(QStringLiteral("Genel Bakış"), header);
+    pageTitle_ = new QLabel(msg("Genel Bakış"), header);
     pageTitle_->setObjectName(QStringLiteral("HeaderTitle"));
     auto* ready = new QLabel(QStringLiteral("●  Hazır"), header);
     ready->setObjectName(QStringLiteral("ReadyDot"));
@@ -132,6 +135,16 @@ void MainWindow::buildUi() {
     lang->addItem(QStringLiteral("Türkçe"), QStringLiteral("tr"));
     lang->addItem(QStringLiteral("English"), QStringLiteral("en"));
     lang->setObjectName(QStringLiteral("HeaderButton"));
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    const QString savedLang = prefs.value(QStringLiteral("language"), QStringLiteral("tr")).toString();
+    const int langIndex = lang->findData(savedLang);
+    if (langIndex >= 0) lang->setCurrentIndex(langIndex);
+    connect(lang, &QComboBox::currentIndexChanged, this, [this, lang](int) {
+        QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+        s.setValue(QStringLiteral("language"), lang->currentData().toString());
+        applyLanguage(lang->currentData().toString());
+    });
+    applyLanguage(savedLang);
     headerLay->addWidget(pageTitle_);
     headerLay->addStretch();
     headerLay->addWidget(ready);
@@ -139,11 +152,14 @@ void MainWindow::buildUi() {
     headerLay->addWidget(helpBtn);
     contentLay->addWidget(header);
     connect(helpBtn, &QPushButton::clicked, this, [this]() {
-        QMessageBox::information(
+        const auto answer = QMessageBox::information(
             this, QStringLiteral("FKGames Pack Studio"),
-            QStringLiteral("FKGames Pack Studio v2.2.0\n"
-                           "Type 2 EIX/EPK hazır.\n"
-                           ".fkgames v1 dönüştürme hazır. AES ve istemci okuma yok."));
+            tr2("FKGames Pack Studio v3.0.0\nType 2 EIX/EPK hazır.\n.fkgames v1 hazır. AES ve istemci okuma yok.\n\nDiscord: FKGamesOfficial",
+                "FKGames Pack Studio v3.0.0\nType 2 EIX/EPK ready.\n.fkgames v1 ready. AES and client reader are not available.\n\nDiscord: FKGamesOfficial"),
+            QMessageBox::Ok | QMessageBox::Open);
+        if (answer == QMessageBox::Open) {
+            QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
+        }
     });
 
     tabBar_ = new QWidget(content);
@@ -171,6 +187,7 @@ void MainWindow::buildUi() {
     settings_ = new ui::SettingsPage(stack_);
     stack_->addWidget(settings_);
     logPage_ = new ui::LogPage(stack_);
+    applyLanguage(prefs.value(QStringLiteral("language"), QStringLiteral("tr")).toString());
     stack_->addWidget(logPage_);
     contentLay->addWidget(stack_, 1);
     layout->addWidget(content, 1);
@@ -189,31 +206,107 @@ void MainWindow::buildUi() {
     });
 }
 
+
+void MainWindow::applyLanguage(const QString& code) {
+    const bool en = code == QStringLiteral("en");
+    if (auto* ready = findChild<QLabel*>(QStringLiteral("ReadyDot")))
+        ready->setText(en ? QStringLiteral("●  Ready") : QStringLiteral("●  Hazır"));
+    if (auto* helpBtn = findChild<QPushButton*>(QStringLiteral("HeaderButton"))) {
+        // first HeaderButton is help
+    }
+    const auto helps = findChildren<QPushButton*>(QStringLiteral("HeaderButton"));
+    if (!helps.isEmpty()) helps.first()->setText(en ? QStringLiteral("Help") : QStringLiteral("Yardım"));
+    const QStringList nav = en
+        ? QStringList{QStringLiteral("Overview"), QStringLiteral("File Manager"),
+                      QStringLiteral("Pack Analysis"), QStringLiteral("Unpack"),
+                      QStringLiteral("Create Pack"), QStringLiteral("Convert"),
+                      QStringLiteral("Encryption"), QStringLiteral("Compare"),
+                      QStringLiteral("Batch"), QStringLiteral("Settings"),
+                      QStringLiteral("Logs")}
+        : QStringList{msg("Genel Bakış"), msg("Dosya Yöneticisi"),
+                      msg("Paket Analizi"), msg("Paket Aç"),
+                      msg("Paket Oluştur"), msg("Paket Dönüştür"),
+                      msg("Şifreleme"), msg("Karşılaştır"),
+                      msg("Toplu İşlemler"), msg("Ayarlar"),
+                      msg("İşlem Kayıtları")};
+    for (int i = 0; i < nav.size() && i < nav_->count(); ++i)
+        nav_->item(i)->setText(nav[i]);
+    const QStringList subs = en
+        ? QStringList{
+            QStringLiteral("View status and open common actions."),
+            QStringLiteral("View, add, remove, replace and rename files, then save a new pack."),
+            QStringLiteral("Inspect pack structure, records and supported format information."),
+            QStringLiteral("Open EIX/EPK or .fkgames, list files and extract selected or all."),
+            QStringLiteral("Create a Type 2 EIX/EPK pair or a single .fkgames from a folder."),
+            QStringLiteral("Convert a supported pack to the FKGames format."),
+            QStringLiteral("Encryption is not implemented. AES is not available."),
+            QStringLiteral("Compare two packs of the same format and list added, removed and changed files."),
+            QStringLiteral("Extract every EIX/EPK and .fkgames pack in a folder."),
+            QStringLiteral("Manage profiles and folder preferences."),
+            QStringLiteral("View operation, warning and error logs.")}
+        : QStringList{
+            QStringLiteral("Programın genel durumunu görüntüleyin ve sık kullanılan işlemlere hızlıca erişin."),
+            QStringLiteral("Paket içindeki dosyaları görüntüleyin, ekleyin, silin, değiştirin, yeniden adlandırın ve yeni paket olarak kaydedin."),
+            msg("Paket yapısını, teknik özelliklerini, dosya kayıtlarını ve desteklenen format bilgilerini inceleyin."),
+            QStringLiteral("EIX/EPK veya .fkgames paketlerini açın, içeriklerini görüntüleyin ve seçtiğiniz dosyaları veya tüm paketi dışarı çıkarın."),
+            QStringLiteral("Bir klasörden Type 2 EIX/EPK çifti veya tek .fkgames paketi oluşturun."),
+            QStringLiteral("Desteklenen paket formatlarını FKGames özel paket formatına dönüştürün."),
+            QStringLiteral("Şifreleme uygulanmadı. AES kullanılamaz."),
+            QStringLiteral("Aynı formattaki iki paketi karşılaştırın. Eklenen, silinen ve değişen dosyaları görün."),
+            QStringLiteral("Klasördeki EIX/EPK ve .fkgames paketlerinin tamamını çıkarın."),
+            QStringLiteral("Program, profil ve işlem tercihlerini yönetin."),
+            msg("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin.")};
+    if (stack_) {
+        for (int i = 0; i < stack_->count(); ++i) {
+            if (auto* page = stack_->widget(i)) {
+                QMetaObject::invokeMethod(page, "retranslate", Qt::DirectConnection);
+            }
+        }
+        for (int i = 0; i < stack_->count() && i < subs.size(); ++i) {
+            auto* page = stack_->widget(i);
+            if (!page) continue;
+            if (auto* title = page->findChild<QLabel*>(QStringLiteral("PageTitle")))
+                title->setText(nav[i]);
+            if (auto* sub = page->findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+                sub->setText(subs[i]);
+        }
+    }
+    if (pageTitle_) {
+        const int row = nav_->currentRow();
+        if (row >= 0 && row < nav.size()) pageTitle_->setText(nav[row]);
+    }
+    menuBar()->clear();
+    buildMenu();
+    statusBar()->showMessage(en ? QStringLiteral("Ready") : QStringLiteral("Hazır"));
+}
+
 void MainWindow::buildMenu() {
-    auto* fileMenu = menuBar()->addMenu(QStringLiteral("Dosya"));
-    fileMenu->addAction(QStringLiteral("Ayarlar"), this, [this]() { nav_->setCurrentRow(9); });
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    const bool en = prefs.value(QStringLiteral("language")).toString() == QStringLiteral("en");
+    auto* fileMenu = menuBar()->addMenu(en ? QStringLiteral("File") : QStringLiteral("Dosya"));
+    fileMenu->addAction(en ? QStringLiteral("Settings") : msg("Ayarlar"), this, [this]() { nav_->setCurrentRow(9); });
     fileMenu->addSeparator();
-    fileMenu->addAction(QStringLiteral("Çıkış"), this, &QWidget::close);
+    fileMenu->addAction(en ? QStringLiteral("Exit") : QStringLiteral("Çıkış"), this, &QWidget::close);
 
-    auto* ops = menuBar()->addMenu(QStringLiteral("İşlemler"));
-    ops->addAction(QStringLiteral("Paket Analizi"), this, [this]() { nav_->setCurrentRow(2); });
-    ops->addAction(QStringLiteral("Paket Aç"), this, [this]() { nav_->setCurrentRow(3); });
-    ops->addAction(QStringLiteral("Paket Oluştur"), this, [this]() { nav_->setCurrentRow(4); });
-    ops->addAction(QStringLiteral("Paket Dönüştür"), this, [this]() { nav_->setCurrentRow(5); });
+    auto* ops = menuBar()->addMenu(en ? QStringLiteral("Actions") : QStringLiteral("İşlemler"));
+    ops->addAction(en ? QStringLiteral("Pack Analysis") : msg("Paket Analizi"), this, [this]() { nav_->setCurrentRow(2); });
+    ops->addAction(en ? QStringLiteral("Unpack") : msg("Paket Aç"), this, [this]() { nav_->setCurrentRow(3); });
+    ops->addAction(en ? QStringLiteral("Create Pack") : msg("Paket Oluştur"), this, [this]() { nav_->setCurrentRow(4); });
+    ops->addAction(en ? QStringLiteral("Convert") : msg("Paket Dönüştür"), this, [this]() { nav_->setCurrentRow(5); });
 
-    auto* tools = menuBar()->addMenu(QStringLiteral("Araçlar"));
-    tools->addAction(QStringLiteral("Karşılaştır"), this, [this]() { nav_->setCurrentRow(7); });
-    tools->addAction(QStringLiteral("Şifreleme"), this, [this]() { nav_->setCurrentRow(6); });
-    tools->addAction(QStringLiteral("Toplu İşlemler"), this, [this]() { nav_->setCurrentRow(8); });
+    auto* tools = menuBar()->addMenu(en ? QStringLiteral("Tools") : QStringLiteral("Araçlar"));
+    tools->addAction(en ? QStringLiteral("Compare") : msg("Karşılaştır"), this, [this]() { nav_->setCurrentRow(7); });
+    tools->addAction(en ? QStringLiteral("Encryption") : msg("Şifreleme"), this, [this]() { nav_->setCurrentRow(6); });
+    tools->addAction(en ? QStringLiteral("Batch") : msg("Toplu İşlemler"), this, [this]() { nav_->setCurrentRow(8); });
 
-    auto* help = menuBar()->addMenu(QStringLiteral("Yardım"));
+    auto* help = menuBar()->addMenu(en ? QStringLiteral("Help") : QStringLiteral("Yardım"));
     help->addAction(QStringLiteral("Discord: FKGamesOfficial"), this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
     });
     help->addAction(QStringLiteral("Hakkında"), this, [this]() {
         QMessageBox::information(
             this, QStringLiteral("FKGames Pack Studio"),
-            QStringLiteral("FKGames Pack Studio v2.2.0\nSalt okunur analiz hazır.\n"
+            QStringLiteral("FKGames Pack Studio v3.0.0\nSalt okunur analiz hazır.\n"
                            "Type 2 EIX/EPK ve .fkgames v1 hazır. AES ve istemci okuma yok."));
     });
 }
@@ -262,7 +355,7 @@ void MainWindow::onCloseSession(const QString& id) {
         if (answer == QMessageBox::Cancel) return;
         if (answer == QMessageBox::Save) {
             QMessageBox::information(
-                this, QStringLiteral("Kaydet"),
+                this, msg("Kaydet"),
                 QStringLiteral("Kaydetme motoru henüz yok. Kapatma yapılmadı."));
             return;
         }
@@ -289,7 +382,7 @@ void MainWindow::onCloseAllPacks() {
         if (answer == QMessageBox::Cancel) return;
         if (answer == QMessageBox::Save) {
             QMessageBox::information(
-                this, QStringLiteral("Kaydet"),
+                this, msg("Kaydet"),
                 QStringLiteral("Kaydetme motoru henüz yok. Kapatma yapılmadı."));
             return;
         }

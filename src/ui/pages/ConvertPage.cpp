@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/ConvertPage.h"
 #include "ui/widgets/Confirm.h"
 
@@ -36,7 +38,7 @@ namespace fkgames::ui {
 ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("Paket Dönüştür"), this);
+    auto* title = new QLabel(msg("Paket Dönüştür"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
         QStringLiteral("Desteklenen paket formatlarını FKGames özel paket formatına dönüştürün."),
@@ -51,9 +53,9 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
     eix_->setPlaceholderText(QStringLiteral("Kaynak .eix"));
     out_ = new QLineEdit(this);
     out_->setPlaceholderText(QStringLiteral("Çıktı .fkgames"));
-    auto* pickEix = new QPushButton(QStringLiteral("EIX seç"), this);
-    auto* pickOut = new QPushButton(QStringLiteral("Kaydet"), this);
-    auto* go = new QPushButton(QStringLiteral("Dönüştür"), this);
+    auto* pickEix = new QPushButton(msg("EIX seç"), this);
+    auto* pickOut = new QPushButton(tr2("Kaydet", "Save"), this);
+    auto* go = new QPushButton(tr2("Dönüştür", "Convert"), this);
     go->setObjectName(QStringLiteral("PrimaryButton"));
 
     auto* r1 = new QHBoxLayout();
@@ -84,17 +86,17 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
     });
     connect(go, &QPushButton::clicked, this, [this, go]() {
         if (eix_->text().isEmpty() || out_->text().isEmpty()) {
-            QMessageBox::warning(this, QStringLiteral("Dönüştür"),
+            QMessageBox::warning(this, tr2("Dönüştür", "Convert"),
                                  QStringLiteral("Kaynak ve çıktı seçin."));
             return;
         }
         const QString eix = eix_->text();
         const QString out = out_->text();
         if (QFileInfo::exists(out)) {
-            if (!confirmAction(this, QStringLiteral("Üzerine yaz"),
+            if (!confirmAction(this, msg("Üzerine yaz"),
                                QStringLiteral("Hedef dosya var:\n%1").arg(out))) return;
         }
-        if (!confirmAction(this, QStringLiteral("Dönüştür"),
+        if (!confirmAction(this, tr2("Dönüştür", "Convert"),
                            QStringLiteral("Kaynak: %1\nÇıktı: %2").arg(eix, out))) return;
         go->setEnabled(false);
         auto* result = new QString;
@@ -159,9 +161,9 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
         connect(thread, &QThread::finished, this, [this, go, thread, result]() {
             go->setEnabled(true);
             if (result->startsWith(QStringLiteral("HATA:"))) {
-                QMessageBox::warning(this, QStringLiteral("Dönüştür"), *result);
+                QMessageBox::warning(this, tr2("Dönüştür", "Convert"), *result);
             } else {
-                QMessageBox::information(this, QStringLiteral("Dönüştür"), *result);
+                QMessageBox::information(this, tr2("Dönüştür", "Convert"), *result);
             }
             delete result;
             thread->deleteLater();
@@ -171,3 +173,23 @@ ConvertPage::ConvertPage(QWidget* parent) : QWidget(parent) {
 }
 
 } // namespace fkgames::ui
+
+
+void ConvertPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Paket Dönüştür", "Convert"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Desteklenen paket formatlarını FKGames özel paket formatına dönüştürün.",
+                         "Convert a supported pack to the FKGames format."));
+    const auto buttons = findChildren<QPushButton*>();
+    for (auto* b : buttons) {
+        const auto tx = b->text();
+        if (tx.contains(QStringLiteral("EIX")) || tx.contains(QStringLiteral("Select")))
+            b->setText(tr2("EIX seç", "Select EIX"));
+        else if (tx.contains(tr2("Kaydet", "Save")) || tx == QStringLiteral("Save"))
+            b->setText(tr2("Kaydet", "Save"));
+        else if (tx.contains(tr2("Dönüştür", "Convert")) || tx == QStringLiteral("Convert"))
+            b->setText(tr2("Dönüştür", "Convert"));
+    }
+}
+

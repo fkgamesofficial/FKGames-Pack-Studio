@@ -44,6 +44,7 @@ signals:
 class PackExplorerPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit PackExplorerPage(QWidget* parent = nullptr);
     ~PackExplorerPage() override;
 

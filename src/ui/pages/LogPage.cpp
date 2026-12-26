@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/LogPage.h"
 
 #include "util/Logger.h"
@@ -15,10 +17,10 @@ namespace fkgames::ui {
 LogPage::LogPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("İşlem Kayıtları"), this);
+    auto* title = new QLabel(msg("İşlem Kayıtları"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     root->addWidget(title);
-    auto* sub = new QLabel(QStringLiteral("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin."), this);
+    auto* sub = new QLabel(msg("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin."), this);
     sub->setObjectName(QStringLiteral("PageSubtitle"));
     sub->setWordWrap(true);
     root->addWidget(sub);
@@ -30,7 +32,7 @@ LogPage::LogPage(QWidget* parent) : QWidget(parent) {
     auto* row = new QHBoxLayout();
     auto* clear = new QPushButton(QStringLiteral("Temizle"), this);
     clear->setObjectName(QStringLiteral("SecondaryButton"));
-    auto* exp = new QPushButton(QStringLiteral("Dışa aktar"), this);
+    auto* exp = new QPushButton(msg("Dışa aktar"), this);
     exp->setObjectName(QStringLiteral("SecondaryButton"));
     row->addWidget(clear);
     row->addWidget(exp);
@@ -42,7 +44,7 @@ LogPage::LogPage(QWidget* parent) : QWidget(parent) {
     });
     connect(exp, &QPushButton::clicked, this, [this]() {
         const auto path = QFileDialog::getSaveFileName(
-            this, QStringLiteral("Kayıtları kaydet"), QString(),
+            this, msg("Kayıtları kaydet"), QString(),
             QStringLiteral("Metin (*.txt)"));
         if (path.isEmpty()) return;
         QFile out(path);
@@ -88,3 +90,16 @@ void LogPage::reloadFromLogger() {
 }
 
 } // namespace fkgames::ui
+
+
+void LogPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("İşlem Kayıtları", "Logs"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Gerçekleştirilen işlemleri, uyarıları ve hata kayıtlarını görüntüleyin.",
+                         "View operation, warning and error logs."));
+    const auto buttons = findChildren<QPushButton*>();
+    if (buttons.size() >= 1) buttons[0]->setText(tr2("Temizle", "Clear"));
+    if (buttons.size() >= 2) buttons[1]->setText(tr2("Dışa aktar", "Export"));
+}
+

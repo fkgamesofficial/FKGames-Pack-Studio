@@ -3,6 +3,8 @@
 #include <QThread>
 #include <QWidget>
 
+class QComboBox;
+
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -15,6 +17,7 @@ public:
     explicit PackCreateWorker(QObject* parent = nullptr);
 public slots:
     void create(const QString& sourceDir, const QString& eixOut, const QString& epkOut);
+    void createFk(const QString& sourceDir, const QString& fkOut);
 signals:
     void finishedOk(const QString& summary);
     void failed(const QString& message);
@@ -23,6 +26,7 @@ signals:
 class PackCreatePage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit PackCreatePage(QWidget* parent = nullptr);
     ~PackCreatePage() override;
 
@@ -40,6 +44,7 @@ private:
     QLineEdit* sourceEdit_{nullptr};
     QLineEdit* outputEdit_{nullptr};
     QLineEdit* epkEdit_{nullptr};
+    QComboBox* formatBox_{nullptr};
     QPushButton* packBtn_{nullptr};
     QLabel* status_{nullptr};
     QThread* thread_{nullptr};

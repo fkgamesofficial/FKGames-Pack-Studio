@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/BatchPage.h"
 #include "ui/widgets/Confirm.h"
 
@@ -8,6 +10,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
+#include <QSettings>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -25,15 +28,17 @@ BatchWorker::BatchWorker(QObject* parent) : QObject(parent) {}
 void BatchWorker::extractFolder(const QString& folder, const QString& output) {
     try {
         QDir dir(folder);
-        const auto eixs = dir.entryInfoList({QStringLiteral("*.eix")}, QDir::Files);
-        if (eixs.isEmpty()) {
-            emit failed(QStringLiteral("Klasörde .eix yok."));
+        const auto packsInfo = dir.entryInfoList(
+            {QStringLiteral("*.eix"), QStringLiteral("*.fkgames")}, QDir::Files);
+        if (packsInfo.isEmpty()) {
+            emit failed(msg("Klasörde .eix veya .fkgames yok."));
             return;
         }
         std::vector<std::filesystem::path> packs;
-        for (const auto& info : eixs) packs.push_back(info.absoluteFilePath().toStdString());
+        for (const auto& info : packsInfo)
+            packs.push_back(std::filesystem::path(info.absoluteFilePath().toStdWString()));
         fkgames::BatchProcessor batch;
-        auto result = batch.extractMany(packs, output.toStdString(), nullptr);
+        auto result = batch.extractMany(packs, std::filesystem::path(output.toStdWString()), nullptr);
         if (!result) {
             emit failed(QString::fromStdString(result.error().message));
             return;
@@ -54,10 +59,10 @@ void BatchWorker::extractFolder(const QString& folder, const QString& output) {
 BatchPage::BatchPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("Toplu İşlemler"), this);
+    auto* title = new QLabel(msg("Toplu İşlemler"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
-        QStringLiteral("Birden fazla paket üzerinde aynı işlemleri toplu olarak gerçekleştirin."), this);
+        msg("Birden fazla paket üzerinde aynı işlemleri toplu olarak gerçekleştirin."), this);
     sub->setObjectName(QStringLiteral("PageSubtitle"));
     sub->setWordWrap(true);
     root->addWidget(title);
@@ -74,11 +79,11 @@ BatchPage::BatchPage(QWidget* parent) : QWidget(parent) {
         row->addWidget(btn);
         root->addLayout(row);
     };
-    add(QStringLiteral("EIX klasörü"), folderEdit_, QStringLiteral("Klasör..."),
+    add(msg("Paket klasörü (.eix / .fkgames)"), folderEdit_, msg("Klasör..."),
         &BatchPage::pickFolder);
-    add(QStringLiteral("Çıktı klasörü"), outputEdit_, QStringLiteral("Çıktı..."),
+    add(tr2("Çıktı klasörü", "Output folder"), outputEdit_, msg("Çıktı..."),
         &BatchPage::pickOutput);
-    btn_ = new QPushButton(QStringLiteral("Toplu işlem başlat"), this);
+    btn_ = new QPushButton(msg("Toplu işlem başlat"), this);
     root->addWidget(btn_, 0, Qt::AlignLeft);
     list_ = new QListWidget(this);
     root->addWidget(list_, 1);
@@ -113,20 +118,22 @@ BatchPage::~BatchPage() {
 }
 
 void BatchPage::pickFolder() {
-    const auto d = QFileDialog::getExistingDirectory(this, QStringLiteral("EIX klasörü"));
+    const auto d = QFileDialog::getExistingDirectory(this, msg("Paket klasörü"));
     if (!d.isEmpty()) folderEdit_->setText(d);
 }
 void BatchPage::pickOutput() {
-    const auto d = QFileDialog::getExistingDirectory(this, QStringLiteral("Çıktı klasörü"));
+    QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    const auto d = QFileDialog::getExistingDirectory(
+        this, tr2("Çıktı klasörü", "Output folder"), prefs.value(QStringLiteral("outputDir")).toString());
     if (!d.isEmpty()) outputEdit_->setText(d);
 }
 void BatchPage::startBatch() {
     if (folderEdit_->text().isEmpty() || outputEdit_->text().isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Toplu İşlemler"),
-                             QStringLiteral("Klasör ve çıktı gerekli."));
+        QMessageBox::warning(this, msg("Toplu İşlemler"),
+                             msg("Klasör ve çıktı gerekli."));
         return;
     }
-    if (!confirmAction(this, QStringLiteral("Toplu işlem"),
+    if (!confirmAction(this, msg("Toplu işlem"),
                        QStringLiteral("Kaynak: %1\nHedef: %2")
                            .arg(folderEdit_->text(), outputEdit_->text()))) return;
     btn_->setEnabled(false);
@@ -138,14 +145,27 @@ void BatchPage::onOk(const QStringList& rows) {
     btn_->setEnabled(true);
     list_->clear();
     list_->addItems(rows);
-    status_->setText(QStringLiteral("Tamam"));
+    status_->setText(tr2("Tamam", "OK"));
     fkgames::Logger::info("Toplu çıkarma tamam");
 }
 void BatchPage::onFailed(const QString& message) {
     btn_->setEnabled(true);
     status_->setText(message);
     fkgames::Logger::error(message.toStdString());
-    QMessageBox::warning(this, QStringLiteral("Toplu İşlemler"), message);
+    QMessageBox::warning(this, msg("Toplu İşlemler"), message);
 }
 
 } // namespace fkgames::ui
+
+
+void BatchPage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Toplu İşlemler", "Batch"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Klasördeki EIX/EPK ve .fkgames paketlerinin tamamını çıkarın.",
+                         "Extract every EIX/EPK and .fkgames pack in a folder."));
+    if (folderEdit_) folderEdit_->setPlaceholderText(tr2("Paket klasörü (.eix / .fkgames)", "Pack folder (.eix / .fkgames)"));
+    if (outputEdit_) outputEdit_->setPlaceholderText(tr2("Çıktı klasörü", "Output folder"));
+    if (btn_) btn_->setText(tr2("Toplu işlem başlat", "Start batch"));
+}
+

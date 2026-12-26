@@ -1,4 +1,6 @@
 #include "format/fkgames/FkGamesReader.h"
+#include "compare/PackComparer.h"
+#include "engine/BatchProcessor.h"
 #include "format/fkgames/FkGamesWriter.h"
 #include "util/FileIo.h"
 #include "util/Hash.h"
@@ -26,6 +28,13 @@ int main() {
     auto ex = fmt.extractAll(out, extracted);
     CHECK(ex.ok(), "extract");
     CHECK(fs::exists(extracted / "dragon_soul_refine_settingsMİTS.py"), "unicode name kept");
+    const auto selected = dir / "sel";
+    auto one = fmt.extractIndices(out, selected, {1});
+    CHECK(one.ok(), "selected extract");
+    CHECK(fs::exists(selected / "dragon_soul_refine_settingsMİTS.py"), "selected file");
+    CHECK(!fs::exists(selected / "atlasinfo.txt"), "unselected absent");
+    auto badIdx = fmt.extractIndices(out, dir / "badsel", {9});
+    CHECK(!badIdx.ok(), "bad index rejected");
     auto bad = FileIo::readAll(out);
     if (bad) {
         bad.value().back() ^= 0xFF;
@@ -36,6 +45,21 @@ int main() {
         auto ex2 = fmt.extractAll(tampered, dir / "badout");
         CHECK(!ex2.ok(), "tamper detected");
     }
+    auto b = FkGamesWriter{}.writeFiles({{"onlyb.txt", {9}}}, dir / "b.fkgames");
+    CHECK(b.ok(), "write b");
+    PackComparer cmp;
+    auto diff = cmp.compare(out, dir / "b.fkgames");
+    CHECK(diff.ok(), "compare fkgames");
+    int added = 0, removed = 0;
+    for (const auto& e : diff.value()) {
+        if (e.kind == DiffKind::Added) ++added;
+        if (e.kind == DiffKind::Removed) ++removed;
+    }
+    CHECK(added >= 1 && removed >= 1, "added and removed");
+    BatchProcessor batch;
+    auto many = batch.extractMany({out, dir / "b.fkgames"}, dir / "batch", nullptr);
+    CHECK(many.ok() && many.value().size() == 2, "batch fkgames");
+    CHECK(many.value()[0].success && many.value()[1].success, "batch both ok");
     std::cout << "=== FKGAMES: Failed=" << failed << " ===\n";
     return failed == 0 ? 0 : 1;
 }

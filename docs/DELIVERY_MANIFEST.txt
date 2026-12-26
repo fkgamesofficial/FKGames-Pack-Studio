@@ -1,0 +1,23 @@
+Sürüm: 3.0.0
+Teslim tarihi: 2026-12-26
+ZIP: FKGamesPackStudio-v3.0.0-Final-Verified.zip
+Toplam dosya: 179
+
+Yetkili SHA-256 (paketleme sonrası hesaplandı): e6cac2115ad6f38d62a46d6fb7a9fb1366c2816fed08fd392d7d76248826e73c
+Manifest ZIP içinde olduğu için kendi hash satırı ZIP hash'ini değiştirir.
+Yetkili hash yukarıdaki değerdir; ZIP dışında sha256sum ile doğrulanır.
+
+Önceki Evidence ZIP SHA-256: dabe9e9f66043ed2d5a7d6ddc513747774a0c23d54d8b29b9e30b4e23a540436
+
+Değiştirilen (Evidence ZIP'e göre):
+- src/format/fkgames/FkGamesReader.cpp
+- src/util/FileIo.cpp
+- tests/test_fkgames_security.cpp
+- docs/CHANGELOG_FIXES.md
+- docs/FINAL_REPORT.md
+- docs/SECURITY_FIX_EVIDENCE.md
+- docs/TEST_EVIDENCE.md
+
+Test raporları:
+- docs/TEST_EVIDENCE.md (13/13 güvenlik, 4/4 profil, fkgames Failed=0, eixepk 39/39)
+- docs/SECURITY_FIX_EVIDENCE.md

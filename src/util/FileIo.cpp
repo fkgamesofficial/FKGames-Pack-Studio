@@ -17,6 +17,10 @@ Result<std::vector<std::uint8_t>> FileIo::readAll(const fs::path& path) {
     if (size < 0) {
         return Error{ErrorCode::IoError, "Boyut alınamadı: " + path.string()};
     }
+    constexpr std::uint64_t kMaxReadAll = 2ull * 1024ull * 1024ull * 1024ull;
+    if (static_cast<std::uint64_t>(size) > kMaxReadAll) {
+        return Error{ErrorCode::FormatCorrupt, "Dosya 2 GiB sınırını aşıyor."};
+    }
     std::vector<std::uint8_t> buf(static_cast<std::size_t>(size));
     if (size > 0 && !in.read(reinterpret_cast<char*>(buf.data()), size)) {
         return Error{ErrorCode::IoError, "Okuma hatası: " + path.string()};

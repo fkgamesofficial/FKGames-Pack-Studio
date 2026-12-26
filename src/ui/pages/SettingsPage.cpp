@@ -1,3 +1,6 @@
+#include "ui/Theme.h"
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/SettingsPage.h"
 #include "ui/widgets/Confirm.h"
 
@@ -12,6 +15,7 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QComboBox>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
@@ -70,6 +74,15 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     root->addWidget(create);
     auto* prefs = new QGroupBox(QStringLiteral("Tercihler"), this);
     auto* pLay = new QVBoxLayout(prefs);
+    auto* themeLabel = new QLabel(QStringLiteral("Tema"), this);
+    themeLabel->setObjectName(QStringLiteral("SectionTitle"));
+    themeBox_ = new QComboBox(this);
+    for (const auto& th : themes()) themeBox_->addItem(th.nameTr, th.id);
+    const auto savedTheme = currentThemeId();
+    const int ti = themeBox_->findData(savedTheme);
+    if (ti >= 0) themeBox_->setCurrentIndex(ti);
+    pLay->addWidget(themeLabel);
+    pLay->addWidget(themeBox_);
     extractDir_ = new QLineEdit(this);
     extractDir_->setPlaceholderText(QStringLiteral("Varsayılan çıkarma klasörü"));
     outputDir_ = new QLineEdit(this);
@@ -80,12 +93,16 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent) {
     pLay->addWidget(savePrefs, 0, Qt::AlignLeft);
     root->addWidget(prefs);
     root->addStretch();
+    connect(themeBox_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        applyTheme(themeBox_->currentData().toString());
+    });
     connect(savePrefs, &QPushButton::clicked, this, [this]() {
         QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
         s.setValue(QStringLiteral("extractDir"), extractDir_->text());
         s.setValue(QStringLiteral("outputDir"), outputDir_->text());
-        QMessageBox::information(this, QStringLiteral("Ayarlar"),
-                                 QStringLiteral("Tercihler kaydedildi."));
+        applyTheme(themeBox_->currentData().toString());
+        QMessageBox::information(this, tr2("Ayarlar", "Settings"),
+                                 tr2("Tercihler kaydedildi.", "Preferences saved."));
     });
     QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
     extractDir_->setText(s.value(QStringLiteral("extractDir")).toString());
@@ -182,7 +199,7 @@ void SettingsPage::onAnalyzeFolder() {
     const auto dir = packDirEdit_->text().trimmed().toStdString();
     auto r = ProfileManager::instance().analyzePackFolder(dir);
     if (!r) {
-        QMessageBox::warning(this, QStringLiteral("Analiz"),
+        QMessageBox::warning(this, msg("Analiz"),
                              QString::fromStdString(r.error().message));
         return;
     }
@@ -201,3 +218,27 @@ void SettingsPage::onAnalyzeFolder() {
 }
 
 } // namespace fkgames::ui
+
+
+void SettingsPage::retranslate() {
+    if (themeBox_) {
+        const int i = themeBox_->currentIndex();
+        themeBox_->blockSignals(true);
+        themeBox_->clear();
+        for (const auto& th : themes())
+            themeBox_->addItem(isEnglish() ? th.nameEn : th.nameTr, th.id);
+        if (i >= 0) themeBox_->setCurrentIndex(i);
+        themeBox_->blockSignals(false);
+    }
+
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Ayarlar", "Settings"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Program, profil ve işlem tercihlerini yönetin.",
+                         "Manage profiles and folder preferences."));
+    if (nameEdit_) nameEdit_->setPlaceholderText(tr2("Proje Adı", "Project name"));
+    if (packDirEdit_) packDirEdit_->setPlaceholderText(tr2("Paket klasörü yolu", "Pack folder path"));
+    if (extractDir_) extractDir_->setPlaceholderText(tr2("Varsayılan çıkarma klasörü", "Default extract folder"));
+    if (outputDir_) outputDir_->setPlaceholderText(tr2("Varsayılan çıktı klasörü", "Default output folder"));
+}
+

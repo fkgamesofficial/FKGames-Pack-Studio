@@ -1,3 +1,5 @@
+#include "ui/I18n.h"
+#include "ui/Messages.h"
 #include "ui/pages/ComparePage.h"
 
 #include "compare/PackComparer.h"
@@ -6,6 +8,7 @@
 
 #include <QCoreApplication>
 #include <QFileDialog>
+#include <filesystem>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -22,7 +25,7 @@ CompareWorker::CompareWorker(QObject* parent) : QObject(parent) {}
 void CompareWorker::compare(const QString& a, const QString& b) {
     try {
         fkgames::PackComparer comparer;
-        auto diff = comparer.compare(a.toStdString(), b.toStdString());
+        auto diff = comparer.compare(std::filesystem::path(a.toStdWString()), std::filesystem::path(b.toStdWString()));
         if (!diff) {
             emit failed(QString::fromStdString(diff.error().message));
             return;
@@ -30,13 +33,13 @@ void CompareWorker::compare(const QString& a, const QString& b) {
         QStringList rows;
         int added = 0, removed = 0, modified = 0;
         for (const auto& e : diff.value()) {
-            QString kind = QStringLiteral("aynı");
+            QString kind = msg("aynı");
             if (e.kind == fkgames::DiffKind::Added) { kind = QStringLiteral("eklenen"); ++added; }
             else if (e.kind == fkgames::DiffKind::Removed) { kind = QStringLiteral("silinen"); ++removed; }
-            else if (e.kind == fkgames::DiffKind::Modified) { kind = QStringLiteral("değişen"); ++modified; }
+            else if (e.kind == fkgames::DiffKind::Modified) { kind = msg("değişen"); ++modified; }
             rows << QStringLiteral("%1  %2").arg(kind, QString::fromStdString(e.path));
         }
-        rows.prepend(QStringLiteral("Eklenen %1, silinen %2, değişen %3")
+        rows.prepend(msg("Eklenen %1, silinen %2, değişen %3")
                          .arg(added).arg(removed).arg(modified));
         emit finishedOk(rows);
     } catch (const std::exception& ex) {
@@ -47,10 +50,10 @@ void CompareWorker::compare(const QString& a, const QString& b) {
 ComparePage::ComparePage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
-    auto* title = new QLabel(QStringLiteral("Karşılaştır"), this);
+    auto* title = new QLabel(tr2("Karşılaştır", "Compare"), this);
     title->setObjectName(QStringLiteral("PageTitle"));
     auto* sub = new QLabel(
-        QStringLiteral("İki paketi karşılaştırarak eklenen, silinen ve değiştirilen dosyaları bulun."), this);
+        msg("İki paketi karşılaştırarak eklenen, silinen ve değiştirilen dosyaları bulun."), this);
     sub->setObjectName(QStringLiteral("PageSubtitle"));
     sub->setWordWrap(true);
     root->addWidget(title);
@@ -60,16 +63,16 @@ ComparePage::ComparePage(QWidget* parent) : QWidget(parent) {
         auto* row = new QHBoxLayout();
         edit = new QLineEdit(this);
         edit->setPlaceholderText(ph);
-        auto* btn = new QPushButton(QStringLiteral("Seç..."), this);
+        auto* btn = new QPushButton(msg("Seç..."), this);
         btn->setObjectName(QStringLiteral("SecondaryButton"));
         connect(btn, &QPushButton::clicked, this, slot);
         row->addWidget(edit, 1);
         row->addWidget(btn);
         root->addLayout(row);
     };
-    add(QStringLiteral("Birinci .eix"), aEdit_, &ComparePage::pickA);
-    add(QStringLiteral("İkinci .eix"), bEdit_, &ComparePage::pickB);
-    btn_ = new QPushButton(QStringLiteral("Karşılaştır"), this);
+    add(QStringLiteral("Birinci paket"), aEdit_, &ComparePage::pickA);
+    add(msg("İkinci paket"), bEdit_, &ComparePage::pickB);
+    btn_ = new QPushButton(tr2("Karşılaştır", "Compare"), this);
     root->addWidget(btn_, 0, Qt::AlignLeft);
     list_ = new QListWidget(this);
     root->addWidget(list_, 1);
@@ -104,18 +107,18 @@ ComparePage::~ComparePage() {
 }
 
 void ComparePage::pickA() {
-    const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("Birinci EIX"),
-                                                QString(), QStringLiteral("EIX (*.eix)"));
+    const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("Birinci paket"),
+                                                QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
     if (!p.isEmpty()) aEdit_->setText(p);
 }
 void ComparePage::pickB() {
-    const auto p = QFileDialog::getOpenFileName(this, QStringLiteral("İkinci EIX"),
-                                                QString(), QStringLiteral("EIX (*.eix)"));
+    const auto p = QFileDialog::getOpenFileName(this, msg("İkinci paket"),
+                                                QString(), QStringLiteral("Paket (*.eix *.fkgames)"));
     if (!p.isEmpty()) bEdit_->setText(p);
 }
 void ComparePage::startCompare() {
     if (aEdit_->text().isEmpty() || bEdit_->text().isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Karşılaştır"),
+        QMessageBox::warning(this, tr2("Karşılaştır", "Compare"),
                              QStringLiteral("İki EIX seçin."));
         return;
     }
@@ -128,14 +131,27 @@ void ComparePage::onOk(const QStringList& rows) {
     btn_->setEnabled(true);
     list_->clear();
     list_->addItems(rows);
-    status_->setText(QStringLiteral("Tamam"));
+    status_->setText(tr2("Tamam", "OK"));
     fkgames::Logger::info("Paket karşılaştırma tamam");
 }
 void ComparePage::onFailed(const QString& message) {
     btn_->setEnabled(true);
     status_->setText(message);
     fkgames::Logger::error(message.toStdString());
-    QMessageBox::warning(this, QStringLiteral("Karşılaştır"), message);
+    QMessageBox::warning(this, tr2("Karşılaştır", "Compare"), message);
 }
 
 } // namespace fkgames::ui
+
+
+void ComparePage::retranslate() {
+    if (auto* title = findChild<QLabel*>(QStringLiteral("PageTitle")))
+        title->setText(tr2("Karşılaştır", "Compare"));
+    if (auto* sub = findChild<QLabel*>(QStringLiteral("PageSubtitle")))
+        sub->setText(tr2("Aynı formattaki iki paketi karşılaştırın. Eklenen, silinen ve değişen dosyaları görün.",
+                         "Compare two packs of the same format. See added, removed and changed files."));
+    if (aEdit_) aEdit_->setPlaceholderText(tr2("Birinci paket", "First pack"));
+    if (bEdit_) bEdit_->setPlaceholderText(tr2("İkinci paket", "Second pack"));
+    if (btn_) btn_->setText(tr2("Karşılaştır", "Compare"));
+}
+

@@ -25,6 +25,7 @@ public slots:
     void openPair(const QString& eixPath, const QString& epkPath);
     void openFk(const QString& path);
     void extractFk(const QString& path, const QString& outputDir);
+    void extractFkIds(const QString& path, const QStringList& ids, const QString& outputDir);
     void extractOne(const QString& eixPath, const QString& epkPath,
                     quint32 id, const QString& outputDir);
     void extractAll(const QString& eixPath, const QString& epkPath,
@@ -46,6 +47,7 @@ private:
 class UnpackPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit UnpackPage(QWidget* parent = nullptr);
     ~UnpackPage() override;
 

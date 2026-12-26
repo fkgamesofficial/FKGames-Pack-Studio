@@ -24,6 +24,7 @@ signals:
 class ComparePage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit ComparePage(QWidget* parent = nullptr);
     ~ComparePage() override;
 

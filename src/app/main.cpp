@@ -1,5 +1,6 @@
 #include "app/Application.h"
 #include "ui/MainWindow.h"
+#include "ui/Theme.h"
 #include "ui/widgets/SplashScreen.h"
 #include "util/Logger.h"
 
@@ -24,7 +25,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     splash.setStage(45, QStringLiteral("Profiller ve formatlar yüklendi."));
-    loadDarkTheme(app);
+    ui::applyTheme(ui::currentThemeId());
     splash.setStage(70, QStringLiteral("Arayüz hazırlanıyor..."));
     MainWindow w;
     splash.setStage(100, QStringLiteral("Hazır."));

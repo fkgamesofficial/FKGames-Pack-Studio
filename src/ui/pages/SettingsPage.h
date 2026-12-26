@@ -2,6 +2,7 @@
 
 #include <QWidget>
 
+class QComboBox;
 class QLineEdit;
 class QListWidget;
 
@@ -10,6 +11,7 @@ namespace fkgames::ui {
 class SettingsPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit SettingsPage(QWidget* parent = nullptr);
 
 signals:
@@ -28,6 +30,7 @@ private:
     QLineEdit* packDirEdit_{nullptr};
     QLineEdit* extractDir_{nullptr};
     QLineEdit* outputDir_{nullptr};
+    QComboBox* themeBox_{nullptr};
 };
 
 } // namespace fkgames::ui

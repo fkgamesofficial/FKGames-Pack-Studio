@@ -38,6 +38,7 @@ private:
 class AnalysisPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit AnalysisPage(QWidget* parent = nullptr);
     ~AnalysisPage() override;
 

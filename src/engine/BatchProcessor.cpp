@@ -1,6 +1,7 @@
 #include "engine/BatchProcessor.h"
 
 #include "format/eter/EixEpkReader.h"
+#include "format/fkgames/FkGamesReader.h"
 
 namespace fkgames {
 
@@ -20,6 +21,16 @@ Result<std::vector<BatchItemResult>> BatchProcessor::extractMany(
         if (progress) progress(i, packs.size(), eix.filename().string());
         BatchItemResult item;
         item.path = eix;
+        const auto out = outputRoot / eix.stem();
+        const auto ext = eix.extension().string();
+        if (ext == ".fkgames" || ext == ".FKGAMES") {
+            FkGamesFormat fmt;
+            auto extracted = fmt.extractAll(eix, out);
+            item.success = static_cast<bool>(extracted);
+            item.message = extracted ? "çıkarıldı" : extracted.error().message;
+            results.push_back(item);
+            continue;
+        }
         auto epk = eix;
         epk.replace_extension(".epk");
         EixEpkReader reader;
@@ -30,7 +41,6 @@ Result<std::vector<BatchItemResult>> BatchProcessor::extractMany(
             results.push_back(item);
             continue;
         }
-        const auto out = outputRoot / eix.stem();
         auto extracted = reader.extractAll(out);
         item.success = static_cast<bool>(extracted);
         item.message = extracted ? "çıkarıldı" : extracted.error().message;

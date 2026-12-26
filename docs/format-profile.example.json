@@ -1,0 +1,17 @@
+{
+  "id": "root-szp3-unverified",
+  "magic": "MCOZ",
+  "headerSize": 20,
+  "dataOffset": 16,
+  "tailMagic": "SZP3TAIL",
+  "tailBackOffset": 3364,
+  "crypto": {
+    "algo": "xtea",
+    "keyEndian": "le",
+    "key": [],
+    "keySource": ""
+  },
+  "compress": "lzo1x",
+  "expectedSignatureAfterDecode": "EPKD",
+  "verified": false
+}

@@ -10,6 +10,7 @@ namespace fkgames::ui {
 class DashboardPage : public QWidget {
     Q_OBJECT
 public:
+    Q_INVOKABLE void retranslate();
     explicit DashboardPage(QWidget* parent = nullptr);
     void refresh();
 
