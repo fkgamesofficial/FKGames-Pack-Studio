@@ -71,7 +71,7 @@ QListWidget#NavList::item:selected { background: transparent; color: %7; }
 QListWidget#NavList::item:hover { background: transparent; }
 QFrame#PageHeader { background-color: %2; border-bottom: 2px solid %6; }
 QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
-QLabel#HeroTitle { color: #ffffff; font-size: 26px; font-weight: 700; background: transparent; }
+QLabel#HeroTitle { color: %5; font-size: 24px; font-weight: 700; background: transparent; }
 QLabel#HeroSub { color: %4; font-size: 13px; background: transparent; }
 QLabel#ThemeBanner { border-radius: 12px; }
 QLabel#QuickTitle { color: %5; font-size: 14px; font-weight: 700; padding: 2px 0; }
