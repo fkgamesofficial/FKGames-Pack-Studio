@@ -165,7 +165,7 @@ void MainWindow::buildUi() {
     auto* discordBtn = new QPushButton(header);
     discordBtn->setObjectName(QStringLiteral("DiscordButton"));
     discordBtn->setText(QString());
-    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.svg")));
+    discordBtn->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
     discordBtn->setIconSize(QSize(28, 28));
     discordBtn->setFixedSize(42, 42);
     discordBtn->setCursor(Qt::PointingHandCursor);
