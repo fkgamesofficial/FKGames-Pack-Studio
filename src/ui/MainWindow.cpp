@@ -142,14 +142,6 @@ void MainWindow::buildUi() {
     });
     topLay->addWidget(themeBox);
     topLay->addStretch();
-    auto* discord = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), top);
-    discord->setIcon(QIcon(QStringLiteral(":/brand/discord.png")));
-    discord->setIconSize(QSize(18, 18));
-    discord->setObjectName(QStringLiteral("DiscordButton"));
-    connect(discord, &QPushButton::clicked, this, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
-    });
-    topLay->addWidget(discord);
     shell->addWidget(top);
     auto* body = new QWidget(central);
     auto* layout = new QHBoxLayout(body);
@@ -415,6 +407,12 @@ void MainWindow::buildMenu() {
         auto* dlg = new HelpCenter(HelpCenter::Welcome, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->open();
+    });
+    help->addAction(tr2("Kayıtlar", "Logs"), this, [this]() {
+        if (nav_) nav_->setCurrentRow(nav_->count() - 1);
+    });
+    help->addAction(tr2("Discord: FKGamesOfficial", "Discord: FKGamesOfficial"), this, []() {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
     });
 }
 

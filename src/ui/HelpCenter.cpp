@@ -37,7 +37,7 @@ HelpCenter::HelpCenter(Section section, QWidget* parent) : QDialog(parent) {
     };
     list_->addItems(titles);
     body_ = new QTextBrowser(this);
-    body_->setOpenExternalLinks(false);
+    body_->setOpenExternalLinks(true);
     split->addWidget(list_);
     split->addWidget(body_, 1);
     root->addLayout(split, 1);
@@ -73,12 +73,16 @@ QString HelpCenter::bodyFor(int index) const {
     switch (index) {
     case Welcome:
         return en
-            ? QStringLiteral("<p>Welcome to FKGames Pack Studio. This application opens, inspects, edits, extracts and rebuilds Metin2 pack files.</p>"
-                             "<p>Verified in this build: Type 2 EIX/EPK and .fkgames v1.</p>"
-                             "<p>Version: %1. Platform: Windows 64-bit. Technology: C++, Qt.</p>").arg(QCoreApplication::applicationVersion())
-            : QStringLiteral("<p>FKGames Pack Studio'ya hoş geldiniz. Bu uygulama, Metin2 paket dosyalarını açmak, incelemek, düzenlemek, çıkarmak ve yeniden oluşturmak için geliştirilmiştir.</p>"
-                             "<p>Bu sürümde doğrulananlar: Type 2 EIX/EPK ve .fkgames v1.</p>"
-                             "<p>Sürüm: %1. Platform: Windows 64-bit. Teknoloji: C++, Qt.</p>").arg(QCoreApplication::applicationVersion());
+            ? QStringLiteral("<p>FKGames Pack Studio is a Windows desktop tool for inspecting, opening, extracting, editing and rebuilding Metin2 pack files.</p>"
+                             "<p><b>Verified in this build:</b> Type 2 EIX/EPK and .fkgames v1.</p>"
+                             "<p><b>Not supported yet:</b> MDP, MDX, .pak, extensionless root, Type 0/1/3/4/5/6, AES-256-GCM and Argon2id. These are not listed as available.</p>"
+                             "<p>Version: %1. Platform: Windows 64-bit. Technology: C++20 and Qt 6.</p>"
+                             "<p><a href=\"https://discord.gg/wsTXZMfReQ\">Discord: FKGamesOfficial</a></p>").arg(QCoreApplication::applicationVersion())
+            : QStringLiteral("<p>FKGames Pack Studio, Metin2 paket dosyalarını incelemek, açmak, çıkarmak, düzenlemek ve yeniden oluşturmak için geliştirilmiş bir Windows masaüstü uygulamasıdır.</p>"
+                             "<p><b>Bu sürümde doğrulananlar:</b> Type 2 EIX/EPK ve .fkgames v1.</p>"
+                             "<p><b>Henüz desteklenmeyenler:</b> MDP, MDX, .pak, uzantısız root, Type 0/1/3/4/5/6, AES-256-GCM ve Argon2id. Bunlar destekleniyor olarak gösterilmez.</p>"
+                             "<p>Sürüm: %1. Platform: Windows 64-bit. Teknoloji: C++20 ve Qt 6.</p>"
+                             "<p><a href=\"https://discord.gg/wsTXZMfReQ\">Discord: FKGamesOfficial</a></p>").arg(QCoreApplication::applicationVersion());
     case Unpack:
         return en
             ? QStringLiteral("<p>Select an EIX or .fkgames file. The matching EPK is found next to the EIX.</p>"
@@ -112,15 +116,19 @@ QString HelpCenter::bodyFor(int index) const {
     default:
         return en
             ? QStringLiteral("<p>Language, theme and output folders are saved and restored on restart.</p>"
-                             "<h3>Pack will not open</h3><p>Confirm it is Type 2 EIX/EPK or .fkgames v1.</p>"
-                             "<h3>Invalid pack</h3><p>The file may be truncated or a different format. The reader refuses it.</p>"
-                             "<h3>Extract failed</h3><p>Check destination permissions and free disk space.</p>"
-                             "<h3>Long operation</h3><p>Large packs take time. The work can be cancelled.</p>")
+                             "<h3>Pack will not open</h3><p>Confirm it is Type 2 EIX/EPK or .fkgames v1. MDP, .pak and extensionless root are not supported in this build.</p>"
+                             "<h3>Invalid pack</h3><p>The file may be truncated or a different format. The reader refuses it and does not invent a file list.</p>"
+                             "<h3>Extract failed</h3><p>Check destination permissions and free disk space. The source pack is not modified.</p>"
+                             "<h3>Logs</h3><p>Open Help, then Logs, or use the Logs page in the left menu. The page shows real operation, warning and error records. You can export them.</p>"
+                             "<h3>Long operation</h3><p>Large packs take time. The work can be cancelled.</p>"
+                             "<p><a href=\"https://discord.gg/wsTXZMfReQ\">Discord: FKGamesOfficial</a></p>")
             : QStringLiteral("<p>Dil, tema ve çıktı klasörleri saklanır ve yeniden açılışta geri yüklenir.</p>"
-                             "<h3>Paket açılamıyor</h3><p>Dosyanın Type 2 EIX/EPK veya .fkgames v1 olduğunu kontrol edin.</p>"
-                             "<h3>Geçersiz paket</h3><p>Dosya eksik veya farklı format olabilir. Okuyucu reddeder.</p>"
-                             "<h3>Dosya çıkarılamıyor</h3><p>Hedef klasör izinlerini ve boş disk alanını kontrol edin.</p>"
-                             "<h3>İşlem uzun sürüyor</h3><p>Büyük paketlerde süre uzar. İşlem iptal edilebilir.</p>");
+                             "<h3>Paket açılamıyor</h3><p>Dosyanın Type 2 EIX/EPK veya .fkgames v1 olduğunu kontrol edin. MDP, .pak ve uzantısız root bu sürümde desteklenmez.</p>"
+                             "<h3>Geçersiz paket</h3><p>Dosya eksik veya farklı format olabilir. Okuyucu reddeder ve sahte liste üretmez.</p>"
+                             "<h3>Dosya çıkarılamıyor</h3><p>Hedef klasör izinlerini ve boş disk alanını kontrol edin. Kaynak paket değişmez.</p>"
+                             "<h3>Kayıtlar</h3><p>Yardım menüsünden Kayıtlar'ı açın veya sol menüdeki İşlem Kayıtları sayfasını kullanın. Sayfa gerçek işlem, uyarı ve hata kayıtlarını gösterir. Dışa aktarabilirsiniz.</p>"
+                             "<h3>İşlem uzun sürüyor</h3><p>Büyük paketlerde süre uzar. İşlem iptal edilebilir.</p>"
+                             "<p><a href=\"https://discord.gg/wsTXZMfReQ\">Discord: FKGamesOfficial</a></p>");
     }
 }
 
