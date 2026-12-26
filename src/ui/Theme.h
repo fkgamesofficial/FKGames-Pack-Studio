@@ -55,10 +55,10 @@ inline QString themeStylesheet(const ThemePalette& t) {
 * { font-family: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; font-size: 13px; }
 QMainWindow, QWidget { background-color: %1; color: %5; }
 QFrame#NavFrame { background-color: %3; border-right: 1px solid %8; }
-QListWidget#NavList { background-color: %3; border: none; outline: none; padding: 6px 0; }
-QListWidget#NavList::item { padding: 9px 14px; margin: 2px 8px; color: %5; border-radius: 6px; }
-QListWidget#NavList::item:selected { background-color: %6; color: %7; }
-QListWidget#NavList::item:hover:!selected { background-color: %2; }
+QListWidget#NavList { background-color: %3; border: none; outline: none; padding: 4px 0; }
+QListWidget#NavList::item { background: transparent; border: none; color: %5; }
+QListWidget#NavList::item:selected { background: transparent; color: %7; }
+QListWidget#NavList::item:hover { background: transparent; }
 QFrame#PageHeader { background-color: %2; border-bottom: 2px solid %6; }
 QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; }
 QLabel#ReadyDot { color: #3ddc84; font-weight: 600; }

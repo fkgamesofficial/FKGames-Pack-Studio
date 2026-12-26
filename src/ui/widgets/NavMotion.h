@@ -16,6 +16,7 @@ public:
     void setPhase(qreal phase) { phase_ = phase; }
     void paint(QPainter* painter, const QStyleOptionViewItem& option,
                const QModelIndex& index) const override;
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 
 private:
     int hoverRow_ = -1;
