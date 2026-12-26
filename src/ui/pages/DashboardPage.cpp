@@ -232,8 +232,8 @@ void DashboardPage::refresh() {
 }
 
 void DashboardPage::retranslate() {
-    if (auto* banner = findChild<BannerLabel*>(QStringLiteral("ThemeBanner")))
-        banner->setSourcePixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
+    if (auto* banner = findChild<QLabel*>(QStringLiteral("ThemeBanner")))
+        static_cast<BannerLabel*>(banner)->setSourcePixmap(QPixmap(QStringLiteral(":/brand/banner-") + currentThemeId() + QStringLiteral(".jpg")));
     if (auto* copy = findChild<QWidget*>(QStringLiteral("HeroCopyPanel"))) {
         const auto* activeTheme = findTheme(currentThemeId());
         copy->setStyleSheet(QStringLiteral(
