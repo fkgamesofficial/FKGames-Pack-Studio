@@ -28,7 +28,7 @@ int main() {
     // An unverified example may load, but must never be treated as verified.
     {
         std::ofstream out(profilePath);
-        out << "{\\"id\\":\\"x\\",\\"magic\\":\\"MCOZ\\",\\"verified\\": false}";
+        out << "{\"id\":\"x\",\"magic\":\"MCOZ\",\"verified\": false}";
     }
     check(fkgames::profile::loadProfile(profilePath.string(), p, err),
           "unverified loads");
@@ -37,7 +37,7 @@ int main() {
     // A verified profile without a key source must be rejected.
     {
         std::ofstream bad(badProfilePath);
-        bad << "{\\"id\\":\\"x\\",\\"magic\\":\\"MCOZ\\",\\"verified\\": true}";
+        bad << "{\"id\":\"x\",\"magic\":\"MCOZ\",\"verified\": true}";
     }
     check(!fkgames::profile::loadProfile(badProfilePath.string(), p, err),
           "verified without keySource rejected");
