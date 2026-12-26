@@ -1,0 +1,76 @@
+name: Windows Qt Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'tests/**'
+      - '.github/workflows/windows-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6.12.1 MinGW 64-bit
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_mingw'
+          tools: 'tools_mingw1310'
+          cache: true
+
+      - name: Configure CMake
+        shell: pwsh
+        run: |
+          $qtPrefix = Join-Path $env:QT_ROOT_DIR '6.12.1/mingw_64'
+          if (-not (Test-Path (Join-Path $qtPrefix 'lib/cmake/Qt6'))) {
+            throw "Qt 6.12.1 MinGW installation not found at $qtPrefix"
+          }
+          cmake -S . -B build-ci -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$qtPrefix" -DFKGAMES_BUILD_TESTS=ON -DFKGAMES_BUILD_UI=ON
+
+      - name: Build application and tests
+        run: cmake --build build-ci --config Release --parallel
+
+      - name: Run automated tests
+        run: ctest --test-dir build-ci -C Release --output-on-failure
+
+      - name: Prepare portable test application
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'build-ci/FKGamesPackStudio.exe'
+          if (-not (Test-Path $exe)) {
+            throw "Build completed but FKGamesPackStudio.exe was not found: $exe"
+          }
+          $dist = Join-Path $env:GITHUB_WORKSPACE 'windows-test-build'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item $exe $dist
+          $deploy = Join-Path $env:QT_ROOT_DIR '6.12.1/mingw_64/bin/windeployqt.exe'
+          if (-not (Test-Path $deploy)) {
+            throw "windeployqt.exe was not found: $deploy"
+          }
+          & $deploy --release --compiler-runtime --no-translations (Join-Path $dist 'FKGamesPackStudio.exe')
+          if ($LASTEXITCODE -ne 0) {
+            throw "windeployqt failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload Windows test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FKGames-Pack-Studio-Windows-x64-test
+          path: windows-test-build/
+          if-no-files-found: error
+          retention-days: 14
