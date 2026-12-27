@@ -55,10 +55,10 @@ inline QString themeStylesheet(const ThemePalette& t) {
 * { font-family: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; font-size: 13px; }
 QMainWindow, QWidget { background-color: %1; color: %5; }
 QWidget#AppShell { background-color: %1; border: 1px solid %8; border-radius: 14px; }
-QWidget#TopBar { background-color: #07080c; border: none; border-radius: 10px; }
+QWidget#TopBar { background-color: %1; border: none; border-radius: 10px; }
 QLabel#TopLogo { background: transparent; border: none; }
 QLabel#TopTitle, QLabel#NavBrand { color: %5; font-size: 14px; font-weight: 700; }
-QPushButton#DiscordButton { background-color: %3; color: %5; border: 1px solid %8; border-radius: 8px; padding: 6px 12px; }
+QPushButton#DiscordButton { background-color: %2; color: %5; border: 1px solid %6; border-radius: 10px; padding: 4px; }
 QPushButton#DiscordButton:hover { border-color: %6; }
 QLabel#EditionLabel { color: %4; font-size: 11px; }
 QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
@@ -70,7 +70,17 @@ QListWidget#NavList { background-color: %3; border: none; outline: none; padding
 QListWidget#NavList::item { background: transparent; border: none; color: %5; }
 QListWidget#NavList::item:selected { background: transparent; color: %7; }
 QListWidget#NavList::item:hover { background: transparent; }
-QFrame#PageHeader { background-color: %2; border-bottom: 2px solid %6; }
+QFrame#PageHeader { background-color: %2; border: none; border-bottom: 2px solid %6; }
+QMenuBar { background-color: %1; color: %5; border: none; }
+QMenuBar::item { background: transparent; padding: 4px 10px; }
+QMenuBar::item:selected { background-color: %2; }
+QStackedWidget, QStackedWidget > QWidget { background-color: %1; }
+QFrame#PackTabBar { background-color: %2; border-bottom: 1px solid %8; }
+QPushButton#PackTab { background-color: %2; color: %5; border: 1px solid %8; border-radius: 6px; padding: 4px 10px; }
+QPushButton#PackTab:hover { border-color: %6; }
+QComboBox#ThemeBox, QComboBox#HeaderButton { background-color: %11; color: %5; border: 1px solid %8; }
+QLabel#ProfileName, QLabel#ProfileHint, QLabel#PageSubtitle, QLabel#PageTitle, QLabel#SectionTitle { background: transparent; }
+
 QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12px; }
 QLabel#HeroTitle { color: %5; font-size: 24px; font-weight: 700; background: transparent; }
 QLabel#HeroSub { color: %4; font-size: 13px; background: transparent; }
@@ -78,8 +88,8 @@ QLabel#ThemeBanner { border-radius: 12px; }
 QLabel#QuickTitle { color: %5; font-size: 17px; font-weight: 800; padding: 2px 0 10px 0; qproperty-alignment: AlignCenter; }
 QToolButton#DashCard { min-height: 96px; max-height: 96px; min-width: 0; font-size: 14px; font-weight: 650; padding: 10px 16px; }
 
-QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; }
-QLabel#ReadyDot { color: #3ddc84; font-weight: 600; }
+QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; background: transparent; }
+QLabel#ReadyDot { color: #3ddc84; font-weight: 600; background: transparent; }
 QPushButton#HeaderButton { background: transparent; color: %5; border: none; padding: 4px 10px; }
 QPushButton#HeaderButton:hover { color: %6; }
 QLabel#SectionTitle { color: %5; font-size: 14px; font-weight: 600; }

@@ -88,7 +88,8 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
         const QRect target = rect();
-        painter.fillRect(target, QColor(7, 8, 12));
+        const QColor fill = palette().color(QPalette::Window);
+        painter.fillRect(target, fill);
         if (source_.isNull() || target.width() <= 0 || target.height() <= 0)
             return;
         // Fit the whole logo. Never crop the emblem or the wordmark.
