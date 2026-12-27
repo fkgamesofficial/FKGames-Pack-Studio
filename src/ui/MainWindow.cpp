@@ -57,29 +57,46 @@ class ThemeLogoBar final : public QWidget {
 public:
     explicit ThemeLogoBar(QWidget* parent = nullptr) : QWidget(parent) {
         setObjectName(QStringLiteral("TopLogo"));
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        setMinimumHeight(220);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setMinimumHeight(300);
     }
 
     void setSource(const QPixmap& pixmap) {
         source_ = pixmap;
+        fitToWidth();
         update();
     }
 
+    void fitToWidth() {
+        const int w = qMax(1, width());
+        if (source_.isNull() || source_.width() <= 0)
+            return;
+        // Full logo, no crop. Height follows the original image ratio.
+        const int ideal = qRound(w * (double(source_.height()) / double(source_.width())));
+        const int capped = qBound(300, ideal, 460);
+        if (height() != capped)
+            setFixedHeight(capped);
+    }
+
 protected:
+    void resizeEvent(QResizeEvent* event) override {
+        QWidget::resizeEvent(event);
+        fitToWidth();
+    }
+
     void paintEvent(QPaintEvent*) override {
         QPainter painter(this);
         painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
         const QRect target = rect();
-        if (source_.isNull() || target.width() <= 0 || target.height() <= 0) {
-            painter.fillRect(target, QColor(7, 8, 12));
+        painter.fillRect(target, QColor(7, 8, 12));
+        if (source_.isNull() || target.width() <= 0 || target.height() <= 0)
             return;
-        }
-        const QPixmap scaled = source_.scaled(target.size(), Qt::KeepAspectRatioByExpanding,
+        // Fit the whole logo. Never crop the emblem or the wordmark.
+        const QPixmap scaled = source_.scaled(target.size(), Qt::KeepAspectRatio,
                                               Qt::SmoothTransformation);
-        const int x = (scaled.width() - target.width()) / 2;
-        const int y = (scaled.height() - target.height()) / 2;
-        painter.drawPixmap(target, scaled, QRect(x, y, target.width(), target.height()));
+        const int x = (target.width() - scaled.width()) / 2;
+        const int y = (target.height() - scaled.height()) / 2;
+        painter.drawPixmap(x, y, scaled);
     }
 
 private:
@@ -120,7 +137,7 @@ void MainWindow::buildUi() {
     auto* top = new ThemeLogoBar(central);
     topLogoBar_ = top;
     top->setObjectName(QStringLiteral("TopBar"));
-    top->setFixedHeight(220);
+    top->setFixedHeight(340);
     shell->addWidget(top);
     updateThemeLogo();
     auto* body = new QWidget(central);

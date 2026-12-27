@@ -154,14 +154,14 @@ static QToolButton* actionCard(QWidget* parent, const QString& iconPath,
                                QStyle::StandardPixmap fallbackIcon = QStyle::SP_FileIcon) {
     auto* btn = new QToolButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
-    btn->setMinimumHeight(72);
-    btn->setMaximumHeight(72);
+    btn->setMinimumHeight(96);
+    btn->setMaximumHeight(96);
     btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     btn->setIcon(iconPath.startsWith(QStringLiteral("action:"))
         ? actionIcon(iconPath.mid(7))
         : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
-    btn->setIconSize(QSize(28, 28));
+    btn->setIconSize(QSize(36, 36));
     btn->setText(title);
     btn->setToolTip(hint);
     btn->setLayoutDirection(Qt::LeftToRight);
@@ -279,8 +279,8 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         auto* card = actionCard(this, themedIcon, tr2(item.title, item.titleEn),
                                 tr2(item.hint, item.hintEn), item.fallbackIcon);
         card->setObjectName(QStringLiteral("DashCard_%1").arg(item.page));
-        card->setMinimumHeight(72);
-        card->setMaximumHeight(72);
+        card->setMinimumHeight(96);
+        card->setMaximumHeight(96);
         card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         const int page = item.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
