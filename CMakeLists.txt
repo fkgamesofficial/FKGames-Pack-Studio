@@ -29,6 +29,7 @@ add_library(fkgames_core STATIC
     src/format/eter/McozObject.cpp
     src/format/eter/EixIndexParser.cpp
     src/format/eter/EpkDataReader.cpp
+    src/format/mdp/MdpReader.cpp
     src/format/probe/UnknownPackProbe.cpp
     src/format/fkgames/FkGamesReader.cpp
     src/format/fkgames/FkGamesWriter.cpp
@@ -107,6 +108,9 @@ if(FKGAMES_BUILD_TESTS)
     enable_testing()
     add_test(NAME fkgames_tests COMMAND fkgames_tests)
     add_test(NAME fkgames_crypto_tests COMMAND fkgames_crypto_tests)
+    add_executable(fkgames_mdp_tests tests/test_mdp.cpp)
+    target_link_libraries(fkgames_mdp_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_mdp_tests COMMAND fkgames_mdp_tests)
     add_test(NAME fkgames_eixepk_tests COMMAND fkgames_eixepk_tests)
     add_executable(fkgames_unpack_tests
         tests/test_unpack_flow.cpp

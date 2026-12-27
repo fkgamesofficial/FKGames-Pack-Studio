@@ -7,3 +7,8 @@
 | EIX/EPK Type 0,1,3,4,5,6 | Desteklenmiyor | Bağımsız örnek yok |
 | Metin2 istemci .fkgames okuma | Yok | İstemci kaynağı yok |
 | AES-256-GCM | Yok | OpenSSL bu ortamda yok, kod uygulanmadı |
+
+## Deneysel
+
+- `.mdp`: içerik çıkarma doğrulandı (Type 2 veri anahtarı + XTEA + LZO). Dosya adları yok. Ayrıntı: docs/MDP_FORMAT.md
+- `data00.mdx`, uzantısız `root`, `root.pak`: çözülmedi.
