@@ -17,6 +17,8 @@ class SettingsPage;
 
 namespace fkgames {
 
+class ThemeLogoBar;
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -49,6 +51,7 @@ protected:
     ui::DashboardPage* dashboard_{nullptr};
     ui::SettingsPage* settings_{nullptr};
     ui::LogPage* logPage_{nullptr};
+    ThemeLogoBar* topLogoBar_{nullptr};
 };
 
 } // namespace fkgames
