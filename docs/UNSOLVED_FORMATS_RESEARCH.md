@@ -46,3 +46,30 @@ Orijinal dosyalar değiştirilmedi; yalnızca kopyalar analiz edildi.
 - .fkgames v1
 
 Bu formatlar için sahte okuyucu veya destek iddiası eklenmedi.
+
+## Ek Araştırma (Master Directive sonrası)
+
+### Kaynaklar
+- Metin2Dev Crypted Object / EterPack dokümantasyonu: Type 1 = LZO (XTEA yok), Type 2 = LZO+XTEA.
+- Metin2 Archives Manager ve 42pak-generator gibi araçlar standart EterPack ve yeni VPK formatlarını hedefliyor; özel SZP3 veya PAK\0 v10 için kanıt bulunamadı.
+- Client key extraction yöntemleri (DevILL.dll / EterWizard) runtime gerektiriyor; bu ortamda uygulanamaz.
+
+### Type 1 Ek Testler
+- Saf LZO1X denemeleri (skip 0/4/8/12/16, beklenen boyutlar 500–2002) → 0 başarılı.
+- Payload "MCOZ" ile başlıyor; standart Type 1 LZO akışıyla uyumsuz.
+- Sonuç değişmedi: **ÇÖZÜLEMEDİ**.
+
+### Emperia2
+- EXE içinde ZSTD hata string’leri mevcut (önceki LZO’ya ek).
+- SZP3 yapısı doğrulandı ancak doğru anahtar/türetme ve zstd/LZO sırası bulunamadı.
+- **ÇÖZÜLEMEDİ**.
+
+### Battle2
+- MAC verification error string’i doğrulandı.
+- Standart AES-GCM varsayımı hâlâ kanıtlanmadı; anahtar kaynağı yok.
+- **ÇÖZÜLEMEDİ**.
+
+### Ortam Sınırları
+- Mevcut araçlar: python3 (lzo, cryptography, zlib), g++, objdump, strings.
+- Eksik: Ghidra/IDA, Windows runtime, 7z/binwalk, snappy/lz4 kütüphaneleri, client çalıştırma imkânı.
+- Windows x64 Release derlemesi bu Linux ortamında yapılamaz.
