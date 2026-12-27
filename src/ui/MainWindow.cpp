@@ -196,15 +196,6 @@ void MainWindow::buildUi() {
     applyLanguage(savedLang);
     headerLay->addWidget(pageTitle_);
     headerLay->addStretch();
-    themeBox->setParent(header);
-    headerLay->addWidget(themeBox);
-    auto* discordBtn = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), header);
-    discordBtn->setObjectName(QStringLiteral("DiscordButton"));
-    connect(discordBtn, &QPushButton::clicked, this, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
-    });
-    headerLay->addWidget(discordBtn);
-
     headerLay->addWidget(ready);
     headerLay->addWidget(lang);
     auto* themeBox = new QComboBox(header);
