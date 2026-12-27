@@ -34,6 +34,7 @@ private:
     Backend backend_{Backend::PasswordProtected};
     bool unlocked_{false};
     std::vector<std::uint8_t> masterKey_;
+    std::vector<std::uint8_t> salt_;
 };
 
 } // namespace fkgames

@@ -54,6 +54,32 @@ target_include_directories(fkgames_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto.so.3 PATHS /usr/lib/x86_64-linux-gnu)
+find_library(FKGAMES_LIBARGON2 NAMES argon2 libargon2 libargon2.so.1 PATHS /usr/lib/x86_64-linux-gnu)
+find_library(FKGAMES_LIBZSTD NAMES zstd libzstd libzstd.so.1 PATHS /usr/lib/x86_64-linux-gnu)
+if(FKGAMES_LIBCRYPTO)
+    target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_OPENSSL=1)
+    target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBCRYPTO})
+    message(STATUS "OpenSSL crypto: ${FKGAMES_LIBCRYPTO}")
+else()
+    message(STATUS "OpenSSL crypto not found; AES-GCM/HKDF/nonce stay NotImplemented")
+endif()
+if(FKGAMES_LIBARGON2)
+    target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_ARGON2=1)
+    target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBARGON2})
+    message(STATUS "Argon2: ${FKGAMES_LIBARGON2}")
+else()
+    message(STATUS "libargon2 not found; Argon2id stays NotImplemented")
+endif()
+if(FKGAMES_LIBZSTD)
+    target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_ZSTD=1)
+    target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBZSTD})
+    message(STATUS "Zstd: ${FKGAMES_LIBZSTD}")
+else()
+    message(STATUS "libzstd not found; Zstd stays NotImplemented")
+endif()
+
+
 target_compile_definitions(fkgames_core PUBLIC
     FKGAMES_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
     FKGAMES_VERSION_MINOR=${PROJECT_VERSION_MINOR}
@@ -67,6 +93,10 @@ if(FKGAMES_BUILD_TESTS)
     add_executable(fkgames_tests
         tests/test_analysis.cpp
     )
+    add_executable(fkgames_crypto_tests
+        tests/test_crypto.cpp
+    )
+    target_link_libraries(fkgames_crypto_tests PRIVATE fkgames_core)
     target_link_libraries(fkgames_tests PRIVATE fkgames_core)
     add_executable(fkgames_eixepk_tests
         tests/test_eixepk.cpp
@@ -76,6 +106,7 @@ if(FKGAMES_BUILD_TESTS)
         FKGAMES_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     enable_testing()
     add_test(NAME fkgames_tests COMMAND fkgames_tests)
+    add_test(NAME fkgames_crypto_tests COMMAND fkgames_crypto_tests)
     add_test(NAME fkgames_eixepk_tests COMMAND fkgames_eixepk_tests)
     add_executable(fkgames_unpack_tests
         tests/test_unpack_flow.cpp
