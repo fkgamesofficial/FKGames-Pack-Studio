@@ -29,6 +29,8 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QPixmap>
+#include <QPainter>
+#include <QPaintEvent>
 #include <QResizeEvent>
 #include <QSizePolicy>
 #include <QTimer>
@@ -50,6 +52,41 @@
 #include <QVBoxLayout>
 
 namespace fkgames {
+
+class ThemeLogoBar final : public QWidget {
+public:
+    explicit ThemeLogoBar(QWidget* parent = nullptr) : QWidget(parent) {
+        setObjectName(QStringLiteral("TopLogo"));
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        setMinimumHeight(220);
+    }
+
+    void setSource(const QPixmap& pixmap) {
+        source_ = pixmap;
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        const QRect target = rect();
+        if (source_.isNull() || target.width() <= 0 || target.height() <= 0) {
+            painter.fillRect(target, QColor(7, 8, 12));
+            return;
+        }
+        const QPixmap scaled = source_.scaled(target.size(), Qt::KeepAspectRatioByExpanding,
+                                              Qt::SmoothTransformation);
+        const int x = (scaled.width() - target.width()) / 2;
+        const int y = (scaled.height() - target.height()) / 2;
+        painter.drawPixmap(target, scaled, QRect(x, y, target.width(), target.height()));
+    }
+
+private:
+    QPixmap source_;
+};
+
+
 
 using ui::msg;
 using ui::tr2;
@@ -80,21 +117,11 @@ void MainWindow::buildUi() {
     auto* shell = new QVBoxLayout(central);
     shell->setContentsMargins(10, 10, 10, 8);
     shell->setSpacing(8);
-    auto* top = new QFrame(central);
+    auto* top = new ThemeLogoBar(central);
     top->setObjectName(QStringLiteral("TopBar"));
-    top->setFixedHeight(210);
-    auto* topLay = new QHBoxLayout(top);
-    topLay->setContentsMargins(0, 0, 0, 0);
-    topLay->setSpacing(0);
-    auto* mark = new QLabel(top);
-    mark->setObjectName(QStringLiteral("TopLogo"));
-    mark->setAlignment(Qt::AlignCenter);
-    mark->setScaledContents(false);
-    mark->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    mark->setMinimumHeight(210);
-    topLay->addWidget(mark, 1);
-    QTimer::singleShot(0, this, [this]() { updateThemeLogo(); });
+    top->setFixedHeight(220);
     shell->addWidget(top);
+    updateThemeLogo();
     auto* body = new QWidget(central);
     auto* layout = new QHBoxLayout(body);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -410,29 +437,14 @@ int MainWindow::topBarWidth() const {
 }
 
 void MainWindow::updateThemeLogo() {
-    auto* mark = findChild<QLabel*>(QStringLiteral("TopLogo"));
+    auto* mark = findChild<ThemeLogoBar*>(QStringLiteral("TopBar"));
     if (!mark) return;
     QString id = ui::currentThemeId();
     if (id.isEmpty()) id = QStringLiteral("obsidian");
     QPixmap src(QStringLiteral(":/brand/logo-%1.png").arg(id));
     if (src.isNull()) src.load(QStringLiteral(":/brand/logo-obsidian.png"));
-    if (src.isNull() || src.height() <= 0) return;
-
-    const int w = qMax(1, mark->width() > 20 ? mark->width() : topBarWidth());
-    const int h = qMax(1, mark->height() > 20 ? mark->height() : 210);
-    const qreal dpr = mark->devicePixelRatioF();
-    // Cover the full top bar from the original theme logo. No downscale of the
-    // source file; runtime scale uses smooth high-quality transform only.
-    QPixmap scaled = src.scaled(
-        qMax(1, qRound(w * dpr)),
-        qMax(1, qRound(h * dpr)),
-        Qt::KeepAspectRatioByExpanding,
-        Qt::SmoothTransformation);
-    const int cx = qMax(0, (scaled.width() - qRound(w * dpr)) / 2);
-    const int cy = qMax(0, (scaled.height() - qRound(h * dpr)) / 2);
-    QPixmap cropped = scaled.copy(cx, cy, qRound(w * dpr), qRound(h * dpr));
-    cropped.setDevicePixelRatio(dpr);
-    mark->setPixmap(cropped);
+    if (src.isNull()) return;
+    mark->setSource(src);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event) {

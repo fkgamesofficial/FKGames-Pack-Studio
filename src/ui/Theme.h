@@ -55,7 +55,7 @@ inline QString themeStylesheet(const ThemePalette& t) {
 * { font-family: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; font-size: 13px; }
 QMainWindow, QWidget { background-color: %1; color: %5; }
 QWidget#AppShell { background-color: %1; border: 1px solid %8; border-radius: 14px; }
-QFrame#TopBar { background-color: #07080c; border: 1px solid %8; border-radius: 10px; }
+QWidget#TopBar { background-color: #07080c; border: 1px solid %8; border-radius: 10px; }
 QLabel#TopLogo { background: transparent; border: none; }
 QLabel#TopTitle, QLabel#NavBrand { color: %5; font-size: 14px; font-weight: 700; }
 QPushButton#DiscordButton { background-color: %3; color: %5; border: 1px solid %8; border-radius: 8px; padding: 6px 12px; }
