@@ -35,6 +35,7 @@ private:
     void buildMenu();
     void addNavItem(const QString& text, int standardIcon);
     void updateThemeLogo();
+    int topBarWidth() const;
 protected:
     void resizeEvent(QResizeEvent* event) override;
 

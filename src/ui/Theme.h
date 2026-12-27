@@ -75,8 +75,8 @@ QFrame#HeroFrame { background-color: %2; border: 1px solid %8; border-radius: 12
 QLabel#HeroTitle { color: %5; font-size: 24px; font-weight: 700; background: transparent; }
 QLabel#HeroSub { color: %4; font-size: 13px; background: transparent; }
 QLabel#ThemeBanner { border-radius: 12px; }
-QLabel#QuickTitle { color: %5; font-size: 15px; font-weight: 700; padding: 4px 0 8px 0; qproperty-alignment: AlignCenter; }
-QToolButton#DashCard { min-height: 108px; min-width: 0; font-size: 13px; font-weight: 600; padding: 10px 6px; }
+QLabel#QuickTitle { color: %5; font-size: 17px; font-weight: 800; padding: 2px 0 10px 0; qproperty-alignment: AlignCenter; }
+QToolButton#DashCard { min-height: 72px; max-height: 72px; min-width: 0; font-size: 13px; font-weight: 650; padding: 8px 14px; }
 
 QLabel#HeaderTitle { font-size: 18px; font-weight: 600; color: %5; }
 QLabel#ReadyDot { color: #3ddc84; font-weight: 600; }
@@ -86,7 +86,7 @@ QLabel#SectionTitle { color: %5; font-size: 14px; font-weight: 600; }
 QLabel#ProfileName { font-size: 18px; font-weight: 700; color: %5; }
 QLabel#PageSubtitle { color: %4; }
 QFrame#ProfileBar, QFrame#Panel { background-color: %2; border: 1px solid %8; border-radius: 8px; }
-QToolButton#DashCard { background-color: %2; color: %5; border: 1px solid %8; border-radius: 8px; padding: 12px 6px; font-size: 13px; font-weight: 600; }
+QToolButton#DashCard { background-color: %2; color: %5; border: 1px solid %8; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 650; text-align: left; }
 QToolButton#DashCard:hover { border-color: %6; background-color: %2; }
 QToolButton#DashCard:disabled { color: %4; background-color: %1; }
 QPushButton { background-color: %6; color: %7; border: none; border-radius: 6px; padding: 7px 14px; }

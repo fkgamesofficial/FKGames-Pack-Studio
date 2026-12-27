@@ -31,6 +31,7 @@
 #include <QPixmap>
 #include <QResizeEvent>
 #include <QSizePolicy>
+#include <QTimer>
 #include <QtGlobal>
 #include <QLabel>
 #include <QListWidget>
@@ -81,17 +82,18 @@ void MainWindow::buildUi() {
     shell->setSpacing(8);
     auto* top = new QFrame(central);
     top->setObjectName(QStringLiteral("TopBar"));
-    top->setFixedHeight(128);
+    top->setFixedHeight(210);
     auto* topLay = new QHBoxLayout(top);
     topLay->setContentsMargins(0, 0, 0, 0);
+    topLay->setSpacing(0);
     auto* mark = new QLabel(top);
     mark->setObjectName(QStringLiteral("TopLogo"));
     mark->setAlignment(Qt::AlignCenter);
     mark->setScaledContents(false);
     mark->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    mark->setMinimumHeight(210);
     topLay->addWidget(mark, 1);
-    top->setFixedHeight(132);
-    updateThemeLogo();
+    QTimer::singleShot(0, this, [this]() { updateThemeLogo(); });
     shell->addWidget(top);
     auto* body = new QWidget(central);
     auto* layout = new QHBoxLayout(body);
@@ -401,6 +403,12 @@ void MainWindow::applyLanguage(const QString& code) {
 }
 
 
+int MainWindow::topBarWidth() const {
+    auto* top = findChild<QFrame*>(QStringLiteral("TopBar"));
+    if (top && top->width() > 20) return top->width();
+    return qMax(960, width() - 20);
+}
+
 void MainWindow::updateThemeLogo() {
     auto* mark = findChild<QLabel*>(QStringLiteral("TopLogo"));
     if (!mark) return;
@@ -410,9 +418,11 @@ void MainWindow::updateThemeLogo() {
     if (src.isNull()) src.load(QStringLiteral(":/brand/logo-obsidian.png"));
     if (src.isNull() || src.height() <= 0) return;
 
-    const int w = qMax(1, mark->width() > 20 ? mark->width() : 960);
-    const int h = qMax(1, mark->height() > 20 ? mark->height() : 132);
+    const int w = qMax(1, mark->width() > 20 ? mark->width() : topBarWidth());
+    const int h = qMax(1, mark->height() > 20 ? mark->height() : 210);
     const qreal dpr = mark->devicePixelRatioF();
+    // Cover the full top bar from the original theme logo. No downscale of the
+    // source file; runtime scale uses smooth high-quality transform only.
     QPixmap scaled = src.scaled(
         qMax(1, qRound(w * dpr)),
         qMax(1, qRound(h * dpr)),

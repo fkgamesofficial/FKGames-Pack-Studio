@@ -154,15 +154,17 @@ static QToolButton* actionCard(QWidget* parent, const QString& iconPath,
                                QStyle::StandardPixmap fallbackIcon = QStyle::SP_FileIcon) {
     auto* btn = new QToolButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
-    btn->setMinimumHeight(112);
-    btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    btn->setMinimumHeight(72);
+    btn->setMaximumHeight(72);
+    btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    btn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     btn->setIcon(iconPath.startsWith(QStringLiteral("action:"))
         ? actionIcon(iconPath.mid(7))
         : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
-    btn->setIconSize(QSize(40, 40));
+    btn->setIconSize(QSize(28, 28));
     btn->setText(title);
     btn->setToolTip(hint);
+    btn->setLayoutDirection(Qt::LeftToRight);
     return btn;
 }
 
@@ -240,16 +242,18 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     auto* quickHead = new QLabel(tr2("Hızlı İşlemler", "Quick Actions"), this);
     quickHead->setObjectName(QStringLiteral("QuickTitle"));
     quickHead->setAlignment(Qt::AlignCenter);
-    quickHead->setFixedHeight(28);
+    quickHead->setFixedHeight(34);
+    QFont qf = quickHead->font();
+    qf.setBold(true);
+    qf.setPointSize(13);
+    quickHead->setFont(qf);
     actionsLay->addWidget(quickHead);
     auto* cards = new QGridLayout();
     cards->setContentsMargins(0, 0, 0, 0);
-    cards->setHorizontalSpacing(10);
-    cards->setVerticalSpacing(10);
+    cards->setHorizontalSpacing(12);
+    cards->setVerticalSpacing(12);
     for (int column = 0; column < 3; ++column)
         cards->setColumnStretch(column, 1);
-    for (int row = 0; row < 3; ++row)
-        cards->setRowStretch(row, 1);
     const struct {
         const char* icon;
         const char* title;
@@ -275,17 +279,14 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         auto* card = actionCard(this, themedIcon, tr2(item.title, item.titleEn),
                                 tr2(item.hint, item.hintEn), item.fallbackIcon);
         card->setObjectName(QStringLiteral("DashCard_%1").arg(item.page));
-        card->setMinimumHeight(92);
-        card->setMaximumHeight(112);
+        card->setMinimumHeight(72);
+        card->setMaximumHeight(72);
         card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         const int page = item.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
-        card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        card->setMinimumHeight(108);
         cards->addWidget(card, i / 3, i % 3);
     }
     for (int c = 0; c < 3; ++c) cards->setColumnStretch(c, 1);
-    for (int r = 0; r < 3; ++r) cards->setRowStretch(r, 1);
     actionsLay->addLayout(cards);
     body->addWidget(actions, 3);
 
@@ -375,7 +376,7 @@ void DashboardPage::retranslate() {
         {10, "İşlem Kayıtları", "Operation Logs", "İşlem geçmişini görüntüle", "View operation history", "action:compare", QStyle::SP_FileIcon},
     };
     for (const auto& item : cards) {
-        if (auto* b = findChild<QPushButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
+        if (auto* b = findChild<QToolButton*>(QStringLiteral("DashCard_%1").arg(item.page))) {
             b->setText(tr2(item.title, item.titleEn));
             b->setToolTip(tr2(item.hint, item.hintEn));
             const QString iconSpec = QString::fromUtf8(item.icon);
