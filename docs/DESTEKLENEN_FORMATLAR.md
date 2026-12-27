@@ -11,7 +11,7 @@
 ## Deneysel / kısmi inceleme
 
 - data00.mdp: Type 2 XTEA + LZO1X ile 55/55 blok açıldı; özgün dosya adları için data00.mdx indeksi çözülmedi.
-- property.mdp: şifresiz MCOZ + LZO1X kayıtları okunabiliyor; örnek dosyanın son 3.082 baytı henüz sınıflandırılmadı.
+- property.mdp: şifresiz MCOZ + LZO1X ile 2.572 kayıt açıldı; 1.699 kayıtta buildingfile yolu bulundu.
 - data00.mdx / property.mdx: indeks şeması ve şifreleme anahtarı doğrulanmadı.
 - Emperia2 uzantısız root: MCOZ/SZP3 imzaları bulundu; içerik çözülemedi.
 - Battle2 root.pak: PAK başlığı ve indeks konumu/sayısı tanımlandı; indeks çözülemedi.
