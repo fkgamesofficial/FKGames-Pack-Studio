@@ -10,5 +10,7 @@
 
 ## Deneysel
 
-- `.mdp`: içerik çıkarma doğrulandı (Type 2 veri anahtarı + XTEA + LZO). Dosya adları yok. Ayrıntı: docs/MDP_FORMAT.md
-- `data00.mdx`, uzantısız `root`, `root.pak`: çözülmedi.
+- `.mdp` tür 2: içerik çıkarma doğrulandı (Type 2 veri anahtarı + XTEA + LZO).
+- `.mdx`: Ruby indeks anahtarıyla açıldı (`EPKD` v2, dosya adları ve ofsetler). `property.mdx` 2586 ad, `data00.mdx` 192 kayıt.
+- `.mdp` tür 1: henüz açılmıyor.
+- Emperia2 uzantısız `root` ve Battle2 `root.pak`: yapı görüldü, içerik açılmadı. Ayrıntı: docs/MDP_FORMAT.md
