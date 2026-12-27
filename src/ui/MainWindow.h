@@ -35,6 +35,8 @@ private:
     void buildMenu();
     void addNavItem(const QString& text, int standardIcon);
     void updateThemeLogo();
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
     QListWidget* nav_{nullptr};
     QStackedWidget* stack_{nullptr};

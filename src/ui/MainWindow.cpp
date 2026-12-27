@@ -29,6 +29,8 @@
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QPixmap>
+#include <QResizeEvent>
+#include <QSizePolicy>
 #include <QtGlobal>
 #include <QLabel>
 #include <QListWidget>
@@ -79,16 +81,17 @@ void MainWindow::buildUi() {
     shell->setSpacing(8);
     auto* top = new QFrame(central);
     top->setObjectName(QStringLiteral("TopBar"));
+    top->setFixedHeight(128);
     auto* topLay = new QHBoxLayout(top);
-    topLay->setContentsMargins(12, 8, 12, 8);
+    topLay->setContentsMargins(0, 0, 0, 0);
     auto* mark = new QLabel(top);
     mark->setObjectName(QStringLiteral("TopLogo"));
     mark->setAlignment(Qt::AlignCenter);
     mark->setScaledContents(false);
-    topLay->addWidget(mark, 0, Qt::AlignCenter);
+    mark->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    topLay->addWidget(mark, 1);
+    top->setFixedHeight(132);
     updateThemeLogo();
-    topLay->setAlignment(mark, Qt::AlignHCenter | Qt::AlignVCenter);
-    top->setFixedHeight(104);
     shell->addWidget(top);
     auto* body = new QWidget(central);
     auto* layout = new QHBoxLayout(body);
@@ -193,6 +196,14 @@ void MainWindow::buildUi() {
     applyLanguage(savedLang);
     headerLay->addWidget(pageTitle_);
     headerLay->addStretch();
+    themeBox->setParent(header);
+    headerLay->addWidget(themeBox);
+    auto* discordBtn = new QPushButton(QStringLiteral("Discord: FKGamesOfficial"), header);
+    discordBtn->setObjectName(QStringLiteral("DiscordButton"));
+    connect(discordBtn, &QPushButton::clicked, this, []() {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://discord.gg/wsTXZMfReQ")));
+    });
+    headerLay->addWidget(discordBtn);
 
     headerLay->addWidget(ready);
     headerLay->addWidget(lang);
@@ -408,19 +419,24 @@ void MainWindow::updateThemeLogo() {
     if (src.isNull()) src.load(QStringLiteral(":/brand/logo-obsidian.png"));
     if (src.isNull() || src.height() <= 0) return;
 
-    // Use the dedicated high-resolution horizontal brand artwork without
-    // stretching or cropping it. Qt keeps the original aspect ratio.
-    src.load(QStringLiteral(":/brand/logo-wide.png"));
+    const int w = qMax(1, mark->width() > 20 ? mark->width() : 960);
+    const int h = qMax(1, mark->height() > 20 ? mark->height() : 132);
     const qreal dpr = mark->devicePixelRatioF();
-    const QSize logicalSize(560, 92);
     QPixmap scaled = src.scaled(
-        qMax(1, qRound(logicalSize.width() * dpr)),
-        qMax(1, qRound(logicalSize.height() * dpr)),
-        Qt::KeepAspectRatio,
+        qMax(1, qRound(w * dpr)),
+        qMax(1, qRound(h * dpr)),
+        Qt::KeepAspectRatioByExpanding,
         Qt::SmoothTransformation);
-    scaled.setDevicePixelRatio(dpr);
-    mark->setPixmap(scaled);
-    mark->setFixedSize(logicalSize);
+    const int cx = qMax(0, (scaled.width() - qRound(w * dpr)) / 2);
+    const int cy = qMax(0, (scaled.height() - qRound(h * dpr)) / 2);
+    QPixmap cropped = scaled.copy(cx, cy, qRound(w * dpr), qRound(h * dpr));
+    cropped.setDevicePixelRatio(dpr);
+    mark->setPixmap(cropped);
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event) {
+    QMainWindow::resizeEvent(event);
+    updateThemeLogo();
 }
 
 void MainWindow::buildMenu() {

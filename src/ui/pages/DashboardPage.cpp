@@ -20,6 +20,7 @@
 #include <QGraphicsDropShadowEffect>
 #include <QResizeEvent>
 #include <QPushButton>
+#include <QToolButton>
 #include <QSizePolicy>
 #include <QStyle>
 #include <QVBoxLayout>
@@ -103,6 +104,18 @@ static QIcon actionIcon(const QString& kind) {
         p.drawLine(56, 41, 68, 41);
         p.drawLine(56, 51, 68, 51);
         p.drawLine(45, 45, 51, 45);
+    } else if (kind == QStringLiteral("security")) {
+        p.drawRoundedRect(QRectF(30, 40, 36, 30), 6, 6);
+        p.drawArc(QRectF(34, 22, 28, 28), 0, 180 * 16);
+    } else if (kind == QStringLiteral("batch")) {
+        p.drawRoundedRect(QRectF(22, 28, 34, 40), 4, 4);
+        p.drawRoundedRect(QRectF(32, 22, 34, 40), 4, 4);
+        p.drawRoundedRect(QRectF(42, 34, 34, 40), 4, 4);
+    } else if (kind == QStringLiteral("logs")) {
+        p.drawRoundedRect(QRectF(24, 20, 48, 56), 5, 5);
+        p.drawLine(34, 36, 62, 36);
+        p.drawLine(34, 48, 62, 48);
+        p.drawLine(34, 60, 52, 60);
     }
     return QIcon(pixmap);
 }
@@ -136,17 +149,18 @@ private:
     QPixmap source_;
 };
 
-static QPushButton* actionCard(QWidget* parent, const QString& iconPath,
+static QToolButton* actionCard(QWidget* parent, const QString& iconPath,
                                const QString& title, const QString& hint,
                                QStyle::StandardPixmap fallbackIcon = QStyle::SP_FileIcon) {
-    auto* btn = new QPushButton(parent);
+    auto* btn = new QToolButton(parent);
     btn->setObjectName(QStringLiteral("DashCard"));
-    btn->setMinimumHeight(104);
+    btn->setMinimumHeight(112);
     btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    btn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     btn->setIcon(iconPath.startsWith(QStringLiteral("action:"))
         ? actionIcon(iconPath.mid(7))
         : (iconPath.isEmpty() ? parent->style()->standardIcon(fallbackIcon) : QIcon(iconPath)));
-    btn->setIconSize(QSize(44, 44));
+    btn->setIconSize(QSize(40, 40));
     btn->setText(title);
     btn->setToolTip(hint);
     return btn;
@@ -225,8 +239,8 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
     actionsLay->setSpacing(4);
     auto* quickHead = new QLabel(tr2("Hızlı İşlemler", "Quick Actions"), this);
     quickHead->setObjectName(QStringLiteral("QuickTitle"));
-    quickHead->setFixedHeight(22);
-    quickHead->setStyleSheet(QStringLiteral("font-size: 12px; font-weight: 600; padding: 0; margin: 0;"));
+    quickHead->setAlignment(Qt::AlignCenter);
+    quickHead->setFixedHeight(28);
     actionsLay->addWidget(quickHead);
     auto* cards = new QGridLayout();
     cards->setContentsMargins(0, 0, 0, 0);
@@ -251,9 +265,9 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         {"action:files", "Dosya Yöneticisi", "File Manager", "Paket dosyalarını yönet", "Manage package files", 1, QStyle::SP_DirIcon},
         {"action:analysis", "Paket Analizi", "Pack Analysis", "Paket yapısını incele", "Inspect package structure", 2, QStyle::SP_FileDialogContentsView},
         {"action:compare", "Karşılaştır", "Compare Packs", "İki paketin farklarını bul", "Find differences between two packs", 7, QStyle::SP_FileDialogDetailedView},
-        {"action:analysis", "Şifreleme", "Security", "Güvenlik araçlarını aç", "Open security tools", 6, QStyle::SP_MessageBoxInformation},
-        {"action:files", "Toplu İşlemler", "Batch Operations", "Birden fazla paketi işle", "Process multiple packages", 8, QStyle::SP_FileDialogListView},
-        {"action:compare", "İşlem Kayıtları", "Operation Logs", "İşlem geçmişini görüntüle", "View operation history", 10, QStyle::SP_FileIcon},
+        {"action:security", "Şifreleme", "Encryption", "Şifreleme durumu", "Encryption status", 6, QStyle::SP_MessageBoxInformation},
+        {"action:batch", "Toplu İşlemler", "Batch", "Klasördeki paketleri çıkar", "Extract packs in a folder", 8, QStyle::SP_FileDialogListView},
+        {"action:logs", "İşlem Kayıtları", "Logs", "İşlem kayıtlarını gör", "View operation logs", 10, QStyle::SP_FileIcon},
     };
     for (int i = 0; i < 9; ++i) {
         const auto& item = items[i];
@@ -266,8 +280,12 @@ DashboardPage::DashboardPage(QWidget* parent) : QWidget(parent) {
         card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         const int page = item.page;
         connect(card, &QPushButton::clicked, this, [this, page]() { emit requestNavigate(page); });
+        card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        card->setMinimumHeight(108);
         cards->addWidget(card, i / 3, i % 3);
     }
+    for (int c = 0; c < 3; ++c) cards->setColumnStretch(c, 1);
+    for (int r = 0; r < 3; ++r) cards->setRowStretch(r, 1);
     actionsLay->addLayout(cards);
     body->addWidget(actions, 3);
 
