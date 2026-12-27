@@ -12,9 +12,10 @@ namespace fkgames::mdp {
 
 namespace fs = std::filesystem;
 
-/// Deneysel Metin2 .mdp okuyucu.
-/// Doğrulanan yapı: MCOZ başlık + Type 2 veri anahtarıyla XTEA + 4 bayt MCOZ + LZO1X.
-/// Dosya adları bu dosyada yok. İndeks data00.mdx içindedir ve henüz çözülmedi.
+/// Deneysel MDP kayıt okuyucusu.
+/// data00.mdp: Type 2 veri anahtarıyla XTEA + iç MCOZ + LZO1X.
+/// property.mdp: şifresiz iç MCOZ + LZO1X kayıtları.
+/// Dosya adları data00.mdp için data00.mdx indeksinden gelir; MDX henüz çözülmedi.
 struct MdpEntry {
     std::uint32_t index{0};
     std::uint64_t offset{0};
