@@ -461,8 +461,8 @@ void UnpackPage::pickAndOpen() {
     const bool isMdp = selected.endsWith(".mdp", Qt::CaseInsensitive) || selected.endsWith(".mdx", Qt::CaseInsensitive);
     if (!isFk && !isEix && !isMdp) {
         QMessageBox::warning(this, tr2("Paket Aç", "Open pack"),
-            tr2("Bu dosya desteklenen bir paket değil.\nDesteklenenler: Type 2 EIX/EPK ve .fkgames v1.\nUzantı destek anlamına gelmez.",
-                "This file is not a supported pack.\nSupported: Type 2 EIX/EPK and .fkgames v1.\nAn extension is not support."));
+            tr2("Bu dosya desteklenen bir paket değil.\nDesteklenenler: Type 2 EIX/EPK, .fkgames v1 ve Ruby Type 2 MDP/MDX.\nUzantı destek anlamına gelmez.",
+                "This file is not a supported pack.\nSupported: Type 2 EIX/EPK, .fkgames v1 and Ruby Type 2 MDP/MDX.\nAn extension is not support."));
         return;
     }
     if (isMdp) {
