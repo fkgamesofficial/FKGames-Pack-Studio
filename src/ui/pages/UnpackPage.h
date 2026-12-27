@@ -24,6 +24,7 @@ public:
 public slots:
     void openPair(const QString& eixPath, const QString& epkPath);
     void openFk(const QString& path);
+    void openMdp(const QString& path);
     void extractFk(const QString& path, const QString& outputDir);
     void extractFkIds(const QString& path, const QStringList& ids, const QString& outputDir);
     void extractOne(const QString& eixPath, const QString& epkPath,

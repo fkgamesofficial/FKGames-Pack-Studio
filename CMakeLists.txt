@@ -30,6 +30,7 @@ add_library(fkgames_core STATIC
     src/format/eter/EixIndexParser.cpp
     src/format/eter/EpkDataReader.cpp
     src/format/mdp/MdpReader.cpp
+    src/format/mdp/MdpMdxFormat.cpp
     src/format/probe/UnknownPackProbe.cpp
     src/format/fkgames/FkGamesReader.cpp
     src/format/fkgames/FkGamesWriter.cpp

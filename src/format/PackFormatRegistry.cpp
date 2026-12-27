@@ -2,6 +2,7 @@
 
 #include "format/eter/EixEpkReader.h"
 #include "format/fkgames/FkGamesReader.h"
+#include "format/mdp/MdpMdxFormat.h"
 #include "util/Logger.h"
 #include "util/Language.h"
 
@@ -40,6 +41,7 @@ void PackFormatRegistry::registerBuiltins() {
     // Reader sınıfları IPackFormat'ı da uygular (iskelet)
     registerFormat(std::make_shared<EixEpkFormat>());
     registerFormat(std::make_shared<FkGamesFormat>());
+    registerFormat(std::make_shared<MdpMdxFormat>());
 }
 
 } // namespace fkgames

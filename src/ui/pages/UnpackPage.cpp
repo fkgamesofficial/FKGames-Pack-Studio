@@ -5,6 +5,7 @@
 
 #include "format/eter/EixEpkReader.h"
 #include "format/fkgames/FkGamesReader.h"
+#include "format/mdp/MdpMdxFormat.h"
 #include "util/NameEncoding.h"
 #include "ui/widgets/StatusBanner.h"
 #include "util/Logger.h"
@@ -101,6 +102,28 @@ void UnpackWorker::openPair(const QString& eixPath, const QString& epkPath) {
     emit openCompleted(summary, rows);
 }
 
+
+void UnpackWorker::openMdp(const QString& path) {
+    cancel_.reset();
+    emit progress(msg("MDP/MDX okunuyor"), 10);
+    fkgames::MdpMdxFormat fmt;
+    auto list = fmt.listEntries(std::filesystem::path(path.toStdWString()));
+    if (!list) {
+        emit workFailed(QString::fromStdString(list.error().message));
+        return;
+    }
+    QStringList rows;
+    int i = 0;
+    for (const auto& e : list.value()) {
+        rows << QStringLiteral("%1\t%2\t%3\t%4")
+                    .arg(i)
+                    .arg(QString::fromStdString(e.virtualPath))
+                    .arg(e.rawSize)
+                    .arg(e.flags);
+        ++i;
+    }
+    emit openCompleted(msg("%1 kayıt").arg(rows.size()), rows);
+}
 
 void UnpackWorker::openFk(const QString& path) {
     cancel_.reset();
@@ -431,16 +454,30 @@ void UnpackPage::setBusy(bool busy) {
 void UnpackPage::pickAndOpen() {
     const QString selected = QFileDialog::getOpenFileName(
         this, QStringLiteral("Paket seç"), QString(),
-        QStringLiteral("Desteklenen (*.eix *.fkgames);;EIX (*.eix);;FKGames (*.fkgames);;Tüm Dosyalar (*.*)"));
+        QStringLiteral("Desteklenen (*.eix *.fkgames *.mdp *.mdx);;EIX (*.eix);;FKGames (*.fkgames);;MDP/MDX (*.mdp *.mdx);;Tüm Dosyalar (*.*)"));
     if (selected.isEmpty()) return;
     const bool isFk = selected.endsWith(".fkgames", Qt::CaseInsensitive);
     const bool isEix = selected.endsWith(".eix", Qt::CaseInsensitive);
-    if (!isFk && !isEix) {
+    const bool isMdp = selected.endsWith(".mdp", Qt::CaseInsensitive) || selected.endsWith(".mdx", Qt::CaseInsensitive);
+    if (!isFk && !isEix && !isMdp) {
         QMessageBox::warning(this, tr2("Paket Aç", "Open pack"),
             tr2("Bu dosya desteklenen bir paket değil.\nDesteklenenler: Type 2 EIX/EPK ve .fkgames v1.\nUzantı destek anlamına gelmez.",
                 "This file is not a supported pack.\nSupported: Type 2 EIX/EPK and .fkgames v1.\nAn extension is not support."));
         return;
     }
+    if (isMdp) {
+        if (!confirmAction(this, tr2("Paket Aç", "Open pack"),
+                           QStringLiteral("Açılacak MDP/MDX:\n%1").arg(selected))) return;
+        eixPath_ = selected;
+        epkPath_.clear();
+        pathLabel_->setText(QStringLiteral("MDP/MDX: %1").arg(selected));
+        list_->clear();
+        setBusy(true);
+        status_->setText(QStringLiteral("Okunuyor..."));
+        QMetaObject::invokeMethod(worker_, "openMdp", Qt::QueuedConnection, Q_ARG(QString, selected));
+        return;
+    }
+
     if (isFk) {
         if (!confirmAction(this, tr2("Paket Aç", "Open pack"),
                            QStringLiteral("Açılacak .fkgames:\n%1").arg(selected))) return;
