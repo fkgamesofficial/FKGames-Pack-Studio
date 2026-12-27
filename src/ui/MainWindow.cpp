@@ -118,6 +118,7 @@ void MainWindow::buildUi() {
     shell->setContentsMargins(10, 10, 10, 8);
     shell->setSpacing(8);
     auto* top = new ThemeLogoBar(central);
+    topLogoBar_ = top;
     top->setObjectName(QStringLiteral("TopBar"));
     top->setFixedHeight(220);
     shell->addWidget(top);
@@ -437,7 +438,7 @@ int MainWindow::topBarWidth() const {
 }
 
 void MainWindow::updateThemeLogo() {
-    auto* mark = findChild<ThemeLogoBar*>(QStringLiteral("TopBar"));
+    auto* mark = topLogoBar_;
     if (!mark) return;
     QString id = ui::currentThemeId();
     if (id.isEmpty()) id = QStringLiteral("obsidian");
