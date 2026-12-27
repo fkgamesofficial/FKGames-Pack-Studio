@@ -21,9 +21,9 @@ MdpReader bu blok biçimini okur. Ancak MDX indeksi çözülmeden blokların öz
 - Kayıt başlığı 16 bayt MCOZ; +4 alanı sıfır.
 - +8 sıkıştırılmış, +12 açılmış uzunluk.
 - Başlığın ardından ikinci bir MCOZ imzası ve LZO1X akışı geliyor.
-- Salt okunur ardışık taramada 2.567 kayıt açıldı; 1.694 kayıtta buildingfile yolu bulundu.
+- Salt okunur taramada 2.572 geçerli kayıt açıldı; 1.699 kayıtta buildingfile yolu bulundu.
 - Örnek kayıtlar d:/ymir work/zone/ydragon/...gr2 yollarını ve propertyname, propertytype, shadowflag alanlarını içeriyor.
-- Dosyanın sonundaki 3.082 bayt henüz sınıflandırılmadı; bu yüzden tüm dosya bütünüyle doğrulandı denmiyor.
+- Son çözülen kayıttan sonra kalan 1.718 bayt henüz sınıflandırılmadı.
 
 MdpReader artık hem şifreli data00.mdp hem de şifresiz property.mdp kayıt biçimini okuyacak şekilde genişletildi. Bu, property.mdp içindeki kayıtları çıkarır; tek başına MDX indeksinin yerini tutmaz.
 
@@ -31,7 +31,7 @@ MdpReader artık hem şifreli data00.mdp hem de şifresiz property.mdp kayıt bi
 
 Ruby ZIP'indeki Index; property, data01–data16, logo01, logo02 ve üç alune_* paket adını listeliyor. Gönderilen ZIP'te data00.mdp/.mdx, property.mdp/.mdx ve ilgili istemci EXE'si var; data01–data16 dosyaları ZIP'te yok. TXT klasör ağacı bu dosyaların tam istemci klasöründe bulunduğunu gösteriyor.
 
-data00.mdx ve property.mdx MDX1 + MCOZ ile başlıyor. Denenen Type 2 indeks ve veri XTEA anahtarları bu örneklerde geçerli iç MCOZ/LZO çıktısı üretmedi. İndeks şeması ve MDX şifrelemesi doğrulanmadı. Ruby istemci EXE'sinde LZObject hata dizeleri, XTEA, MCOZ, EncryptIndex ve RetrieveHybridCryptPackKeys sembol dizeleri bulundu; bu statik dizeler tek başına MDX anahtarını veya algoritmasını kanıtlamıyor.
+data00.mdx ve property.mdx MDX1 + MCOZ ile başlıyor. Denenen Type 2 indeks ve veri XTEA anahtarları bu örneklerde geçerli iç MCOZ/LZO çıktısı üretmedi. İndeks şeması ve MDX şifrelemesi doğrulanmadı. Ruby istemci EXE'sinde LZObject hata dizeleri, XTEA, MCOZ, EncryptIndex ve RetrieveHybridCryptPackKeys sembol dizeleri bulundu; Type 2 anahtar DWORD dizileri EXE içinde mevcut. Bu statik bulgular tek başına MDX anahtarını veya algoritmasını kanıtlamıyor.
 
 ## Emperia2 — uzantısız root
 
@@ -53,7 +53,7 @@ Dosya 1.008.101 bayt ve PAK\\0 imzasıyla başlıyor. Başlık alanları:
 ## Destek durumu
 
 - data00.mdp: blok içeriği açılıyor; özgün adlar için MDX çözümü eksik.
-- property.mdp: MCOZ/LZO kayıtları açılıyor; son 3.082 bayt sınıflandırılmadı.
+- property.mdp: MCOZ/LZO kayıtları açılıyor; son 1.718 bayt sınıflandırılmadı.
 - data00.mdx / property.mdx: indeks okuyucu için yeterli şema/anahtar yok.
 - Emperia2 root: desteklenmiyor; SZP3 çevresi tanımlandı, içerik şifrelemesi çözülmedi.
 - Battle2 root.pak: başlık ve indeks konumu/sayısı tanımlandı; indeks çözülmedi.
