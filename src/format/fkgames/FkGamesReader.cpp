@@ -1,3 +1,4 @@
+#include "security/license/LicenseGate.h"
 #include "format/fkgames/FkGamesReader.h"
 #include "format/fkgames/FkGamesWriter.h"
 
@@ -153,6 +154,10 @@ Result<std::vector<std::uint8_t>> readLimited(const fs::path& path) {
 }
 
 Result<std::vector<PackEntryInfo>> FkGamesFormat::listEntries(const fs::path& path) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto buf = readLimited(path);
     if (!buf) return buf.error();
     auto entries = parse(buf.value());
@@ -296,6 +301,10 @@ Result<std::vector<std::uint8_t>> FkGamesFormat::readEntry(const fs::path& path,
 }
 
 Result<bool> FkGamesFormat::extractAll(const fs::path& path, const fs::path& outputDir) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto buf = readLimited(path);
     if (!buf) return buf.error();
     auto entries = parse(buf.value());
@@ -305,6 +314,10 @@ Result<bool> FkGamesFormat::extractAll(const fs::path& path, const fs::path& out
 
 Result<bool> FkGamesFormat::extractIndices(const fs::path& path, const fs::path& outputDir,
                                            const std::vector<std::size_t>& indices) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     if (indices.empty()) return Error{ErrorCode::InvalidArgument, "Seçim boş."};
     auto buf = readLimited(path);
     if (!buf) return buf.error();
@@ -316,6 +329,10 @@ Result<bool> FkGamesFormat::extractIndices(const fs::path& path, const fs::path&
 Result<bool> FkGamesFormat::createFromDirectory(const fs::path& sourceDir,
                                                 const fs::path& outputPath,
                                                 const PackWriteOptions& options) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     return FkGamesWriter{}.write(sourceDir, outputPath, options);
 }
 

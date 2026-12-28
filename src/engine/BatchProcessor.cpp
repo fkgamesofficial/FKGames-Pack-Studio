@@ -1,3 +1,4 @@
+#include "security/license/LicenseGate.h"
 #include "engine/BatchProcessor.h"
 
 #include "format/eter/EixEpkReader.h"
@@ -8,6 +9,10 @@ namespace fkgames {
 Result<std::vector<BatchItemResult>> BatchProcessor::extractMany(
     const std::vector<fs::path>& packs, const fs::path& outputRoot,
     ProgressFn progress) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     if (packs.empty()) {
         return Error{ErrorCode::InvalidArgument, "Toplu işlem listesi boş."};
     }

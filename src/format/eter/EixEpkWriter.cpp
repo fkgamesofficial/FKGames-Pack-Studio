@@ -1,3 +1,4 @@
+#include "security/license/LicenseGate.h"
 #include "format/eter/EixEpkWriter.h"
 
 #include "format/eter/EixEpkReader.h"
@@ -177,6 +178,10 @@ Result<bool> publishPair(const fs::path& eixOut, const fs::path& epkOut,
 
 Result<bool> EixEpkWriter::write(const fs::path& sourceDir, const fs::path& eixOut,
                                  const fs::path& epkOut, const PackWriteOptions& options) {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     if (!fs::is_directory(sourceDir)) {
         return Error{ErrorCode::InvalidArgument, "Kaynak klasör değil."};
     }

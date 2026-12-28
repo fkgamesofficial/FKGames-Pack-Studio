@@ -1,10 +1,12 @@
 #include "FkGamesV2.h"
 #include "security/CryptoApi.h"
 #include "security/license/LicenseGate.h"
+#include "security/KeyDerivation.h"
 
 #include <fstream>
 #include <random>
 #include <cstring>
+#include <cstdio>
 
 namespace fkgames {
 
@@ -53,8 +55,16 @@ Result<bool> FkGamesV2Writer::write(const std::vector<FkV2File>& files,
                           salt.data(), salt.size(), master.data(), master.size()) != 0)
         return Error{ErrorCode::CryptoError, "Argon2id başarısız"};
 
-    // Simple HKDF-like expand for pack key (domain separation)
-    std::vector<std::uint8_t> packKey = master; // real HKDF would go here; for now reuse after salt
+    // RFC 5869 HKDF-SHA256: Argon2id master -> pack key (domain-separated by salt)
+    std::string packId = "fkgames-v2|";
+    for (auto b : salt) {
+        char h[3]; std::snprintf(h, sizeof(h), "%02x", b);
+        packId += h;
+    }
+    KeyDerivation kdf;
+    auto pk = kdf.derivePackKey(master, packId);
+    if (!pk) return pk.error();
+    std::vector<std::uint8_t> packKey = std::move(pk.value());
 
     std::ofstream out(output, std::ios::binary);
     if (!out) return Error{ErrorCode::IoError, "Çıktı açılamadı"};
@@ -150,7 +160,15 @@ Result<std::vector<FkV2File>> FkGamesV2Reader::read(const fs::path& path,
                           salt.data(), salt.size(), master.data(), master.size()) != 0)
         return Error{ErrorCode::CryptoError, "Argon2id başarısız"};
 
-    std::vector<std::uint8_t> packKey = master;
+    std::string packId = "fkgames-v2|";
+    for (auto b : salt) {
+        char h[3]; std::snprintf(h, sizeof(h), "%02x", b);
+        packId += h;
+    }
+    KeyDerivation kdf;
+    auto pk = kdf.derivePackKey(master, packId);
+    if (!pk) return pk.error();
+    std::vector<std::uint8_t> packKey = std::move(pk.value());
 
     std::uint32_t fileCount = 0;
     in.read(reinterpret_cast<char*>(&fileCount), 4);

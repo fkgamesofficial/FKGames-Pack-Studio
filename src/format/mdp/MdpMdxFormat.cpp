@@ -1,3 +1,4 @@
+#include "security/license/LicenseGate.h"
 #include "format/mdp/MdpMdxFormat.h"
 
 #include "format/mdp/MdpReader.h"
@@ -93,6 +94,10 @@ Result<std::pair<fs::path, fs::path>> MdpMdxFormat::resolvePair(const fs::path& 
 }
 
 Result<std::vector<PackEntryInfo>> MdpMdxFormat::listEntries(const fs::path& path) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto pair = resolvePair(path);
     if (!pair) return pair.error();
     mdp::MdxReader idx;
@@ -132,6 +137,10 @@ Result<std::vector<PackEntryInfo>> MdpMdxFormat::listEntries(const fs::path& pat
 }
 
 Result<bool> MdpMdxFormat::extractAll(const fs::path& path, const fs::path& outputDir) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto pair = resolvePair(path);
     if (!pair) return pair.error();
     mdp::MdxReader idx;
@@ -222,6 +231,10 @@ Result<bool> MdpMdxFormat::extractAll(const fs::path& path, const fs::path& outp
 Result<bool> MdpMdxFormat::createFromDirectory(
     const fs::path& /*sourceDir*/, const fs::path& /*outputPath*/,
     const PackWriteOptions& /*options*/) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     return Error{ErrorCode::NotImplemented, "MDP/MDX yazma henüz desteklenmiyor."};
 }
 

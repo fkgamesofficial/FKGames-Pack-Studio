@@ -1,3 +1,4 @@
+#include "security/license/LicenseGate.h"
 #include "format/eter/EixEpkReader.h"
 #include "format/eter/EixEpkWriter.h"
 
@@ -269,6 +270,10 @@ FormatProbeResult EixEpkFormat::probe(
 }
 
 Result<std::vector<PackEntryInfo>> EixEpkFormat::listEntries(const fs::path& path) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto pair = resolvePair(path);
     if (!pair) return pair.error();
     EixEpkReader reader;
@@ -279,6 +284,10 @@ Result<std::vector<PackEntryInfo>> EixEpkFormat::listEntries(const fs::path& pat
 
 Result<bool> EixEpkFormat::extractAll(const fs::path& path,
                                       const fs::path& outputDir) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto pair = resolvePair(path);
     if (!pair) return pair.error();
     EixEpkReader reader;
@@ -290,6 +299,10 @@ Result<bool> EixEpkFormat::extractAll(const fs::path& path,
 Result<bool> EixEpkFormat::createFromDirectory(
     const fs::path& sourceDir, const fs::path& outputPath,
     const PackWriteOptions& options) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     fs::path eix = outputPath;
     fs::path epk = outputPath;
     epk.replace_extension(".epk");
@@ -300,6 +313,10 @@ Result<bool> EixEpkFormat::createFromDirectory(
 
 Result<std::vector<std::uint8_t>> EixEpkFormat::extractEntry(
     const fs::path& path, std::uint32_t id, const CancelToken* cancel) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
+
     auto pair = resolvePair(path);
     if (!pair) return pair.error();
     EixEpkReader reader;
