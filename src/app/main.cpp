@@ -1,13 +1,14 @@
 #include "app/Application.h"
 #include "ui/MainWindow.h"
-#include "ui/Theme.h"
-#include "ui/I18n.h"
-#include "util/Language.h"
-#include <QSettings>
 #include "ui/widgets/SplashScreen.h"
+#include "ui/I18n.h"
+#include "ui/Theme.h"
+#include "security/license/LicenseGate.h"
 #include "util/Logger.h"
 
 #include <QFile>
+#include <QInputDialog>
+#include <QMessageBox>
 
 using namespace fkgames;
 
@@ -24,20 +25,47 @@ int main(int argc, char* argv[]) {
         QSettings prefs(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
         setEnglishCore(prefs.value(QStringLiteral("language")).toString() == QStringLiteral("en"));
     }
+
     ui::SplashScreen splash;
     splash.show();
-    splash.setStage(10, ui::tr2("FKGames Pack Studio başlatılıyor...", "FKGames Pack Studio is starting..."));
+    splash.setStage(15, ui::tr2("FKGames Pack Studio başlatılıyor...", "FKGames Pack Studio is starting..."));
+
     if (!app.initialize()) {
         splash.setStage(100, ui::tr2("Başlatma hatası.", "Startup error."));
         return 1;
     }
-    splash.setStage(45, ui::tr2("Profiller ve formatlar yüklendi.", "Profiles and formats loaded."));
+    splash.setStage(50, ui::tr2("Profiller yüklendi.", "Profiles loaded."));
     ui::applyTheme(ui::currentThemeId());
-    splash.setStage(70, ui::tr2("Arayüz hazırlanıyor...", "Preparing interface..."));
+
+    // License gate (stub for now)
+    splash.setStage(75, ui::tr2("Lisans kontrolü...", "Checking license..."));
+    auto& gate = security::LicenseGate::instance();
+    QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
+    QString saved = s.value(QStringLiteral("license/stub")).toString();
+    if (!saved.isEmpty()) gate.activateLocalStub(saved);
+
+    if (!gate.isAuthorized()) {
+        splash.hide();
+        bool ok = false;
+        QString key = QInputDialog::getText(nullptr,
+            ui::tr2("Lisans Anahtarı", "License Key"),
+            ui::tr2("Geçerli bir lisans anahtarı girin:", "Enter a valid license key:"),
+            QLineEdit::Normal, QString(), &ok);
+        if (!ok || !gate.activateLocalStub(key)) {
+            QMessageBox::critical(nullptr,
+                ui::tr2("Erişim Engellendi", "Access Denied"),
+                ui::tr2("Geçerli lisans olmadan uygulama kullanılamaz.",
+                        "The application cannot be used without a valid license."));
+            return 1;
+        }
+        splash.show();
+    }
+
+    splash.setStage(95, ui::tr2("Arayüz hazırlanıyor...", "Preparing interface..."));
     MainWindow w;
     splash.setStage(100, ui::tr2("Hazır.", "Ready."));
     splash.close();
     w.show();
-    Logger::info(ui::isEnglish() ? "Main window opened." : "Ana pencere açıldı.");
+    Logger::info(ui::isEnglish() ? "Main window opened (licensed)." : "Ana pencere açıldı (lisanslı).");
     return app.exec();
 }
