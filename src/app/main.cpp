@@ -42,7 +42,7 @@ int main(int argc, char* argv[]) {
     auto& gate = security::LicenseGate::instance();
     QSettings s(QStringLiteral("FKGames"), QStringLiteral("PackStudio"));
     QString saved = s.value(QStringLiteral("license/stub")).toString();
-    if (!saved.isEmpty()) gate.activateLocalStub(saved);
+    if (!saved.isEmpty()) gate.activateLocalStub(saved.toStdString());
 
     if (!gate.isAuthorized()) {
         splash.hide();
@@ -51,7 +51,7 @@ int main(int argc, char* argv[]) {
             ui::tr2("Lisans Anahtarı", "License Key"),
             ui::tr2("Geçerli bir lisans anahtarı girin:", "Enter a valid license key:"),
             QLineEdit::Normal, QString(), &ok);
-        if (!ok || !gate.activateLocalStub(key)) {
+        if (!ok || !gate.activateLocalStub(key.toStdString())) {
             QMessageBox::critical(nullptr,
                 ui::tr2("Erişim Engellendi", "Access Denied"),
                 ui::tr2("Geçerli lisans olmadan uygulama kullanılamaz.",
