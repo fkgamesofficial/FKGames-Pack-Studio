@@ -1,14 +1,14 @@
 #pragma once
-#include <QString>
+#include <string>
 #include <memory>
 
 namespace fkgames::security {
 
 struct LicenseStatus {
     bool valid = false;
-    QString message;
-    QString type;
-    qint64 expiresAt = 0;
+    std::string message;
+    std::string type;
+    std::int64_t expiresAt = 0;
     int activeDevices = 0;
 };
 
@@ -21,10 +21,10 @@ public:
     LicenseStatus status() const;
 
     // Returns false and sets error if not authorized. Call at every pack operation.
-    bool requireAuthorized(QString* error = nullptr) const;
+    bool requireAuthorized(std::string* error = nullptr) const;
 
     // Development-only stub. Ignored in Release (NDEBUG defined).
-    bool activateLocalStub(const QString& key, QString* error = nullptr);
+    bool activateLocalStub(const std::string& key, std::string* error = nullptr);
     void clear();
 
 private:

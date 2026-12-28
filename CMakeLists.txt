@@ -45,6 +45,8 @@ add_library(fkgames_core STATIC
     src/security/KeyStore.cpp
     src/security/Nonce.cpp
     src/security/license/LicenseGate.cpp
+    src/security/integrity/IntegrityManifest.cpp
+    src/format/fkgames/v2/FkGamesV2.cpp
     src/compare/PackComparer.cpp
     src/backup/BackupManager.cpp
     src/profile/ProjectProfile.cpp
