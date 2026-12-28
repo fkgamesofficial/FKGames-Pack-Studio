@@ -7,8 +7,8 @@ namespace fkgames::security {
 struct LicenseStatus {
     bool valid = false;
     QString message;
-    QString type;          // "3d","7d","30d","unlimited"
-    qint64 expiresAt = 0;  // unix, 0 = unlimited
+    QString type;
+    qint64 expiresAt = 0;
     int activeDevices = 0;
 };
 
@@ -16,11 +16,14 @@ class LicenseGate {
 public:
     static LicenseGate& instance();
 
-    // Blocks all pack operations when false
+    // Fail-closed: false unless a valid license is active
     bool isAuthorized() const;
     LicenseStatus status() const;
 
-    // Local stub for now – real server will replace this
+    // Returns false and sets error if not authorized. Call at every pack operation.
+    bool requireAuthorized(QString* error = nullptr) const;
+
+    // Development-only stub. Ignored in Release (NDEBUG defined).
     bool activateLocalStub(const QString& key, QString* error = nullptr);
     void clear();
 

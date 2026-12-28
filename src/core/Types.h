@@ -20,6 +20,7 @@ enum class ErrorCode {
     InvalidArgument,
     IoError,
     FormatUnsupported,   ///< Bilinmeyen / doğrulanmamış pack varyasyonu
+    Unauthorized,        ///< License required
     FormatCorrupt,
     CryptoError,
     Cancelled,
