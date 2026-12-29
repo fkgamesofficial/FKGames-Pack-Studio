@@ -1,64 +1,71 @@
 #include "IntegrityManifest.h"
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
-#include <QCryptographicHash>
+#include "util/Hash.h"
+
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 
 namespace fkgames::security {
 
-std::vector<ManifestEntry> IntegrityManifest::scanProtectedFiles(const QString& appRoot) {
+namespace fs = std::filesystem;
+
+static std::string sha256HexOf(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    if (!in) return {};
+    std::ostringstream oss;
+    oss << in.rdbuf();
+    auto bytes = oss.str();
+    return Hash::sha256Hex(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size());
+}
+
+std::vector<ManifestEntry> IntegrityManifest::scanProtectedFiles(const std::string& appRoot) {
     std::vector<ManifestEntry> out;
-    QDir root(appRoot);
-    // Minimal protected set for now; real list comes from signed release manifest.
-    const QStringList protectedNames = {
+    const fs::path root(appRoot);
+    const char* protectedNames[] = {
         "FKGamesPackStudio.exe", "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll"
     };
-    for (const auto& name : protectedNames) {
-        QFileInfo fi(root.filePath(name));
+    for (const auto* name : protectedNames) {
         ManifestEntry e;
         e.relativePath = name;
-        if (fi.exists() && fi.isFile()) {
-            e.size = static_cast<std::uint64_t>(fi.size());
-            QFile f(fi.absoluteFilePath());
-            if (f.open(QIODevice::ReadOnly)) {
-                e.sha256 = QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
-            }
+        fs::path full = root / name;
+        std::error_code ec;
+        if (fs::is_regular_file(full, ec)) {
+            e.size = static_cast<std::uint64_t>(fs::file_size(full, ec));
+            e.sha256Hex = sha256HexOf(full);
         }
         out.push_back(e);
     }
     return out;
 }
 
-QStringList IntegrityManifest::verify(const QString& appRoot, const std::vector<ManifestEntry>& expected) {
-    QStringList issues;
-    QDir root(appRoot);
+std::vector<std::string> IntegrityManifest::verify(const std::string& appRoot,
+                                                   const std::vector<ManifestEntry>& expected) {
+    std::vector<std::string> issues;
+    const fs::path root(appRoot);
     for (const auto& e : expected) {
-        QFileInfo fi(root.filePath(e.relativePath));
-        if (!fi.exists()) {
-            issues << QStringLiteral("Eksik: %1").arg(e.relativePath);
+        fs::path full = root / e.relativePath;
+        std::error_code ec;
+        if (!fs::is_regular_file(full, ec)) {
+            issues.push_back("Eksik: " + e.relativePath);
             continue;
         }
-        if (static_cast<std::uint64_t>(fi.size()) != e.size) {
-            issues << QStringLiteral("Boyut uyuşmazlığı: %1").arg(e.relativePath);
+        auto sz = static_cast<std::uint64_t>(fs::file_size(full, ec));
+        if (sz != e.size) {
+            issues.push_back("Boyut uyuşmazlığı: " + e.relativePath);
             continue;
         }
-        QFile f(fi.absoluteFilePath());
-        if (!f.open(QIODevice::ReadOnly)) {
-            issues << QStringLiteral("Okunamadı: %1").arg(e.relativePath);
-            continue;
-        }
-        auto hash = QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
-        if (hash != e.sha256) {
-            issues << QStringLiteral("Hash uyuşmazlığı: %1").arg(e.relativePath);
+        auto hash = sha256HexOf(full);
+        if (hash != e.sha256Hex) {
+            issues.push_back("Hash uyuşmazlığı: " + e.relativePath);
         }
     }
     return issues;
 }
 
-bool IntegrityManifest::attemptRepair(const QString& relativePath, QString* reason) {
+bool IntegrityManifest::attemptRepair(const std::string&, std::string* reason) {
     // No trusted signed source is available in this environment.
     // Returning true would be a fake success — never do that.
-    if (reason) *reason = QStringLiteral("Onarım için imzalı orijinal dosya kaynağı mevcut değil. Onarım başarısız.");
+    if (reason) *reason = "Onarım için imzalı orijinal dosya kaynağı mevcut değil. Onarım başarısız.";
     return false;
 }
 

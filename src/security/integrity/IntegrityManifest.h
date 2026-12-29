@@ -1,29 +1,29 @@
 #pragma once
-#include <QString>
+#include <string>
 #include <vector>
 #include <cstdint>
 
 namespace fkgames::security {
 
 struct ManifestEntry {
-    QString relativePath;
+    std::string relativePath;
     std::uint64_t size = 0;
-    QByteArray sha256;
+    std::string sha256Hex;
 };
 
 class IntegrityManifest {
 public:
     // Build a manifest of protected files (relative to app root).
     // Does NOT sign it yet — signing requires a private key that must not live in the client.
-    static std::vector<ManifestEntry> scanProtectedFiles(const QString& appRoot);
+    static std::vector<ManifestEntry> scanProtectedFiles(const std::string& appRoot);
 
     // Verify current files against a previously saved manifest.
     // Returns list of mismatches (missing, size, hash).
-    static QStringList verify(const QString& appRoot, const std::vector<ManifestEntry>& expected);
+    static std::vector<std::string> verify(const std::string& appRoot, const std::vector<ManifestEntry>& expected);
 
     // Honest repair: without a trusted signed source this always fails.
     // Callers must not treat a false return as success.
-    static bool attemptRepair(const QString& relativePath, QString* reason);
+    static bool attemptRepair(const std::string& relativePath, std::string* reason);
 };
 
 } // namespace fkgames::security
