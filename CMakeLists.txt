@@ -141,6 +141,13 @@ if(FKGAMES_BUILD_TESTS)
     add_executable(fkgames_security_tests
         tests/test_fkgames_security.cpp
     )
+    add_executable(fkgames_v2_tests tests/test_fkgames_v2.cpp)
+    target_link_libraries(fkgames_v2_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_v2 COMMAND fkgames_v2_tests)
+    add_executable(fkgames_license_hkdf_tests tests/test_license_hkdf.cpp)
+    target_link_libraries(fkgames_license_hkdf_tests PRIVATE fkgames_core)
+    add_test(NAME license_hkdf COMMAND fkgames_license_hkdf_tests)
+
     target_link_libraries(fkgames_security_tests PRIVATE fkgames_core)
     add_test(NAME fkgames_security_tests COMMAND fkgames_security_tests)
     add_executable(fkgames_profile_tests

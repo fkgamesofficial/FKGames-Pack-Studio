@@ -1,12 +1,13 @@
-
 #include "security/license/LicenseGate.h"
 #include "security/KeyDerivation.h"
+#include "format/eter/EixEpkReader.h"
+#include "format/eter/EixEpkWriter.h"
+#include "format/mdp/MdpMdxFormat.h"
 #include "format/fkgames/v2/FkGamesV2.h"
 
 #include <filesystem>
 #include <iostream>
 #include <vector>
-#include <cstring>
 #include <cstdio>
 
 namespace fs = std::filesystem;
@@ -28,16 +29,41 @@ static std::vector<std::uint8_t> hex(const char* s) {
     return o;
 }
 
-static void testUnauthorizedV2() {
+static void testUnauthorized() {
     security::LicenseGate::instance().clear();
-    FkGamesV2Writer w;
-    auto wr = w.write({}, "/tmp/v2_unauth.fkgames", "pw");
-    CHECK(!wr && wr.error().code == ErrorCode::Unauthorized, "FkGamesV2Writer unauthorized");
-    CHECK(!fs::exists("/tmp/v2_unauth.fkgames"), "no v2 file written when unauthorized");
 
-    FkGamesV2Reader r;
-    auto rd = r.read("/tmp/v2_unauth.fkgames", "pw");
-    CHECK(!rd && rd.error().code == ErrorCode::Unauthorized, "FkGamesV2Reader unauthorized");
+    EixEpkReader r;
+    auto open = r.open("a.eix", "a.epk");
+    CHECK(!open && open.error().code == ErrorCode::Unauthorized, "EixEpkReader::open unauthorized");
+    auto list = r.listEntries(nullptr);
+    CHECK(!list && list.error().code == ErrorCode::Unauthorized, "EixEpkReader::listEntries unauthorized");
+    auto ext = r.extractEntry(0, nullptr);
+    CHECK(!ext && ext.error().code == ErrorCode::Unauthorized, "EixEpkReader::extractEntry unauthorized");
+    auto all = r.extractAll("/tmp/eix_gate_out");
+    CHECK(!all && all.error().code == ErrorCode::Unauthorized, "EixEpkReader::extractAll unauthorized");
+    CHECK(!fs::exists("/tmp/eix_gate_out"), "no extract dir on unauthorized");
+
+    EixEpkWriter w;
+    std::vector<EterPackFile> files;
+    auto wf = w.writeFiles(files, "/tmp/out.eix", "/tmp/out.epk", {}, nullptr);
+    CHECK(!wf && wf.error().code == ErrorCode::Unauthorized, "EixEpkWriter::writeFiles unauthorized");
+    CHECK(!fs::exists("/tmp/out.eix"), "no eix created unauthorized");
+
+    MdpMdxFormat mdp;
+    auto ml = mdp.listEntries("data00.mdp");
+    CHECK(!ml && ml.error().code == ErrorCode::Unauthorized, "MdpMdxFormat::listEntries unauthorized");
+    auto me = mdp.extractAll("data00.mdp", "/tmp/mdp_gate_out");
+    CHECK(!me && me.error().code == ErrorCode::Unauthorized, "MdpMdxFormat::extractAll unauthorized");
+    CHECK(!fs::exists("/tmp/mdp_gate_out"), "no mdp dir created");
+
+    FkGamesV2Writer v2w;
+    auto v2wr = v2w.write({}, "/tmp/v2_unauth.fkgames", "pw");
+    CHECK(!v2wr && v2wr.error().code == ErrorCode::Unauthorized, "FkGamesV2Writer unauthorized");
+    CHECK(!fs::exists("/tmp/v2_unauth.fkgames"), "no v2 file unauthorized");
+
+    FkGamesV2Reader v2r;
+    auto v2rd = v2r.read("/tmp/v2_unauth.fkgames", "pw");
+    CHECK(!v2rd && v2rd.error().code == ErrorCode::Unauthorized, "FkGamesV2Reader unauthorized");
 }
 
 static void testRfc5869() {
@@ -61,6 +87,11 @@ static void testRfc5869() {
     got = kdf.hkdfSha256(ikm, {}, {}, 42);
     CHECK(got && got.value() == expect, "RFC 5869 A.3 empty salt/info");
 
+    auto zero = kdf.hkdfSha256(ikm, salt, info, 0);
+    CHECK(!zero && zero.error().code == ErrorCode::InvalidArgument, "length 0 rejected");
+    auto tooBig = kdf.hkdfSha256(ikm, salt, info, 255 * 32 + 1);
+    CHECK(!tooBig && tooBig.error().code == ErrorCode::InvalidArgument, "length > 255*32 rejected");
+
     std::vector<std::uint8_t> master(32, 0x11);
     auto k1 = kdf.derivePackKey(master, "packA");
     auto k2 = kdf.derivePackKey(master, "packB");
@@ -70,7 +101,7 @@ static void testRfc5869() {
 }
 
 int main() {
-    testUnauthorizedV2();
+    testUnauthorized();
     testRfc5869();
     std::cout << "\n=== LICENSE/HKDF: Failed=" << gFails << " ===\n";
     return gFails == 0 ? 0 : 1;

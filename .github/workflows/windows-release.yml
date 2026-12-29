@@ -24,6 +24,10 @@ jobs:
         run: cmake --build build --config Release
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Verify EXE presence
+        run: |
+          if (-not (Test-Path build/FKGamesPackStudio.exe)) { Write-Error 'EXE missing'; exit 1 }
+          Get-Item build/FKGamesPackStudio.exe | Format-List Name,Length
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
