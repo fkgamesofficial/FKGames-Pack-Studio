@@ -5,6 +5,7 @@
 #include "ui/Theme.h"
 #include "security/license/LicenseGate.h"
 #include "util/Logger.h"
+#include "util/Language.h"
 
 #include <QFile>
 #include <QInputDialog>
