@@ -14,8 +14,9 @@ namespace fkgames::mdp {
 namespace fs = std::filesystem;
 
 /// Deneysel Metin2 .mdp okuyucu.
-/// Doğrulanan yapı: MCOZ başlık + Type 2 veri anahtarıyla XTEA + 4 bayt MCOZ + LZO1X.
-/// Tür 2 bloklar açılır. Tür 1 (enc_len=0) henüz açılmaz.
+/// data00.mdp: Type 2 veri anahtarıyla XTEA + iç MCOZ + LZO1X.
+/// property.mdp: şifresiz iç MCOZ + LZO1X (enc_len=0) kayıtları.
+/// MDX indeksi ayrı MdxReader ile açılır (EPKD v2).
 struct MdpEntry {
     std::uint32_t index{0};
     std::uint64_t offset{0};

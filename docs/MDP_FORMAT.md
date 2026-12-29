@@ -52,6 +52,29 @@ Yapı:
 
 Eksik: PAK indeks anahtarı. AES çağrısı var ama anahtar kaynağı doğrulanmadı.
 
-## .anka2 / .x2 / .y — ÖRNEK EKSİK
+## Emperia2 — uzantısız root
 
-Bu uzantılarda örnek dosya yok. Okuyucu yazılmadı.
+Dosya 142.842 bayt ve MCOZ ile başlıyor. İlk MCOZ başlığındaki alanlar: şifreli 3.344, sıkıştırılmış 3.318, açılmış 15.564 bayt. Type 2 veri ve indeks anahtarları geçerli iç MCOZ/LZO üretmedi.
+
+Dosyada 3.364 ofsetinde SZP3, son bölümünde SZP3TAIL imzaları ve root metni var. Emperia2.exe içinde LZO1X ve CRC32 dizeleri; metin2client.bin içinde LZObject hata dizeleri, MCOZ ve kriptografi kütüphanesi izleri bulundu. serverdefense.key dosyasının varlığı tek başına bunun paket anahtarı olduğunu göstermiyor; anahtar olarak kullanılmadı. Root okuyucusu için algoritma/anahtar henüz doğrulanmadı.
+
+## Battle2 — root.pak
+
+Dosya 1.008.101 bayt ve PAK\\0 imzasıyla başlıyor. Başlık alanları:
+- +4: sürüm 10
+- +8: indeks ofseti 988.481
+- +12: sıfır
+- +16: indeks boyutu 19.620
+- +20: kayıt sayısı 377
+
+İndeks dosya sonunda bulunuyor; 377 × 52 = 19.604 bayt ve indeks boyutundan 16 bayt fark var. İndeks içeriği şifreli/yüksek entropili görünüyor; kayıt alanları henüz çözülemedi. battle2.bin içinde MCOZ ve LZObject dizeleri bulundu, ancak bu bilgi indeks şifrelemesini çözmeye yetmedi.
+
+## Destek durumu
+
+- data00.mdp: blok içeriği açılıyor; özgün adlar için MDX çözümü eksik.
+- property.mdp: MCOZ/LZO kayıtları açılıyor; son 1.718 bayt sınıflandırılmadı.
+- data00.mdx / property.mdx: indeks okuyucu için yeterli şema/anahtar yok.
+- Emperia2 root: desteklenmiyor; SZP3 çevresi tanımlandı, içerik şifrelemesi çözülmedi.
+- Battle2 root.pak: başlık ve indeks konumu/sayısı tanımlandı; indeks çözülmedi.
+
+Çözülmeyen biçimler uygulamada destekleniyor olarak gösterilmemelidir. EIX/EPK Type 2 ve .fkgames v1 mevcut yolları bu inceleme kapsamında değiştirilmedi.

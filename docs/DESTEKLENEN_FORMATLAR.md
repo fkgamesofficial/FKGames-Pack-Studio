@@ -6,9 +6,9 @@
 | .fkgames v1 | Uygulandı, birim test | Şifresiz, sıkıştırmasız, SHA-256 |
 | EIX/EPK Type 0,1,3,4,5,6 | Desteklenmiyor | Bağımsız örnek yok |
 | Metin2 istemci .fkgames okuma | Yok | İstemci kaynağı yok |
-| AES-256-GCM | Yok | OpenSSL bu ortamda yok, kod uygulanmadı |
+| AES-256-GCM | Yok | Bu özellik uygulama formatına henüz bağlanmadı |
 
-## Deneysel
+## Deneysel / kısmi inceleme
 
 - `.mdp` tür 2: içerik çıkarma doğrulandı (Type 2 veri anahtarı + XTEA + LZO).
 - `.mdx`: Ruby indeks anahtarıyla açıldı (`EPKD` v2, dosya adları ve ofsetler). `property.mdx` 2586 ad, `data00.mdx` 192 kayıt.
