@@ -41,7 +41,7 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: mingw-w64-x86_64-openssl mingw-w64-x86_64-zstd
+          install: mingw-w64-x86_64-openssl mingw-w64-x86_64-zstd mingw-w64-x86_64-argon2
           path-type: inherit
 
       - name: Export MSYS2 library paths
@@ -49,6 +49,10 @@ jobs:
         run: |
           echo "CMAKE_PREFIX_PATH=C:/msys64/mingw64;${{ env.QT_ROOT_DIR }}" >> $env:GITHUB_ENV
           echo "PATH=C:/msys64/mingw64/bin;$env:PATH" >> $env:GITHUB_ENV
+          Write-Host "=== MSYS2 libs ==="
+          Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*" -ErrorAction SilentlyContinue | Select-Object Name
+          Get-ChildItem C:/msys64/mingw64/lib -Filter "*argon*" -ErrorAction SilentlyContinue | Select-Object Name
+          Get-ChildItem C:/msys64/mingw64/lib -Filter "*zstd*" -ErrorAction SilentlyContinue | Select-Object Name
 
       - name: Configure CMake
         shell: pwsh
