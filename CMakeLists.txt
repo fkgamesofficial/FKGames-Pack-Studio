@@ -80,6 +80,7 @@ add_library(argon2_vendor STATIC
     third_party/argon2/encoding.c
     third_party/argon2/thread.c
     third_party/argon2/ref.c
+    third_party/argon2/blake2/blake2b.c
 )
 target_include_directories(argon2_vendor PUBLIC third_party/argon2)
 if(WIN32)
