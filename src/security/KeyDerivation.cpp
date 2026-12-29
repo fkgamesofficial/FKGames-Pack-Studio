@@ -45,6 +45,51 @@ Result<std::vector<std::uint8_t>> KeyDerivation::deriveMasterFromPassword(
 #endif
 }
 
+
+Result<std::vector<std::uint8_t>> KeyDerivation::hkdfSha256(
+    const std::vector<std::uint8_t>& ikm,
+    const std::vector<std::uint8_t>& salt,
+    const std::vector<std::uint8_t>& info,
+    std::size_t length) const {
+#if !defined(FKGAMES_HAS_OPENSSL)
+    (void)ikm; (void)salt; (void)info; (void)length;
+    return Error::notImplemented("HKDF (OpenSSL yok)", 6);
+#else
+    if (length == 0 || length > 255 * 32)
+        return Error{ErrorCode::InvalidArgument, "HKDF length out of range (RFC 5869)"};
+    // Extract
+    const std::uint8_t* saltPtr = salt.empty() ? nullptr : salt.data();
+    std::size_t saltLen = salt.size();
+    // RFC: if salt is empty, use HashLen zeros
+    std::vector<std::uint8_t> zeroSalt(32, 0);
+    if (salt.empty()) { saltPtr = zeroSalt.data(); saltLen = 32; }
+    std::uint8_t prk[32] = {};
+    if (!hmacSha256(saltPtr, saltLen, ikm.data(), ikm.size(), prk))
+        return Error{ErrorCode::CryptoError, "HKDF extract failed"};
+    // Expand
+    std::vector<std::uint8_t> okm(length);
+    std::uint8_t t[32] = {};
+    std::size_t tLen = 0;
+    std::size_t pos = 0;
+    for (std::uint8_t counter = 1; pos < length; ++counter) {
+        std::vector<std::uint8_t> block;
+        block.insert(block.end(), t, t + tLen);
+        block.insert(block.end(), info.begin(), info.end());
+        block.push_back(counter);
+        if (!hmacSha256(prk, 32, block.data(), block.size(), t))
+            return Error{ErrorCode::CryptoError, "HKDF expand failed"};
+        tLen = 32;
+        std::size_t copy = std::min(length - pos, tLen);
+        std::memcpy(okm.data() + pos, t, copy);
+        pos += copy;
+    }
+    // Clear sensitive intermediates
+    std::memset(prk, 0, sizeof(prk));
+    std::memset(t, 0, sizeof(t));
+    return okm;
+#endif
+}
+
 Result<std::vector<std::uint8_t>> KeyDerivation::derivePackKey(
     const std::vector<std::uint8_t>& masterKey, const std::string& packId) const {
 #if !defined(FKGAMES_HAS_OPENSSL)
@@ -56,20 +101,12 @@ Result<std::vector<std::uint8_t>> KeyDerivation::derivePackKey(
     if (packId.empty())
         return Error{ErrorCode::InvalidArgument, "Pack kimliği boş olamaz."};
 
-    // HKDF-SHA256: extract with salt "fkgames-pack", expand with pack id.
-    const char* salt = "fkgames-pack-v1";
-    std::uint8_t prk[32] = {};
-    if (!hmacSha256(reinterpret_cast<const std::uint8_t*>(salt), std::strlen(salt),
-                    masterKey.data(), masterKey.size(), prk))
-        return Error{ErrorCode::CryptoError, "HKDF extract başarısız."};
-
-    std::vector<std::uint8_t> info;
-    info.insert(info.end(), packId.begin(), packId.end());
-    info.push_back(0x01);
-    std::uint8_t okm[32] = {};
-    if (!hmacSha256(prk, 32, info.data(), info.size(), okm))
-        return Error{ErrorCode::CryptoError, "HKDF expand başarısız."};
-    return std::vector<std::uint8_t>(okm, okm + 32);
+    // Domain-separated pack key via RFC 5869 HKDF-SHA256.
+    const char* domainSalt = "fkgames-pack-v1";
+    std::vector<std::uint8_t> salt(domainSalt, domainSalt + std::strlen(domainSalt));
+    std::vector<std::uint8_t> info(packId.begin(), packId.end());
+    info.push_back(0x01); // key purpose marker
+    return hkdfSha256(masterKey, salt, info, 32);
 #endif
 }
 

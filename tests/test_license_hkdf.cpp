@@ -1,0 +1,77 @@
+
+#include "security/license/LicenseGate.h"
+#include "security/KeyDerivation.h"
+#include "format/fkgames/v2/FkGamesV2.h"
+
+#include <filesystem>
+#include <iostream>
+#include <vector>
+#include <cstring>
+#include <cstdio>
+
+namespace fs = std::filesystem;
+using namespace fkgames;
+
+static int gFails = 0;
+#define CHECK(cond, msg) do { \
+    if (!(cond)) { std::cerr << "FAIL: " << msg << "\n"; ++gFails; } \
+    else { std::cout << "PASS: " << msg << "\n"; } \
+} while(0)
+
+static std::vector<std::uint8_t> hex(const char* s) {
+    std::vector<std::uint8_t> o;
+    for (std::size_t i = 0; s[i] && s[i+1]; i += 2) {
+        unsigned v = 0;
+        std::sscanf(s + i, "%2x", &v);
+        o.push_back(static_cast<std::uint8_t>(v));
+    }
+    return o;
+}
+
+static void testUnauthorizedV2() {
+    security::LicenseGate::instance().clear();
+    FkGamesV2Writer w;
+    auto wr = w.write({}, "/tmp/v2_unauth.fkgames", "pw");
+    CHECK(!wr && wr.error().code == ErrorCode::Unauthorized, "FkGamesV2Writer unauthorized");
+    CHECK(!fs::exists("/tmp/v2_unauth.fkgames"), "no v2 file written when unauthorized");
+
+    FkGamesV2Reader r;
+    auto rd = r.read("/tmp/v2_unauth.fkgames", "pw");
+    CHECK(!rd && rd.error().code == ErrorCode::Unauthorized, "FkGamesV2Reader unauthorized");
+}
+
+static void testRfc5869() {
+    KeyDerivation kdf;
+    auto ikm = hex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b");
+    auto salt = hex("000102030405060708090a0b0c");
+    auto info = hex("f0f1f2f3f4f5f6f7f8f9");
+    auto expect = hex("3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865");
+    auto got = kdf.hkdfSha256(ikm, salt, info, 42);
+    CHECK(got && got.value() == expect, "RFC 5869 A.1 SHA-256 basic");
+
+    ikm = hex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f");
+    salt = hex("606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf");
+    info = hex("b0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff");
+    expect = hex("b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87");
+    got = kdf.hkdfSha256(ikm, salt, info, 82);
+    CHECK(got && got.value() == expect, "RFC 5869 A.2 SHA-256 longer");
+
+    ikm = hex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b");
+    expect = hex("8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8");
+    got = kdf.hkdfSha256(ikm, {}, {}, 42);
+    CHECK(got && got.value() == expect, "RFC 5869 A.3 empty salt/info");
+
+    std::vector<std::uint8_t> master(32, 0x11);
+    auto k1 = kdf.derivePackKey(master, "packA");
+    auto k2 = kdf.derivePackKey(master, "packB");
+    CHECK(k1 && k2 && k1.value() != k2.value(), "different packId different key");
+    auto k1b = kdf.derivePackKey(master, "packA");
+    CHECK(k1 && k1b && k1.value() == k1b.value(), "same input same key");
+}
+
+int main() {
+    testUnauthorizedV2();
+    testRfc5869();
+    std::cout << "\n=== LICENSE/HKDF: Failed=" << gFails << " ===\n";
+    return gFails == 0 ? 0 : 1;
+}

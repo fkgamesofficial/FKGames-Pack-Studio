@@ -328,6 +328,9 @@ Result<std::vector<std::uint8_t>> EixEpkFormat::extractEntry(
 EixEpkReader::EixEpkReader(eter::EterKeys keys) : keys_(keys) {}
 
 Result<bool> EixEpkReader::open(const fs::path& eixPath, const fs::path& epkPath) {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     if (!fs::exists(eixPath)) {
         return Error{ErrorCode::IoError, "EIX bulunamadı: " + eixPath.string()};
     }
@@ -347,6 +350,9 @@ Result<bool> EixEpkReader::open(const fs::path& eixPath, const fs::path& epkPath
 
 Result<std::vector<PackEntryInfo>> EixEpkReader::listEntries(
     const CancelToken* cancel) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     if (!open_) return Error{ErrorCode::InvalidArgument, "Okuyucu açık değil."};
     std::vector<PackEntryInfo> out;
     out.reserve(index_.records.size());
@@ -366,6 +372,9 @@ Result<std::vector<PackEntryInfo>> EixEpkReader::listEntries(
 
 Result<std::vector<std::uint8_t>> EixEpkReader::extractEntry(
     std::uint32_t id, const CancelToken* cancel) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     if (!open_) return Error{ErrorCode::InvalidArgument, "Okuyucu açık değil."};
     const eter::EixRecord* found = nullptr;
     for (const auto& rec : index_.records) {
@@ -385,6 +394,9 @@ Result<std::vector<std::uint8_t>> EixEpkReader::extractEntry(
 Result<bool> EixEpkReader::extractAll(
     const fs::path& outputDir, const CancelToken* cancel,
     const std::function<void(std::size_t, std::size_t)>& onProgress) const {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     if (!open_) return Error{ErrorCode::InvalidArgument, "Okuyucu açık değil."};
     std::error_code ec;
     fs::create_directories(outputDir, ec);

@@ -337,6 +337,9 @@ Result<bool> FkGamesFormat::createFromDirectory(const fs::path& sourceDir,
 }
 
 Result<bool> FkGamesReader::open(const fs::path& path) {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     auto buf = readLimited(path);
     if (!buf) return buf.error();
     auto entries = parse(buf.value());

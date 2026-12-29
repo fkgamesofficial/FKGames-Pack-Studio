@@ -229,6 +229,9 @@ Result<bool> EixEpkWriter::write(const fs::path& sourceDir, const fs::path& eixO
 Result<bool> EixEpkWriter::writeFiles(const std::vector<EterPackFile>& files,
                                       const fs::path& eixOut, const fs::path& epkOut,
                                       const PackWriteOptions&, CancelToken* cancel) {
+    std::string licErr;
+    if (!security::LicenseGate::instance().requireAuthorized(&licErr))
+        return Error{ErrorCode::Unauthorized, licErr};
     if (files.empty()) return Error{ErrorCode::InvalidArgument, "Paket boş."};
     if (samePath(eixOut, epkOut)) {
         return Error{ErrorCode::InvalidArgument, "EIX ve EPK aynı yol olamaz."};
