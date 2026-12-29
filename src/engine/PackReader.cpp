@@ -1,6 +1,5 @@
 #include "engine/PackReader.h"
 #include "security/license/LicenseGate.h"
-#include <QString>
 
 #include "format/PackFormatRegistry.h"
 
@@ -18,9 +17,9 @@ Result<std::shared_ptr<IPackFormat>> PackReader::resolve(
 
 Result<std::vector<PackEntryInfo>> PackReader::list(
     const fs::path& path) const {
-    QString err;
+    std::string err;
     if (!security::LicenseGate::instance().requireAuthorized(&err))
-        return Error{ErrorCode::Unauthorized, err.toStdString()};
+        return Error{ErrorCode::Unauthorized, err};
     auto r = resolve(path);
     if (!r) {
         return r.error();
@@ -30,9 +29,9 @@ Result<std::vector<PackEntryInfo>> PackReader::list(
 
 Result<bool> PackReader::extract(const fs::path& path,
                                  const fs::path& outDir) const {
-    QString err;
+    std::string err;
     if (!security::LicenseGate::instance().requireAuthorized(&err))
-        return Error{ErrorCode::Unauthorized, err.toStdString()};
+        return Error{ErrorCode::Unauthorized, err};
     auto r = resolve(path);
     if (!r) {
         return r.error();

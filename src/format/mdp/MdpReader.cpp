@@ -30,8 +30,6 @@ bool isMdx1(const std::vector<std::uint8_t>& f) {
 }
 }
 
-} // namespace
-
 MdpReader::MdpReader(eter::EterKeys keys) : keys_(keys) {}
 
 Result<std::vector<MdpEntry>> MdpReader::read(const fs::path& path) const {
