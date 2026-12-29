@@ -1,6 +1,5 @@
 #include "format/fkgames/FkGamesWriter.h"
 #include "security/license/LicenseGate.h"
-#include <QString>
 
 #include "format/fkgames/FkGamesHeader.h"
 #include "util/FileIo.h"
@@ -56,9 +55,9 @@ Result<bool> checkName(const std::string& name) {
 
 Result<bool> FkGamesWriter::writeFiles(const std::vector<FkFile>& files,
                                        const fs::path& outputPath) {
-    QString licErr;
+    std::string licErr;
     if (!security::LicenseGate::instance().requireAuthorized(&licErr))
-        return Error{ErrorCode::Unauthorized, licErr.toStdString()};
+        return Error{ErrorCode::Unauthorized, licErr};
 
     if (files.empty()) return Error{ErrorCode::InvalidArgument, "Paket boş."};
     std::set<std::string> seen;
@@ -165,9 +164,9 @@ Result<bool> FkGamesWriter::writeFiles(const std::vector<FkFile>& files,
 
 Result<bool> FkGamesWriter::write(const fs::path& sourceDir, const fs::path& outputPath,
                                   const PackWriteOptions&) {
-    QString licErr;
+    std::string licErr;
     if (!security::LicenseGate::instance().requireAuthorized(&licErr))
-        return Error{ErrorCode::Unauthorized, licErr.toStdString()};
+        return Error{ErrorCode::Unauthorized, licErr};
 
     if (!fs::is_directory(sourceDir)) {
         return Error{ErrorCode::InvalidArgument, "Kaynak klasör değil."};

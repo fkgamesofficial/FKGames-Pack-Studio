@@ -4,6 +4,7 @@
 #include "format/eter/EixEpkWriter.h"
 #include "format/mdp/MdpMdxFormat.h"
 #include "format/fkgames/v2/FkGamesV2.h"
+#include "format/fkgames/FkGamesReader.h"
 
 #include <filesystem>
 #include <iostream>
@@ -55,6 +56,12 @@ static void testUnauthorized() {
     auto me = mdp.extractAll("data00.mdp", "/tmp/mdp_gate_out");
     CHECK(!me && me.error().code == ErrorCode::Unauthorized, "MdpMdxFormat::extractAll unauthorized");
     CHECK(!fs::exists("/tmp/mdp_gate_out"), "no mdp dir created");
+
+
+    FkGamesReader fr;
+    auto fo = fr.open("nonexistent.fkgames");
+    CHECK(!fo && fo.error().code == ErrorCode::Unauthorized, "FkGamesReader::open unauthorized");
+    CHECK(!fs::exists("nonexistent.fkgames"), "no file created by unauthorized open");
 
     FkGamesV2Writer v2w;
     auto v2wr = v2w.write({}, "/tmp/v2_unauth.fkgames", "pw");

@@ -1,37 +1,69 @@
 name: Windows x64 Release
+
 on:
   push:
     branches: [ work/fkgames-v2-security, main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Qt
-        uses: jurplel/install-qt-action@v3
+
+      - name: Install Qt 6.12.1 MinGW 64-bit
+        uses: jurplel/install-qt-action@v4.5.0
         with:
           version: '6.12.1'
           host: 'windows'
           target: 'desktop'
           arch: 'win64_mingw'
-          dir: '${{ runner.temp }}'
-          install-deps: 'true'
+          tools: 'tools_mingw1310'
+          cache: true
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
+
       - name: Configure
-        run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+        shell: pwsh
+        run: |
+          $qtPrefix = $env:QT_ROOT_DIR
+          if (-not (Test-Path (Join-Path $qtPrefix 'lib/cmake/Qt6'))) {
+            throw "Qt 6.12.1 MinGW installation not found at $qtPrefix"
+          }
+          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$qtPrefix" -DFKGAMES_BUILD_TESTS=ON -DFKGAMES_BUILD_UI=ON
+
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --config Release --parallel
+
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
       - name: Verify EXE presence
+        shell: pwsh
         run: |
-          if (-not (Test-Path build/FKGamesPackStudio.exe)) { Write-Error 'EXE missing'; exit 1 }
-          Get-Item build/FKGamesPackStudio.exe | Format-List Name,Length
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'build/FKGamesPackStudio.exe'
+          if (-not (Test-Path $exe)) { throw "EXE missing: $exe" }
+          Get-Item $exe | Format-List Name,Length
+
+      - name: Deploy runtime DLLs
+        shell: pwsh
+        run: |
+          $dist = Join-Path $env:GITHUB_WORKSPACE 'windows-release'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item build/FKGamesPackStudio.exe $dist
+          $deploy = Join-Path $env:QT_ROOT_DIR 'bin/windeployqt.exe'
+          if (-not (Test-Path $deploy)) { throw "windeployqt not found" }
+          & $deploy --release --compiler-runtime --no-translations (Join-Path $dist 'FKGamesPackStudio.exe')
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed: $LASTEXITCODE" }
+          Get-ChildItem $dist -Recurse | Select-Object FullName,Length
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: FKGamesPackStudio-Windows-Release
-          path: |
-            build/FKGamesPackStudio.exe
-            build/*.dll
+          path: windows-release/
+          if-no-files-found: error
+          retention-days: 14
