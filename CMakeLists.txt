@@ -62,11 +62,20 @@ target_include_directories(fkgames_core PUBLIC
 # Prefer system paths; also search common MinGW/MSYS2 locations on Windows CI
 set(_fkgames_lib_paths "")
 if(WIN32)
-  list(APPEND _fkgames_lib_paths "C:/msys64/mingw64/lib" "C:/msys64/usr/lib" "$ENV{CMAKE_PREFIX_PATH}/lib")
+  list(APPEND _fkgames_lib_paths
+    "C:/msys64/mingw64/lib"
+    "C:/msys64/usr/lib"
+    "$ENV{CMAKE_PREFIX_PATH}/lib"
+    "C:/msys64/mingw64/bin"  # sometimes .dll.a are next to bins
+  )
 endif()
-find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto.so.3 libcrypto-3 libcrypto-3-x64 PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
-find_library(FKGAMES_LIBARGON2 NAMES argon2 libargon2 libargon2.so.1 PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
-find_library(FKGAMES_LIBZSTD NAMES zstd libzstd libzstd.so.1 PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto-3 libcrypto-3-x64 libcrypto.dll.a PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths} NO_DEFAULT_PATH)
+# Retry with default path search if not found
+if(NOT FKGAMES_LIBCRYPTO)
+  find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto-3 libcrypto-3-x64)
+endif()
+find_library(FKGAMES_LIBARGON2 NAMES argon2 libargon2 libargon2.dll.a PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+find_library(FKGAMES_LIBZSTD NAMES zstd libzstd libzstd.dll.a PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
 if(FKGAMES_LIBCRYPTO)
     target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_OPENSSL=1)
     target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBCRYPTO})
