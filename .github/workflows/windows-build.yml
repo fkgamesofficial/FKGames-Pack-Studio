@@ -35,6 +35,18 @@ jobs:
           # Qt 6.11+ uses a changed Windows repository layout; pin aqtinstall's merged fix.
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
 
+
+      - name: Install MinGW crypto libraries (OpenSSL, Argon2, Zstd)
+        shell: pwsh
+        run: |
+          # Install MSYS2 and MinGW-w64 packages for OpenSSL / Argon2 / Zstd
+          winget install --id MSYS2.MSYS2 --exact --silent --accept-package-agreements --accept-source-agreements
+          # Update and install packages
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm && pacman -S --noconfirm mingw-w64-x86_64-openssl mingw-w64-x86_64-argon2 mingw-w64-x86_64-zstd"
+          # Export paths for CMake find_library
+          echo "CMAKE_PREFIX_PATH=C:/msys64/mingw64;${{ env.QT_ROOT_DIR }}" >> $env:GITHUB_ENV
+          echo "PATH=C:/msys64/mingw64/bin;$env:PATH" >> $env:GITHUB_ENV
+
       - name: Configure CMake
         shell: pwsh
         run: |
@@ -42,7 +54,8 @@ jobs:
           if (-not (Test-Path (Join-Path $qtPrefix 'lib/cmake/Qt6'))) {
             throw "Qt 6.12.1 MinGW installation not found at $qtPrefix"
           }
-          cmake -S . -B build-ci -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$qtPrefix" -DFKGAMES_BUILD_TESTS=ON -DFKGAMES_BUILD_UI=ON
+          $prefix = "$qtPrefix;C:/msys64/mingw64"
+          cmake -S . -B build-ci -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$prefix" -DFKGAMES_BUILD_TESTS=ON -DFKGAMES_BUILD_UI=ON
 
       - name: Build application and tests
         run: cmake --build build-ci --config Release --parallel
