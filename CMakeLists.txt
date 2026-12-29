@@ -72,8 +72,20 @@ if(WIN32)
 endif()
 find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto-3 libcrypto-3-x64
              PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
-find_library(FKGAMES_LIBARGON2 NAMES argon2 libargon2
-             PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+# Vendored official Argon2 (phc-winner-argon2, CC0/Apache-2.0)
+# Built as a static library so Windows MinGW does not need a system package.
+add_library(argon2_vendor STATIC
+    third_party/argon2/argon2.c
+    third_party/argon2/core.c
+    third_party/argon2/encoding.c
+    third_party/argon2/thread.c
+    third_party/argon2/ref.c
+)
+target_include_directories(argon2_vendor PUBLIC third_party/argon2)
+if(WIN32)
+    target_compile_definitions(argon2_vendor PRIVATE _WIN32)
+endif()
+set(FKGAMES_LIBARGON2 argon2_vendor)
 find_library(FKGAMES_LIBZSTD NAMES zstd libzstd
              PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
 if(FKGAMES_LIBCRYPTO)
@@ -83,13 +95,10 @@ if(FKGAMES_LIBCRYPTO)
 else()
     message(STATUS "OpenSSL crypto not found; AES-GCM/HKDF/nonce stay NotImplemented")
 endif()
-if(FKGAMES_LIBARGON2)
-    target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_ARGON2=1)
-    target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBARGON2})
-    message(STATUS "Argon2: ${FKGAMES_LIBARGON2}")
-else()
-    message(STATUS "libargon2 not found; Argon2id stays NotImplemented")
-endif()
+# Always use vendored Argon2
+target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_ARGON2=1)
+target_link_libraries(fkgames_core PUBLIC argon2_vendor)
+message(STATUS "Argon2: vendored phc-winner-argon2 (static)")
 if(FKGAMES_LIBZSTD)
     target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_ZSTD=1)
     target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBZSTD})

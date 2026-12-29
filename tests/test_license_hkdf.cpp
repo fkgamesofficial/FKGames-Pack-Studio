@@ -1,5 +1,6 @@
 #include "security/license/LicenseGate.h"
 #include "security/KeyDerivation.h"
+#include "argon2.h"
 #include "format/eter/EixEpkReader.h"
 #include "format/eter/EixEpkWriter.h"
 #include "format/mdp/MdpMdxFormat.h"
@@ -107,9 +108,27 @@ static void testRfc5869() {
     CHECK(k1 && k1b && k1.value() == k1b.value(), "same input same key");
 }
 
+static void testArgon2Kat() {
+    // Official Argon2id test vector: password=password, salt=somesalt, t=2, m=65536, p=1, len=32
+    const char* pwd = "password";
+    const char* salt = "somesalt";
+    const char* expected = "09316115d5cf24ed5a15a31a3ba326e5cf32edc24702987c02b6566f61913cf7";
+    std::uint8_t hash[32];
+    int rc = argon2id_hash_raw(2, 65536, 1, pwd, 8, salt, 8, hash, 32);
+    CHECK(rc == 0, "argon2id_hash_raw success");
+    bool match = true;
+    for (int i = 0; i < 32 && match; ++i) {
+        unsigned v = 0;
+        std::sscanf(expected + i*2, "%2x", &v);
+        if (hash[i] != static_cast<std::uint8_t>(v)) match = false;
+    }
+    CHECK(match, "Argon2id official KAT (password/somesalt)");
+}
+
 int main() {
     testUnauthorized();
     testRfc5869();
+    testArgon2Kat();
     std::cout << "\n=== LICENSE/HKDF: Failed=" << gFails << " ===\n";
     return gFails == 0 ? 0 : 1;
 }

@@ -36,11 +36,8 @@ unsigned char* HMAC(const EVP_MD* evp_md, const void* key, int key_len,
 #endif
 
 #if defined(FKGAMES_HAS_ARGON2)
-int argon2id_hash_raw(const std::uint32_t t_cost, const std::uint32_t m_cost,
-                      const std::uint32_t parallelism, const void* pwd,
-                      const std::size_t pwdlen, const void* salt,
-                      const std::size_t saltlen, void* hash,
-                      const std::size_t hashlen);
+// Official phc-winner-argon2 header (vendored under third_party/argon2)
+#include "argon2.h"
 #endif
 
 #if defined(FKGAMES_HAS_ZSTD)
