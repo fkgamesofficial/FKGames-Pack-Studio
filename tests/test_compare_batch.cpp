@@ -1,3 +1,5 @@
+#define FKGAMES_TESTING
+#include "security/license/LicenseGate.h"
 #include "compare/PackComparer.h"
 #include "format/eter/EixEpkReader.h"
 #include "engine/BatchProcessor.h"
@@ -27,6 +29,7 @@ static int g_passed = 0;
     } while (0)
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     const auto root = fs::temp_directory_path() / "fkgames_compare_batch";
     fs::remove_all(root);
     const auto srcA = root / "a";

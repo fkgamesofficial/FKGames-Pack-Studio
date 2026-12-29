@@ -1,3 +1,5 @@
+#define FKGAMES_TESTING
+#include "security/license/LicenseGate.h"
 #include "format/eter/EixEpkReader.h"
 #include "format/eter/EixEpkWriter.h"
 #include "format/eter/EterKeys.h"
@@ -222,6 +224,7 @@ void test_over_64() {
 }
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     test_lzo();
     test_mcoz();
     test_create_and_edit();

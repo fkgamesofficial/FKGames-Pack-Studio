@@ -1,3 +1,5 @@
+#define FKGAMES_TESTING
+#include "security/license/LicenseGate.h"
 #include "format/fkgames/FkGamesReader.h"
 #include "format/fkgames/FkGamesWriter.h"
 #include "util/Hash.h"
@@ -59,6 +61,7 @@ static std::vector<std::uint8_t> craft(const std::string& name, const std::vecto
 }
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     #ifdef _WIN32
     const fs::path root = fs::temp_directory_path() / ("fkgames_sec_" + std::to_string(std::rand()));
 #else

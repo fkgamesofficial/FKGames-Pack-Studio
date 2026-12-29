@@ -28,6 +28,16 @@ public:
     bool activateLocalStub(const std::string& key, std::string* error = nullptr);
     void clear();
 
+#ifdef FKGAMES_TESTING
+    // Test-only. Not compiled into the Release EXE.
+    void authorizeForTests() {
+        authorized_ = true;
+        status_.valid = true;
+        status_.message = "test suite";
+        status_.type = "test";
+    }
+#endif
+
 private:
     LicenseGate() = default;
     bool authorized_ = false;

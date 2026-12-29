@@ -1,3 +1,4 @@
+#define FKGAMES_TESTING
 #include "format/fkgames/v2/FkGamesV2.h"
 #include "security/license/LicenseGate.h"
 #include <cassert>
@@ -19,6 +20,7 @@ static void activate() {
 }
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     activate();
     const fs::path out = "/tmp/test_v2_security.fkgames2";
     std::error_code ec; fs::remove(out, ec);

@@ -1,3 +1,5 @@
+#define FKGAMES_TESTING
+#include "security/license/LicenseGate.h"
 #include "format/eter/EixEpkReader.h"
 #include "format/eter/EixIndexParser.h"
 #include "format/eter/EpkDataReader.h"
@@ -260,6 +262,7 @@ static void test_sources_unchanged() {
 }
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     if (!fs::exists(eixPath()) || !fs::exists(epkPath())) {
         std::cerr << "Fixtures missing at " << fixtureDir() << "\n";
         return 2;

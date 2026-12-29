@@ -1,3 +1,5 @@
+#define FKGAMES_TESTING
+#include "security/license/LicenseGate.h"
 #include "engine/PackReader.h"
 #include "format/PackFormatRegistry.h"
 #include "engine/PackSession.h"
@@ -436,6 +438,7 @@ static void test_independent_manifest_102() {
 }
 
 int main() {
+    fkgames::security::LicenseGate::instance().authorizeForTests();
     test_session_contract_unchanged();
     test_pair_list_extract();
     test_missing_epk();
