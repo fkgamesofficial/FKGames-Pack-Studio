@@ -22,7 +22,7 @@ static void activate() {
 int main() {
     fkgames::security::LicenseGate::instance().authorizeForTests();
     activate();
-    const fs::path out = "/tmp/test_v2_security.fkgames2";
+    const fs::path out = fs::temp_directory_path() / "test_v2_security.fkgames2";
     std::error_code ec; fs::remove(out, ec);
 
     std::vector<FkV2File> files = {
@@ -63,7 +63,7 @@ int main() {
 
     // Unauthorized: clear and ensure no write
     security::LicenseGate::instance().clear();
-    const fs::path unauth = "/tmp/v2_unauth_should_not_exist.fkgames2";
+    const fs::path unauth = fs::temp_directory_path() / "v2_unauth_should_not_exist.fkgames2";
     fs::remove(unauth, ec);
     auto uw = w.write(files, unauth, "pw");
     CHECK(!uw && uw.error().code == ErrorCode::Unauthorized, "unauthorized write");
