@@ -186,13 +186,16 @@ Result<std::vector<FkV2File>> FkGamesV2Reader::read(const fs::path& path,
         while (true) {
             std::uint32_t clen = 0;
             in.read(reinterpret_cast<char*>(&clen), 4);
+            if (!in) return Error{ErrorCode::FormatCorrupt, "Chunk uzunluğu okunamadı (kesik dosya)"};
             if (clen == 0) break;
             if (clen < kTagLen) return Error{ErrorCode::FormatCorrupt, "Chunk çok kısa"};
 
             std::vector<std::uint8_t> nonce(kNonceLen);
             in.read(reinterpret_cast<char*>(nonce.data()), kNonceLen);
+            if (!in) return Error{ErrorCode::FormatCorrupt, "Nonce okunamadı (kesik dosya)"};
             std::vector<std::uint8_t> ct(clen);
             in.read(reinterpret_cast<char*>(ct.data()), clen);
+            if (!in) return Error{ErrorCode::FormatCorrupt, "Chunk verisi okunamadı (kesik dosya)"};
 
             std::vector<std::uint8_t> pt(clen - kTagLen);
             EVP_CIPHER_CTX* ctx = EVP_CIPHER_CTX_new();

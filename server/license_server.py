@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""FKGames Pack Studio local license server (development only).
-Runs on localhost. Not a production deployment.
-Requires: pip install fastapi uvicorn sqlalchemy
+"""FKGames License Server (local development).
+Not a production deployment. Requires domain/VPS for production.
+Run: pip install fastapi uvicorn sqlalchemy passlib[bcrypt] python-jose
+     uvicorn license_server:app --host 127.0.0.1 --port 8443
 """
-import os
-import hashlib
-import hmac
-import time
+import os, secrets, hashlib
 from datetime import datetime, timedelta
-from fastapi import FastAPI, HTTPException, Depends
-from fastapi.security import HTTPBearer
+from fastapi import FastAPI, HTTPException, Depends, Header
 from pydantic import BaseModel
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean
 from sqlalchemy.orm import sessionmaker, declarative_base
@@ -19,13 +16,20 @@ engine = create_engine(DB)
 Session = sessionmaker(bind=engine)
 Base = declarative_base()
 app = FastAPI(title="FKGames License Server (local)")
-security = HTTPBearer()
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+    username = Column(String, unique=True)
+    password_hash = Column(String)
+    role = Column(String)  # "admin" or "customer"
 
 class License(Base):
     __tablename__ = "licenses"
     id = Column(Integer, primary_key=True)
-    key = Column(String, unique=True, index=True)
-    type = Column(String)  # 3d, 1w, 1m, unlimited
+    key = Column(String, unique=True)
+    owner = Column(String)
+    type = Column(String)
     expires_at = Column(DateTime, nullable=True)
     revoked = Column(Boolean, default=False)
     max_devices = Column(Integer, default=2)
@@ -33,54 +37,89 @@ class License(Base):
 class Device(Base):
     __tablename__ = "devices"
     id = Column(Integer, primary_key=True)
-    license_key = Column(String, index=True)
+    license_key = Column(String)
     device_id = Column(String)
     last_seen = Column(DateTime)
-    transferred_at = Column(DateTime, nullable=True)
 
 Base.metadata.create_all(engine)
 
-class ActivateRequest(BaseModel):
-    key: str
-    device_id: str
+def hash_pw(pw: str) -> str:
+    return hashlib.sha256(pw.encode()).hexdigest()
+
+def get_user(token: str = Header(None)):
+    if not token:
+        raise HTTPException(401, "missing token")
+    s = Session()
+    u = s.query(User).filter_by(username=token).first()  # simplified token=username for local
+    if not u:
+        raise HTTPException(401, "invalid token")
+    return u
+
+class LoginReq(BaseModel):
+    username: str
+    password: str
+
+@app.post("/login")
+def login(req: LoginReq):
+    s = Session()
+    u = s.query(User).filter_by(username=req.username).first()
+    if not u or u.password_hash != hash_pw(req.password):
+        raise HTTPException(401, "bad credentials")
+    return {"token": u.username, "role": u.role}
+
+@app.post("/admin/create-customer")
+def create_customer(username: str, password: str, user=Depends(get_user)):
+    if user.role != "admin":
+        raise HTTPException(403, "admin only")
+    s = Session()
+    if s.query(User).filter_by(username=username).first():
+        raise HTTPException(400, "exists")
+    s.add(User(username=username, password_hash=hash_pw(password), role="customer"))
+    s.commit()
+    return {"ok": True}
+
+@app.post("/admin/create-license")
+def create_license(owner: str, type: str = "1m", days: int = 30, user=Depends(get_user)):
+    if user.role != "admin":
+        raise HTTPException(403, "admin only")
+    key = "FK-" + secrets.token_hex(8).upper()
+    exp = None if type == "unlimited" else datetime.utcnow() + timedelta(days=days)
+    s = Session()
+    s.add(License(key=key, owner=owner, type=type, expires_at=exp))
+    s.commit()
+    return {"key": key, "owner": owner}
+
+@app.get("/me/license")
+def my_license(user=Depends(get_user)):
+    s = Session()
+    lic = s.query(License).filter_by(owner=user.username).first()
+    if not lic:
+        return {"license": None}
+    return {"key": lic.key, "type": lic.type, "expires_at": lic.expires_at.isoformat() if lic.expires_at else None, "revoked": lic.revoked}
 
 @app.post("/activate")
-def activate(req: ActivateRequest):
+def activate(key: str, device_id: str, user=Depends(get_user)):
     s = Session()
-    lic = s.query(License).filter_by(key=req.key).first()
-    if not lic or lic.revoked:
-        raise HTTPException(403, "invalid or revoked")
+    lic = s.query(License).filter_by(key=key).first()
+    if not lic or lic.revoked or lic.owner != user.username:
+        raise HTTPException(403, "invalid")
     if lic.expires_at and lic.expires_at < datetime.utcnow():
         raise HTTPException(403, "expired")
-    devices = s.query(Device).filter_by(license_key=req.key).all()
-    if len(devices) >= lic.max_devices and not any(d.device_id == req.device_id for d in devices):
+    devices = s.query(Device).filter_by(license_key=key).all()
+    if len(devices) >= lic.max_devices and not any(d.device_id == device_id for d in devices):
         raise HTTPException(403, "device limit")
-    # transfer check: 30 days
-    existing = next((d for d in devices if d.device_id == req.device_id), None)
-    if not existing and devices:
-        last = max(d.transferred_at or d.last_seen for d in devices)
-        if (datetime.utcnow() - last).days < 30:
-            raise HTTPException(403, "transfer cooldown")
-    if not existing:
-        s.add(Device(license_key=req.key, device_id=req.device_id, last_seen=datetime.utcnow()))
-    else:
-        existing.last_seen = datetime.utcnow()
+    if not any(d.device_id == device_id for d in devices):
+        s.add(Device(license_key=key, device_id=device_id, last_seen=datetime.utcnow()))
     s.commit()
-    return {"ok": True, "type": lic.type, "expires_at": lic.expires_at.isoformat() if lic.expires_at else None}
+    return {"ok": True}
 
-@app.post("/verify")
-def verify(req: ActivateRequest):
-    return activate(req)
-
-@app.post("/admin/create")
-def admin_create(key: str, type: str = "1m", days: int = 30):
-    # In production this would require admin auth
+# Seed admin on first run
+@app.on_event("startup")
+def seed():
     s = Session()
-    exp = None if type == "unlimited" else datetime.utcnow() + timedelta(days=days)
-    lic = License(key=key, type=type, expires_at=exp)
-    s.add(lic)
-    s.commit()
-    return {"ok": True, "key": key}
+    if not s.query(User).filter_by(username="admin").first():
+        s.add(User(username="admin", password_hash=hash_pw("admin123"), role="admin"))
+        s.commit()
 
 if __name__ == "__main__":
     import uvicorn
