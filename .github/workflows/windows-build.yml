@@ -44,19 +44,23 @@ jobs:
           install: mingw-w64-x86_64-openssl mingw-w64-x86_64-zstd
           path-type: inherit
 
+      - name: Diagnose MSYS2 OpenSSL location
+        shell: pwsh
+        run: |
+          Write-Host "=== msys64 root ==="
+          Get-ChildItem C:/msys64 -Directory -ErrorAction SilentlyContinue | Select-Object Name
+          Write-Host "=== mingw64/lib exists? ==="
+          Test-Path C:/msys64/mingw64/lib
+          Write-Host "=== pacman list openssl ==="
+          & C:/msys64/usr/bin/bash.exe -lc "pacman -Ql mingw-w64-x86_64-openssl | grep -E 'libcrypto|libssl' | head -20"
+          Write-Host "=== find libcrypto ==="
+          & C:/msys64/usr/bin/bash.exe -lc "find /mingw64 -name '*crypto*' -type f 2>/dev/null | head -20"
+
       - name: Export MSYS2 library paths
         shell: pwsh
         run: |
           echo "CMAKE_PREFIX_PATH=C:/msys64/mingw64;${{ env.QT_ROOT_DIR }}" >> $env:GITHUB_ENV
           echo "PATH=C:/msys64/mingw64/bin;$env:PATH" >> $env:GITHUB_ENV
-          Write-Host "=== All crypto-related files in lib ==="
-          Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
-          Get-ChildItem C:/msys64/mingw64/lib -Filter "*ssl*" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
-          Write-Host "=== pkg-config openssl ==="
-          & C:/msys64/usr/bin/pacman.exe -Ql mingw-w64-x86_64-openssl 2>$null | Select-String "libcrypto" | Select-Object -First 10
-          Write-Host "=== MSYS2 runtime DLLs ==="
-          Get-ChildItem C:/msys64/mingw64/bin -Filter "*crypto*" -ErrorAction SilentlyContinue | Select-Object Name
-          Get-ChildItem C:/msys64/mingw64/bin -Filter "*zstd*" -ErrorAction SilentlyContinue | Select-Object Name
 
       - name: Configure CMake
         shell: pwsh
