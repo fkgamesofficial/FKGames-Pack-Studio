@@ -49,10 +49,15 @@ jobs:
         run: |
           echo "CMAKE_PREFIX_PATH=C:/msys64/mingw64;${{ env.QT_ROOT_DIR }}" >> $env:GITHUB_ENV
           echo "PATH=C:/msys64/mingw64/bin;$env:PATH" >> $env:GITHUB_ENV
-          Write-Host "=== MSYS2 libs ==="
-          Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*" -ErrorAction SilentlyContinue | Select-Object Name
-          Get-ChildItem C:/msys64/mingw64/lib -Filter "*argon*" -ErrorAction SilentlyContinue | Select-Object Name
-          Get-ChildItem C:/msys64/mingw64/lib -Filter "*zstd*" -ErrorAction SilentlyContinue | Select-Object Name
+          Write-Host "=== MSYS2 crypto import libs ==="
+          $crypto = Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*.dll.a" -ErrorAction SilentlyContinue
+          $zstd = Get-ChildItem C:/msys64/mingw64/lib -Filter "*zstd*.dll.a" -ErrorAction SilentlyContinue
+          $crypto | ForEach-Object { Write-Host $_.FullName }
+          $zstd | ForEach-Object { Write-Host $_.FullName }
+          if (-not $crypto) { throw "libcrypto.dll.a not found in C:/msys64/mingw64/lib" }
+          Write-Host "=== MSYS2 runtime DLLs ==="
+          Get-ChildItem C:/msys64/mingw64/bin -Filter "*crypto*" -ErrorAction SilentlyContinue | Select-Object Name
+          Get-ChildItem C:/msys64/mingw64/bin -Filter "*zstd*" -ErrorAction SilentlyContinue | Select-Object Name
 
       - name: Configure CMake
         shell: pwsh
@@ -88,6 +93,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "windeployqt failed with exit code $LASTEXITCODE"
           }
+          # OpenSSL and Zstd runtime DLLs from MSYS2
+          Get-ChildItem 'C:/msys64/mingw64/bin' -Filter 'libcrypto*.dll' | Copy-Item -Destination $dist -ErrorAction SilentlyContinue
+          Get-ChildItem 'C:/msys64/mingw64/bin' -Filter 'libssl*.dll' | Copy-Item -Destination $dist -ErrorAction SilentlyContinue
+          Get-ChildItem 'C:/msys64/mingw64/bin' -Filter 'libzstd*.dll' | Copy-Item -Destination $dist -ErrorAction SilentlyContinue
+          Write-Host "=== Distribution crypto DLLs ==="
+          Get-ChildItem $dist -Filter 'libcrypto*' | Select-Object Name
+          Get-ChildItem $dist -Filter 'libzstd*' | Select-Object Name
 
       - name: Upload Windows test build
         uses: actions/upload-artifact@v4

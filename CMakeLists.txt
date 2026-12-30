@@ -70,8 +70,32 @@ if(WIN32)
   # MSYS2 import libraries use the .dll.a suffix
   set(CMAKE_FIND_LIBRARY_SUFFIXES ".dll.a" ".a" ".lib" ".dll")
 endif()
-find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto libcrypto-3 libcrypto-3-x64
-             PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+# Prefer MinGW import libraries (.dll.a) over raw DLLs.
+# On Windows, explicitly search MSYS2 paths first and never accept System32 DLLs.
+if(WIN32)
+    set(_fkgames_crypto_hints
+        "C:/msys64/mingw64/lib"
+        "C:/msys64/ucrt64/lib"
+        "C:/msys64/clang64/lib"
+        "${CMAKE_PREFIX_PATH}/lib"
+    )
+    find_library(FKGAMES_LIBCRYPTO
+        NAMES libcrypto.dll.a crypto.dll.a libcrypto-3.dll.a
+        PATHS ${_fkgames_crypto_hints}
+        NO_DEFAULT_PATH
+        NO_CMAKE_FIND_ROOT_PATH
+    )
+    if(NOT FKGAMES_LIBCRYPTO)
+        find_library(FKGAMES_LIBCRYPTO
+            NAMES crypto libcrypto
+            PATHS ${_fkgames_crypto_hints}
+            NO_DEFAULT_PATH
+        )
+    endif()
+else()
+    find_library(FKGAMES_LIBCRYPTO NAMES crypto libcrypto
+                 PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+endif()
 # Vendored official Argon2 (phc-winner-argon2, CC0/Apache-2.0)
 # Built as a static library so Windows MinGW does not need a system package.
 add_library(argon2_vendor STATIC
@@ -87,8 +111,19 @@ if(WIN32)
     target_compile_definitions(argon2_vendor PRIVATE _WIN32)
 endif()
 set(FKGAMES_LIBARGON2 argon2_vendor)
-find_library(FKGAMES_LIBZSTD NAMES zstd libzstd
-             PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+if(WIN32)
+    find_library(FKGAMES_LIBZSTD
+        NAMES libzstd.dll.a zstd.dll.a
+        PATHS ${_fkgames_crypto_hints}
+        NO_DEFAULT_PATH
+    )
+    if(NOT FKGAMES_LIBZSTD)
+        find_library(FKGAMES_LIBZSTD NAMES zstd libzstd PATHS ${_fkgames_crypto_hints} NO_DEFAULT_PATH)
+    endif()
+else()
+    find_library(FKGAMES_LIBZSTD NAMES zstd libzstd
+                 PATHS /usr/lib/x86_64-linux-gnu ${_fkgames_lib_paths})
+endif()
 if(FKGAMES_LIBCRYPTO)
     target_compile_definitions(fkgames_core PUBLIC FKGAMES_HAS_OPENSSL=1)
     target_link_libraries(fkgames_core PUBLIC ${FKGAMES_LIBCRYPTO})
