@@ -74,6 +74,35 @@ int main() {
     CHECK(!uw && uw.error().code == ErrorCode::Unauthorized, "unauthorized write");
     CHECK(!fs::exists(unauth), "no file on unauthorized write");
 
+
+    // Large file (2 MiB)
+    {
+        std::vector<std::uint8_t> big(2 * 1024 * 1024, 0xAB);
+        std::vector<FkV2File> bigFiles{{"big.bin", big}};
+        const fs::path bigOut = fs::temp_directory_path() / "v2_big.fkgames2";
+        auto bw = w.write(bigFiles, bigOut, "bigpw");
+        CHECK(bw, "large write ok");
+        security::LicenseGate::instance().authorizeForTests();
+        auto br = r.read(bigOut, "bigpw");
+        CHECK(br && br.value().size() == 1 && br.value()[0].data.size() == big.size(), "large read size");
+        if (br) CHECK(br.value()[0].data == big, "large content match");
+        fs::remove(bigOut, ec);
+    }
+
+    // Header tamper
+    {
+        const fs::path ht = fs::temp_directory_path() / "v2_hdr.fkgames2";
+        auto hw = w.write(files, ht, "pw");
+        CHECK(hw, "header test write");
+        std::fstream f(ht, std::ios::in | std::ios::out | std::ios::binary);
+        if (f) { f.seekp(0); f.put('X'); }
+        f.close();
+        security::LicenseGate::instance().authorizeForTests();
+        auto hr = r.read(ht, "pw");
+        CHECK(!hr, "header tamper rejected");
+        fs::remove(ht, ec);
+    }
+
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }

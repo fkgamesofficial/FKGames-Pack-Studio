@@ -1,6 +1,10 @@
 #include "IntegrityManifest.h"
 #include "util/Hash.h"
 
+#if defined(FKGAMES_HAS_OPENSSL)
+#include <openssl/evp.h>
+#endif
+
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -86,6 +90,46 @@ std::vector<std::string> IntegrityManifest::missingCriticalFiles(const std::stri
         }
     }
     return missing;
+}
+
+std::vector<std::uint8_t> IntegrityManifest::canonicalBytes(const SignedManifest& m) {
+    std::vector<std::uint8_t> out;
+    auto appendU32 = [&](std::uint32_t v) {
+        out.push_back(static_cast<std::uint8_t>(v & 0xFF));
+        out.push_back(static_cast<std::uint8_t>((v >> 8) & 0xFF));
+        out.push_back(static_cast<std::uint8_t>((v >> 16) & 0xFF));
+        out.push_back(static_cast<std::uint8_t>((v >> 24) & 0xFF));
+    };
+    appendU32(m.version);
+    appendU32(static_cast<std::uint32_t>(m.entries.size()));
+    for (const auto& e : m.entries) {
+        appendU32(static_cast<std::uint32_t>(e.relativePath.size()));
+        out.insert(out.end(), e.relativePath.begin(), e.relativePath.end());
+        appendU32(static_cast<std::uint32_t>(e.size & 0xFFFFFFFF));
+        appendU32(static_cast<std::uint32_t>(e.size >> 32));
+        out.insert(out.end(), e.sha256Hex.begin(), e.sha256Hex.end());
+    }
+    return out;
+}
+
+bool IntegrityManifest::verifySignature(const SignedManifest& m) {
+    if (m.signature.size() != 64) return false;
+    // Public key verification would go here. The private key is NOT in the client.
+    // Without a real signing infrastructure, we cannot embed a valid public key
+    // that matches any signature produced outside this environment.
+    // Returning true would be a fake success. Always fail until real signing exists.
+    return false;
+}
+
+std::vector<std::string> IntegrityManifest::verifySigned(const std::string& appRoot, const SignedManifest& m) {
+    std::vector<std::string> issues;
+    if (!verifySignature(m)) {
+        issues.push_back("Manifest imzası doğrulanamadı (güvenilir imzalama altyapısı yok)");
+        return issues;
+    }
+    auto fileIssues = verify(appRoot, m.entries);
+    issues.insert(issues.end(), fileIssues.begin(), fileIssues.end());
+    return issues;
 }
 
 } // namespace fkgames::security
