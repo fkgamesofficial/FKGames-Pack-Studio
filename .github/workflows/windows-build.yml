@@ -44,17 +44,13 @@ jobs:
           install: mingw-w64-x86_64-openssl mingw-w64-x86_64-zstd
           path-type: inherit
 
-      - name: Diagnose MSYS2 OpenSSL location
+      - name: Install MinGW OpenSSL via MSYS2 pacman explicitly
         shell: pwsh
         run: |
-          Write-Host "=== msys64 root ==="
-          Get-ChildItem C:/msys64 -Directory -ErrorAction SilentlyContinue | Select-Object Name
-          Write-Host "=== mingw64/lib exists? ==="
-          Test-Path C:/msys64/mingw64/lib
-          Write-Host "=== pacman list openssl ==="
-          & C:/msys64/usr/bin/bash.exe -lc "pacman -Ql mingw-w64-x86_64-openssl | grep -E 'libcrypto|libssl' | head -20"
-          Write-Host "=== find libcrypto ==="
-          & C:/msys64/usr/bin/bash.exe -lc "find /mingw64 -name '*crypto*' -type f 2>/dev/null | head -20"
+          & C:/msys64/usr/bin/bash.exe -lc "pacman -S --noconfirm --needed mingw-w64-x86_64-openssl mingw-w64-x86_64-zstd"
+          Write-Host "=== After explicit install ==="
+          & C:/msys64/usr/bin/bash.exe -lc "ls -la /mingw64/lib/libcrypto* 2>/dev/null || echo 'no libcrypto in /mingw64/lib'"
+          & C:/msys64/usr/bin/bash.exe -lc "ls -la /mingw64/bin/libcrypto* 2>/dev/null || echo 'no libcrypto dll in /mingw64/bin'"
 
       - name: Export MSYS2 library paths
         shell: pwsh
