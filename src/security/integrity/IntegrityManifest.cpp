@@ -1,6 +1,10 @@
 #include "IntegrityManifest.h"
 #include "util/Hash.h"
 
+#if defined(FKGAMES_HAS_OPENSSL)
+#include <openssl/evp.h>
+#endif
+
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -110,11 +114,28 @@ std::vector<std::uint8_t> IntegrityManifest::canonicalBytes(const SignedManifest
 
 bool IntegrityManifest::verifySignature(const SignedManifest& m) {
     if (m.signature.size() != 64) return false;
-    // Public key verification would go here. The private key is NOT in the client.
-    // Without a real signing infrastructure, we cannot embed a valid public key
-    // that matches any signature produced outside this environment.
-    // Returning true would be a fake success. Always fail until real signing exists.
+#if defined(FKGAMES_HAS_OPENSSL)
+    // Embedded public key only. Private key is NOT in the client.
+    static const unsigned char kPublicKey[32] = {
+        0x9d,0x68,0x36,0xb6,0x40,0x2a,0x1c,0x74,0xdc,0x41,0xbb,0x6c,0xad,0xf1,0x91,0x4d,
+        0xe7,0x05,0xda,0x62,0x88,0x33,0x8a,0xa4,0x55,0x63,0x08,0x0d,0x16,0x4f,0xf0,0x3b
+    };
+    EVP_PKEY* pkey = EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, nullptr, kPublicKey, 32);
+    if (!pkey) return false;
+    EVP_MD_CTX* ctx = EVP_MD_CTX_new();
+    if (!ctx) { EVP_PKEY_free(pkey); return false; }
+    auto data = canonicalBytes(m);
+    int ok = 0;
+    if (EVP_DigestVerifyInit(ctx, nullptr, nullptr, nullptr, pkey) == 1 &&
+        EVP_DigestVerify(ctx, m.signature.data(), m.signature.size(), data.data(), data.size()) == 1) {
+        ok = 1;
+    }
+    EVP_MD_CTX_free(ctx);
+    EVP_PKEY_free(pkey);
+    return ok == 1;
+#else
     return false;
+#endif
 }
 
 std::vector<std::string> IntegrityManifest::verifySigned(const std::string& appRoot, const SignedManifest& m) {
