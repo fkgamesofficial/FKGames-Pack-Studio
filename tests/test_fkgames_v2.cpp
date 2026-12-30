@@ -33,6 +33,7 @@ int main() {
 
     FkGamesV2Writer w;
     auto wr = w.write(files, out, "correct-horse");
+    if (!wr) std::cerr << "write error: " << wr.error().message << "\n";
     CHECK(wr, "write ok");
 
     FkGamesV2Reader r;
