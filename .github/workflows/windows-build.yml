@@ -49,12 +49,11 @@ jobs:
         run: |
           echo "CMAKE_PREFIX_PATH=C:/msys64/mingw64;${{ env.QT_ROOT_DIR }}" >> $env:GITHUB_ENV
           echo "PATH=C:/msys64/mingw64/bin;$env:PATH" >> $env:GITHUB_ENV
-          Write-Host "=== MSYS2 crypto import libs ==="
-          $crypto = Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*.dll.a" -ErrorAction SilentlyContinue
-          $zstd = Get-ChildItem C:/msys64/mingw64/lib -Filter "*zstd*.dll.a" -ErrorAction SilentlyContinue
-          $crypto | ForEach-Object { Write-Host $_.FullName }
-          $zstd | ForEach-Object { Write-Host $_.FullName }
-          if (-not $crypto) { throw "libcrypto.dll.a not found in C:/msys64/mingw64/lib" }
+          Write-Host "=== All crypto-related files in lib ==="
+          Get-ChildItem C:/msys64/mingw64/lib -Filter "*crypto*" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          Get-ChildItem C:/msys64/mingw64/lib -Filter "*ssl*" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "=== pkg-config openssl ==="
+          & C:/msys64/usr/bin/pacman.exe -Ql mingw-w64-x86_64-openssl 2>$null | Select-String "libcrypto" | Select-Object -First 10
           Write-Host "=== MSYS2 runtime DLLs ==="
           Get-ChildItem C:/msys64/mingw64/bin -Filter "*crypto*" -ErrorAction SilentlyContinue | Select-Object Name
           Get-ChildItem C:/msys64/mingw64/bin -Filter "*zstd*" -ErrorAction SilentlyContinue | Select-Object Name
