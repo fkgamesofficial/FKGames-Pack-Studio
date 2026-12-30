@@ -4,9 +4,11 @@
 #include "ui/I18n.h"
 #include "ui/Theme.h"
 #include "security/license/LicenseGate.h"
+#include "security/integrity/IntegrityManifest.h"
 #include "util/Logger.h"
 #include "util/Language.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QInputDialog>
 #include <QMessageBox>
@@ -37,6 +39,25 @@ int main(int argc, char* argv[]) {
     }
     splash.setStage(50, ui::tr2("Profiller yüklendi.", "Profiles loaded."));
     ui::applyTheme(ui::currentThemeId());
+
+    // Integrity check BEFORE license gate.
+    // Missing protected DLLs must block startup — do not reach the license dialog.
+    splash.setStage(60, ui::tr2("Bütünlük kontrolü...", "Verifying integrity..."));
+    QString appDir = QCoreApplication::applicationDirPath();
+    auto missing = security::IntegrityManifest::missingCriticalFiles(appDir.toStdString());
+    if (!missing.empty()) {
+        splash.hide();
+        QString msg = ui::tr2("Korunan dosyalar eksik veya bozuk:
+",
+                              "Protected files are missing or corrupted:
+");
+        for (const auto& m : missing) msg += QString::fromStdString(m) + "\n";
+        msg += ui::tr2("\nGüvenilir onarım kaynağı mevcut değil. Uygulama kapatılıyor.",
+                       "\nNo trusted repair source is available. The application will exit.");
+        QMessageBox::critical(nullptr,
+            ui::tr2("Bütünlük Hatası", "Integrity Error"), msg);
+        return 1;
+    }
 
     // License gate (stub for now)
     splash.setStage(75, ui::tr2("Lisans kontrolü...", "Checking license..."));

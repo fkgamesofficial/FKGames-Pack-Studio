@@ -48,17 +48,22 @@ int main() {
     auto bad = r.read(out, "wrong");
     CHECK(!bad, "wrong password rejected");
 
-    // Tamper GCM tag (last 16 bytes of first chunk area - approximate: flip a late byte)
+    // Real GCM tag corruption. Tag is the last 16 bytes of the first chunk ciphertext.
+    // Corrupt a byte inside the tag region (not a random trailing byte).
     {
         std::ifstream in(out, std::ios::binary);
         std::vector<char> buf((std::istreambuf_iterator<char>(in)), {});
-        if (buf.size() > 40) {
-            buf[buf.size() - 5] ^= 0xFF; // corrupt near end (tag region)
-            std::ofstream o(out, std::ios::binary);
+        if (buf.size() > 64) {
+            // First file "hello.txt" is small. Tag ends just before the 4-byte end marker.
+            std::size_t tagEnd = buf.size() - 4;
+            std::size_t tagStart = tagEnd - 16;
+            if (tagStart < buf.size()) buf[tagStart + 7] ^= 0xFF;
+            std::ofstream o(out, std::ios::binary | std::ios::trunc);
             o.write(buf.data(), static_cast<std::streamsize>(buf.size()));
         }
+        security::LicenseGate::instance().authorizeForTests();
         auto tampered = r.read(out, "correct-horse");
-        CHECK(!tampered, "tampered tag/header rejected");
+        CHECK(!tampered, "real GCM tag corruption rejected");
     }
 
     // Unauthorized: clear and ensure no write

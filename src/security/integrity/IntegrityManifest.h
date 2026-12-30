@@ -24,6 +24,10 @@ public:
     // Honest repair: without a trusted signed source this always fails.
     // Callers must not treat a false return as success.
     static bool attemptRepair(const std::string& relativePath, std::string* reason);
+
+    // Critical startup check: returns names of required files that are missing.
+    // This runs BEFORE the license gate. Missing protected DLLs must block startup.
+    static std::vector<std::string> missingCriticalFiles(const std::string& appRoot);
 };
 
 } // namespace fkgames::security

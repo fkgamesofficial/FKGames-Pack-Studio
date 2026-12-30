@@ -22,7 +22,9 @@ std::vector<ManifestEntry> IntegrityManifest::scanProtectedFiles(const std::stri
     std::vector<ManifestEntry> out;
     const fs::path root(appRoot);
     const char* protectedNames[] = {
-        "FKGamesPackStudio.exe", "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll"
+        "FKGamesPackStudio.exe",
+        "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll",
+        "libzstd.dll", "libcrypto-4-x64.dll"
     };
     for (const auto* name : protectedNames) {
         ManifestEntry e;
@@ -67,6 +69,23 @@ bool IntegrityManifest::attemptRepair(const std::string&, std::string* reason) {
     // Returning true would be a fake success — never do that.
     if (reason) *reason = "Onarım için imzalı orijinal dosya kaynağı mevcut değil. Onarım başarısız.";
     return false;
+}
+
+std::vector<std::string> IntegrityManifest::missingCriticalFiles(const std::string& appRoot) {
+    std::vector<std::string> missing;
+    const fs::path root(appRoot);
+    const char* critical[] = {
+        "FKGamesPackStudio.exe",
+        "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll",
+        "libzstd.dll", "libcrypto-4-x64.dll"
+    };
+    for (const auto* name : critical) {
+        std::error_code ec;
+        if (!fs::is_regular_file(root / name, ec)) {
+            missing.push_back(name);
+        }
+    }
+    return missing;
 }
 
 } // namespace fkgames::security
