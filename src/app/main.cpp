@@ -47,10 +47,8 @@ int main(int argc, char* argv[]) {
     auto missing = security::IntegrityManifest::missingCriticalFiles(appDir.toStdString());
     if (!missing.empty()) {
         splash.hide();
-        QString msg = ui::tr2("Korunan dosyalar eksik veya bozuk:
-",
-                              "Protected files are missing or corrupted:
-");
+        QString msg = ui::tr2("Korunan dosyalar eksik veya bozuk:\n",
+                              "Protected files are missing or corrupted:\n");
         for (const auto& m : missing) msg += QString::fromStdString(m) + "\n";
         msg += ui::tr2("\nGüvenilir onarım kaynağı mevcut değil. Uygulama kapatılıyor.",
                        "\nNo trusted repair source is available. The application will exit.");
