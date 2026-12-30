@@ -77,6 +77,7 @@ int main() {
 
     // Large file (2 MiB)
     {
+        security::LicenseGate::instance().authorizeForTests();
         std::vector<std::uint8_t> big(2 * 1024 * 1024, 0xAB);
         std::vector<FkV2File> bigFiles{{"big.bin", big}};
         const fs::path bigOut = fs::temp_directory_path() / "v2_big.fkgames2";
@@ -91,6 +92,7 @@ int main() {
 
     // Header tamper
     {
+        security::LicenseGate::instance().authorizeForTests();
         const fs::path ht = fs::temp_directory_path() / "v2_hdr.fkgames2";
         auto hw = w.write(files, ht, "pw");
         CHECK(hw, "header test write");
