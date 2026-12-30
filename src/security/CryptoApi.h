@@ -33,6 +33,18 @@ int RAND_bytes(unsigned char* buf, int num);
 unsigned char* HMAC(const EVP_MD* evp_md, const void* key, int key_len,
                     const unsigned char* d, std::size_t n, unsigned char* md,
                     unsigned int* md_len);
+
+// Ed25519
+struct EVP_PKEY;
+struct EVP_MD_CTX;
+EVP_PKEY* EVP_PKEY_new_raw_public_key(int type, void* e, const unsigned char* key, size_t keylen);
+void EVP_PKEY_free(EVP_PKEY* pkey);
+EVP_MD_CTX* EVP_MD_CTX_new(void);
+void EVP_MD_CTX_free(EVP_MD_CTX* ctx);
+int EVP_DigestVerifyInit(EVP_MD_CTX* ctx, void** pctx, const void* type, void* e, EVP_PKEY* pkey);
+int EVP_DigestVerify(EVP_MD_CTX* ctx, const unsigned char* sig, size_t siglen, const unsigned char* tbs, size_t tbslen);
+#define EVP_PKEY_ED25519 1087
+
 #endif
 
 #if defined(FKGAMES_HAS_ARGON2)

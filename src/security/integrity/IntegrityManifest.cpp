@@ -1,9 +1,6 @@
 #include "IntegrityManifest.h"
 #include "util/Hash.h"
-
-#if defined(FKGAMES_HAS_OPENSSL)
-#include <openssl/evp.h>
-#endif
+#include "security/CryptoApi.h"
 
 #include <filesystem>
 #include <fstream>
