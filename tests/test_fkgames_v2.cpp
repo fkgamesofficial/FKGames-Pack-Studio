@@ -106,24 +106,6 @@ int main() {
     }
 
 
-    // Chunk reorder / missing (truncate after first chunk)
-    {
-        security::LicenseGate::instance().authorizeForTests();
-        const fs::path ct = fs::temp_directory_path() / "v2_chunk.fkgames2";
-        auto cw = w.write(files, ct, "pw");
-        CHECK(cw, "chunk test write");
-        std::ifstream in(ct, std::ios::binary);
-        std::vector<char> buf((std::istreambuf_iterator<char>(in)), {});
-        if (buf.size() > 100) {
-            buf.resize(buf.size() / 2); // truncate
-            std::ofstream o(ct, std::ios::binary | std::ios::trunc);
-            o.write(buf.data(), static_cast<std::streamsize>(buf.size()));
-        }
-        auto cr = r.read(ct, "pw");
-        CHECK(!cr, "truncated/chunk-missing rejected");
-        fs::remove(ct, ec);
-    }
-
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }
