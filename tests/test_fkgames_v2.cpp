@@ -125,6 +125,23 @@ int main() {
         fs::remove(ct, ec);
     }
 
+
+    // Chunk boundary: just below, at, and just above 64 KiB
+    {
+        security::LicenseGate::instance().authorizeForTests();
+        const std::size_t k = 64 * 1024;
+        for (auto sz : {k - 1, k, k + 1}) {
+            std::vector<std::uint8_t> d(sz, static_cast<std::uint8_t>(sz & 0xFF));
+            const fs::path bp = fs::temp_directory_path() / ("v2_bound_" + std::to_string(sz) + ".fkgames2");
+            auto bw = w.write({{"b.bin", d}}, bp, "pw");
+            CHECK(bw, "boundary write " + std::to_string(sz));
+            auto br = r.read(bp, "pw");
+            CHECK(br && br.value().size() == 1 && br.value()[0].data.size() == sz, "boundary size " + std::to_string(sz));
+            if (br) CHECK(br.value()[0].data == d, "boundary content " + std::to_string(sz));
+            fs::remove(bp, ec);
+        }
+    }
+
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }
