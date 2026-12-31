@@ -327,6 +327,8 @@ void MainWindow::buildUi() {
 
     statusProfile_ = new QLabel(this);
     statusBar()->addWidget(statusProfile_, 1);
+    auto* licLabel = new QLabel(tr2("Lisans: Doğrulanmadı", "License: Not verified"), this);
+    statusBar()->addPermanentWidget(licLabel);
     statusBar()->showMessage(tr2("Hazır", "Ready"));
 
     connect(nav_, &QListWidget::currentRowChanged, this, &MainWindow::onNavChanged);

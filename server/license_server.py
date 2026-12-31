@@ -114,6 +114,39 @@ def activate(key: str, device_id: str, user=Depends(get_user)):
     return {"ok": True}
 
 # Seed admin on first run
+@app.post("/admin/revoke")
+def revoke(key: str, user=Depends(get_user)):
+    if user.role != "admin":
+        raise HTTPException(403, "admin only")
+    s = Session()
+    lic = s.query(License).filter_by(key=key).first()
+    if not lic:
+        raise HTTPException(404, "not found")
+    lic.revoked = True
+    s.commit()
+    return {"ok": True}
+
+@app.post("/admin/extend")
+def extend(key: str, days: int, user=Depends(get_user)):
+    if user.role != "admin":
+        raise HTTPException(403, "admin only")
+    s = Session()
+    lic = s.query(License).filter_by(key=key).first()
+    if not lic or not lic.expires_at:
+        raise HTTPException(400, "cannot extend")
+    lic.expires_at = lic.expires_at + timedelta(days=days)
+    s.commit()
+    return {"ok": True, "expires_at": lic.expires_at.isoformat()}
+
+@app.post("/admin/reset-devices")
+def reset_devices(key: str, user=Depends(get_user)):
+    if user.role != "admin":
+        raise HTTPException(403, "admin only")
+    s = Session()
+    s.query(Device).filter_by(license_key=key).delete()
+    s.commit()
+    return {"ok": True}
+
 @app.on_event("startup")
 def seed():
     s = Session()
