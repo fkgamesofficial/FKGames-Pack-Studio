@@ -48,3 +48,18 @@ V3 writer and reader exist in `src/format/fkgames/v3/`.
 - V1/V2 readers unchanged
 
 Tests: tests/test_fkgames_v3.cpp (basic write/read, wrong password, path traversal)
+
+## Nonce Design Notes (current)
+
+- Nonce is 12 bytes from RAND_bytes, XOR'd with a local counter.
+- Counter is local to a single write call.
+- Cross-package nonce reuse is safe because pack key differs per salt (HKDF domain separation).
+- Absolute uniqueness is probabilistic for the random part; the counter ensures uniqueness within one write.
+- RAND_bytes failure is fail-closed (no random_device fallback).
+
+## Known Limitations
+
+- Algorithm and KDF parameters are hardcoded, not stored or authenticated.
+- Pack ID is derived from salt, not independently stored.
+- Full per-field metadata tamper tests beyond magic are not yet implemented.
+- No UI integration.

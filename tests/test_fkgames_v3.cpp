@@ -27,6 +27,25 @@ int main() {
     CHECK(!pt, "v3 path traversal rejected");
 
     fs::remove(out, ec);
+
+    // Metadata tamper: corrupt magic and confirm rejection
+    {
+        fkgames::security::LicenseGate::instance().authorizeForTests();
+        const fs::path tp = fs::temp_directory_path() / "v3_tamper.fkgames3";
+        auto tw = w.write({{"a.txt", {7,7,7}}}, tp, "pw");
+        CHECK(tw, "tamper test write");
+        std::ifstream in(tp, std::ios::binary);
+        std::vector<char> buf((std::istreambuf_iterator<char>(in)), {});
+        if (buf.size() > 4) {
+            buf[0] ^= 0xFF; // corrupt magic
+            std::ofstream o(tp, std::ios::binary | std::ios::trunc);
+            o.write(buf.data(), static_cast<std::streamsize>(buf.size()));
+        }
+        auto tr = r.read(tp, "pw");
+        CHECK(!tr, "magic tamper rejected");
+        fs::remove(tp, ec);
+    }
+
     std::cout << "\n=== V3: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }
