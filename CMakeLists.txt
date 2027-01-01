@@ -47,6 +47,7 @@ add_library(fkgames_core STATIC
     src/security/license/LicenseGate.cpp
     src/security/integrity/IntegrityManifest.cpp
     src/format/fkgames/v2/FkGamesV2.cpp
+    src/format/fkgames/v3/FkGamesV3.cpp
     src/compare/PackComparer.cpp
     src/backup/BackupManager.cpp
     src/profile/ProjectProfile.cpp
@@ -201,6 +202,9 @@ if(FKGAMES_BUILD_TESTS)
         tests/test_fkgames_security.cpp
     )
     add_executable(fkgames_v2_tests tests/test_fkgames_v2.cpp)
+    add_executable(fkgames_v3_tests tests/test_fkgames_v3.cpp)
+    target_link_libraries(fkgames_v3_tests PRIVATE fkgames_core)
+    add_test(NAME fkgames_v3 COMMAND fkgames_v3_tests)
     add_executable(fkgames_integrity_tests tests/test_integrity.cpp)
     target_link_libraries(fkgames_integrity_tests PRIVATE fkgames_core)
     add_test(NAME integrity COMMAND fkgames_integrity_tests)

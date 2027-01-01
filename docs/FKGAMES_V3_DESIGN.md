@@ -37,3 +37,14 @@ Any change to these fields must fail GCM verification.
 
 ## Status
 Design only. Implementation requires separate approval.
+
+## Implementation Status (partial)
+
+V3 writer and reader exist in `src/format/fkgames/v3/`.
+- Magic: FKGAMES3
+- AAD covers: magic, version, salt, filename, chunk index, chunk length
+- Nonce: RAND_bytes only (no random_device fallback)
+- Path traversal rejected
+- V1/V2 readers unchanged
+
+Tests: tests/test_fkgames_v3.cpp (basic write/read, wrong password, path traversal)
