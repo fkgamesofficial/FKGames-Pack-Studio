@@ -60,3 +60,14 @@ Local skeleton exists in `server/license_server.py`. Not a production deployment
 
 Requires Android SDK, Gradle, and a CI workflow.
 Not available in the current environment. APK not built.
+
+## .fkgames v2 AAD Scope (current)
+
+The writer currently authenticates only the 8-byte magic (`FKGAMES2`) as AAD.
+Version, salt, filename, chunk index, and chunk length are NOT in the AAD.
+
+Implication: tampering those fields does not automatically fail GCM tag verification.
+The reader still rejects malformed structures via explicit checks (truncated, short chunk, bad magic).
+
+Expanding AAD to include version/salt/filename would be a protocol change and break existing v2 files.
+This is documented but not changed in this stage.

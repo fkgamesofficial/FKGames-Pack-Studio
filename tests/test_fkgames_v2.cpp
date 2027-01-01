@@ -152,6 +152,26 @@ int main() {
         fs::remove(pt, ec);
     }
 
+
+    // AAD scope: currently only magic bytes are authenticated.
+    // Tampering magic must fail GCM verification.
+    {
+        security::LicenseGate::instance().authorizeForTests();
+        const fs::path at = fs::temp_directory_path() / "v2_aad.fkgames2";
+        auto aw = w.write({{"a.txt", {9,9,9}}}, at, "pw");
+        CHECK(aw, "aad test write");
+        std::ifstream in(at, std::ios::binary);
+        std::vector<char> buf((std::istreambuf_iterator<char>(in)), {});
+        if (buf.size() > 8) {
+            buf[0] ^= 0xFF; // corrupt magic
+            std::ofstream o(at, std::ios::binary | std::ios::trunc);
+            o.write(buf.data(), static_cast<std::streamsize>(buf.size()));
+        }
+        auto ar = r.read(at, "pw");
+        CHECK(!ar, "magic/AAD tamper rejected");
+        fs::remove(at, ec);
+    }
+
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }
