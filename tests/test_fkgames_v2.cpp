@@ -142,6 +142,16 @@ int main() {
         }
     }
 
+
+    // Path traversal name rejected
+    {
+        security::LicenseGate::instance().authorizeForTests();
+        const fs::path pt = fs::temp_directory_path() / "v2_trav.fkgames2";
+        auto pw = w.write({{"../evil.txt", {1,2,3}}}, pt, "pw");
+        CHECK(!pw, "path traversal name rejected on write");
+        fs::remove(pt, ec);
+    }
+
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }

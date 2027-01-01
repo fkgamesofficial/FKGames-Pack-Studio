@@ -6,6 +6,7 @@
 #include <fstream>
 #include <random>
 #include <cstring>
+#include <string>
 #include <cstdio>
 
 namespace fkgames {
@@ -79,6 +80,13 @@ Result<bool> FkGamesV2Writer::write(const std::vector<FkV2File>& files,
 
     std::uint64_t nonceCounter = 0;
     for (const auto& f : files) {
+        // Path traversal rejection
+        if (f.name.find("..") != std::string::npos ||
+            f.name.find("\\") != std::string::npos ||
+            (!f.name.empty() && (f.name[0] == '/' || f.name[0] == '\\' ||
+                                 (f.name.size() > 1 && f.name[1] == ':')))) {
+            return Error{ErrorCode::FormatCorrupt, "Güvensiz dosya yolu reddedildi"};
+        }
         // name length + name
         std::uint16_t nlen = static_cast<std::uint16_t>(f.name.size());
         out.write(reinterpret_cast<char*>(&nlen), 2);
@@ -179,6 +187,14 @@ Result<std::vector<FkV2File>> FkGamesV2Reader::read(const fs::path& path,
         in.read(reinterpret_cast<char*>(&nlen), 2);
         std::string name(nlen, '\0');
         in.read(name.data(), nlen);
+        if (!in) return Error{ErrorCode::FormatCorrupt, "Dosya adı okunamadı"};
+        // Path traversal and absolute path rejection
+        if (name.find("..") != std::string::npos ||
+            name.find("\\") != std::string::npos ||
+            (!name.empty() && (name[0] == '/' || name[0] == '\\' ||
+                               (name.size() > 1 && name[1] == ':')))) {
+            return Error{ErrorCode::FormatCorrupt, "Güvensiz dosya yolu reddedildi"};
+        }
 
         FkV2File file;
         file.name = name;
