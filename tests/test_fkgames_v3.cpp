@@ -8,7 +8,7 @@ static int fails = 0;
 #define CHECK(c, m) do { if (!(c)) { std::cerr << "FAIL: " << m << "\n"; ++fails; } else std::cout << "PASS: " << m << "\n"; } while (0)
 
 int main() {
-    fkgames::security::LicenseGate::instance().authorizeForTests();
+    fkgames::security::LicenseGate::instance().activateLocalStub("FK-TEST-DEVKEY123");
     fkgames::FkGamesV3Writer w;
     fkgames::FkGamesV3Reader r;
     std::error_code ec;
