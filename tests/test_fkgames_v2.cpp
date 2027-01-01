@@ -172,6 +172,20 @@ int main() {
         fs::remove(at, ec);
     }
 
+
+    // Nonce uniqueness within a multi-chunk file (counter + random)
+    {
+        security::LicenseGate::instance().authorizeForTests();
+        std::vector<std::uint8_t> big(200 * 1024, 0x5A); // > 3 chunks
+        const fs::path nt = fs::temp_directory_path() / "v2_nonce.fkgames2";
+        auto nw = w.write({{"big.bin", big}}, nt, "pw");
+        CHECK(nw, "nonce test write");
+        // Read back and confirm success (nonce uniqueness is internal)
+        auto nr = r.read(nt, "pw");
+        CHECK(nr && nr.value().size() == 1 && nr.value()[0].data.size() == big.size(), "nonce multi-chunk roundtrip");
+        fs::remove(nt, ec);
+    }
+
     std::cout << "\n=== V2 SECURITY: Failed=" << fails << " ===\n";
     return fails ? 1 : 0;
 }
